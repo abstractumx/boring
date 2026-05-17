@@ -51,6 +51,31 @@ def install() -> Tuple[bool, str]:
     plist_path = get_plist_path()
     _ensure_log_dir()
 
+    # Load ANTHROPIC_API_KEY from .env if available
+    env_vars = {
+        "PATH": os.getenv("PATH", "/usr/local/bin:/usr/bin:/bin"),
+        "HOME": str(Path.home()),
+    }
+
+    # Try to load .env file
+    env_file = REPO_ROOT / ".env"
+    if env_file.exists():
+        try:
+            with open(env_file) as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        key, value = line.split("=", 1)
+                        env_vars[key.strip()] = value.strip().strip("'\"")
+        except Exception as e:
+            print(f"⚠️  Warning: could not read .env file: {e}")
+
+    # Ensure ANTHROPIC_API_KEY is set
+    if "ANTHROPIC_API_KEY" not in env_vars:
+        api_key = os.getenv("ANTHROPIC_API_KEY")
+        if api_key:
+            env_vars["ANTHROPIC_API_KEY"] = api_key
+
     plist_data = {
         "Label": LABEL,
         "ProgramArguments": ["/bin/bash", str(SCHEDULER)],
@@ -59,10 +84,7 @@ def install() -> Tuple[bool, str]:
         "KeepAlive": True,
         "StandardOutPath": str(LOG_FILE),
         "StandardErrorPath": str(ERROR_LOG_FILE),
-        "EnvironmentVariables": {
-            "PATH": os.getenv("PATH", "/usr/local/bin:/usr/bin:/bin"),
-            "HOME": str(Path.home()),
-        },
+        "EnvironmentVariables": env_vars,
     }
 
     plist_path.parent.mkdir(parents=True, exist_ok=True)

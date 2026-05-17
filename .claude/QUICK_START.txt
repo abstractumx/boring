@@ -1,0 +1,120 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                 BORING DAO AUTONOMOUS AGENT SYSTEM                         ║
+║                          QUICK START GUIDE                                 ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+✅ SYSTEM STATUS: FULLY BUILT AND READY
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 THREE-STEP LAUNCH
+
+1. Start Dashboard (optional):
+   $ cd .claude
+   $ python3 founder_dashboard_server.py
+   → Visit http://localhost:8000
+
+2. Start Agent Daemons (in new terminal):
+   $ cd .claude/orchestrator
+   $ python3 agent_launcher.py start
+   → All 5 agents now polling continuously
+
+3. Monitor Activity (in new terminal):
+   $ tail -f .claude/logs/agent_*.log
+   → Live feed of agent work
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 AGENTS READY
+
+  CEO   (ceo_daemon.py)    → Strategy & Financial Health
+  CTO   (cto_daemon.py)    → Technical & Architecture
+  CFO   (cfo_daemon.py)    → Budget & Financial Veto
+  CISO  (ciso_daemon.py)   → Security & Compliance
+  CRO   (cro_daemon.py)    → Risk & Governance
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💬 GIVE AGENTS WORK
+
+Create a task file: .claude/inbox/task_001.json
+
+Example (ask CEO):
+{
+  "id": "task_001",
+  "type": "FOUNDER_QUERY",
+  "receiver": "ceo",
+  "query": "What are our top strategic risks?",
+  "priority": "HIGH"
+}
+
+Agents will:
+✓ Discover the task (within 60 seconds)
+✓ Execute using Claude API
+✓ Log costs to .claude/cost_logs/
+✓ Save results to .claude/outputs/
+✓ Report status to dashboard
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔧 AGENT CONTROL
+
+Status:   python3 .claude/orchestrator/agent_launcher.py status
+Stop:     python3 .claude/orchestrator/agent_launcher.py stop
+Restart:  python3 .claude/orchestrator/agent_launcher.py restart
+Slower:   python3 .claude/orchestrator/agent_launcher.py start 120
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 MONITOR
+
+Dashboard:     http://localhost:8000
+Logs:          tail -f .claude/logs/agent_*.log
+Status:        cat .claude/status/*.json
+Costs:         cat .claude/cost_logs/*.json
+Messages:      ls .claude/agent_comms/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 DOCUMENTATION
+
+Full Guide:  .claude/AGENT_STARTUP_GUIDE.md
+Architecture: .claude/orchestrator/README.md
+Completion:  .claude/orchestrator/SYSTEM_COMPLETE.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ KEY FEATURES
+
+✓ Proactive Work Discovery     — Agents find their own work
+✓ Direct P2P Communication    — Agent-to-agent messaging
+✓ Parallel Approvals           — CFO/CISO/CRO review simultaneously
+✓ Real-Time Dashboard          — Monitor all agents live
+✓ Cost Tracking                — Token spend per agent/task
+✓ Continuous Operation         — 24/7 polling (60s intervals)
+✓ Founder Control              — Direct queries via War Room
+✓ Escalation System            — Automatic alerts for critical issues
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 WHAT HAPPENS NEXT
+
+1. Agents poll every 60 seconds
+2. CEO monitors budget, velocity, risks
+3. CTO checks code quality and tech debt
+4. CFO tracks token burn and approves spending
+5. CISO reviews security and compliance
+6. CRO assesses emerging risks
+7. All agents communicate directly
+8. Results logged and reported to Founder
+9. Dashboard shows everything in real-time
+10. Founder makes final decisions (War Room)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Ready? Let's go! 🚀
+
+  $ cd .claude/orchestrator
+  $ python3 agent_launcher.py start
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -547,7 +547,8 @@ def get_war_room_council():
         "council_members": [
             {
                 "id": "ceo",
-                "name": "CEO",
+                "icon": "👔",
+                "name": "Chief Executive Officer",
                 "title": "Strategy & Goals",
                 "model": "opus",
                 "status": "ready",
@@ -555,7 +556,8 @@ def get_war_room_council():
             },
             {
                 "id": "cto",
-                "name": "CTO",
+                "icon": "⚙️",
+                "name": "Chief Technology Officer",
                 "title": "Tech Lead",
                 "model": "opus",
                 "status": "ready",
@@ -563,7 +565,8 @@ def get_war_room_council():
             },
             {
                 "id": "cfo",
-                "name": "CFO",
+                "icon": "💰",
+                "name": "Chief Financial Officer",
                 "title": "Budget & Finance",
                 "model": "sonnet",
                 "status": "ready",
@@ -571,7 +574,8 @@ def get_war_room_council():
             },
             {
                 "id": "ciso",
-                "name": "CISO",
+                "icon": "🔐",
+                "name": "Chief Information Security Officer",
                 "title": "Security",
                 "model": "opus",
                 "status": "ready",
@@ -579,7 +583,8 @@ def get_war_room_council():
             },
             {
                 "id": "cro",
-                "name": "CRO",
+                "icon": "⚠️",
+                "name": "Chief Risk Officer",
                 "title": "Risk Management",
                 "model": "sonnet",
                 "status": "ready",
@@ -587,7 +592,8 @@ def get_war_room_council():
             },
             {
                 "id": "coo",
-                "name": "COO",
+                "icon": "📊",
+                "name": "Chief Operations Officer",
                 "title": "Operations",
                 "model": "sonnet",
                 "status": "ready",
@@ -595,7 +601,8 @@ def get_war_room_council():
             },
             {
                 "id": "cio",
-                "name": "CIO",
+                "icon": "🖥️",
+                "name": "Chief Information Officer",
                 "title": "IT Infrastructure",
                 "model": "sonnet",
                 "status": "ready",
@@ -870,6 +877,105 @@ def list_standups():
         })
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/agent-pipelines", methods=["GET"])
+def get_agent_pipelines():
+    """Get task pipeline status for each agent."""
+    pipelines = {}
+
+    try:
+        from boringdao_tasks import get_db
+        conn = get_db()
+        cursor = conn.cursor()
+
+        # Define agent hierarchy
+        agents = {
+            "ceo": {"name": "CEO", "color": "#FF6B6B"},
+            "cto": {"name": "CTO", "color": "#4ECDC4"},
+            "cfo": {"name": "CFO", "color": "#45B7D1"},
+            "ciso": {"name": "CISO", "color": "#F7DC6F"},
+            "coo": {"name": "COO", "color": "#BB8FCE"},
+            "cio": {"name": "CIO", "color": "#85C1E2"},
+            "cro": {"name": "CRO", "color": "#F8B88B"},
+            "brainstorming": {"name": "Brainstorming", "color": "#82E0AA"},
+            "pm": {"name": "PM", "color": "#F1948A"},
+            "developers_lead": {"name": "Lead Dev", "color": "#AED6F1"},
+            "marketing": {"name": "Marketing", "color": "#F5B7B1"},
+            "qa": {"name": "QA", "color": "#D7BDE2"},
+            "security_analyst": {"name": "Security Analyst", "color": "#FADBD8"},
+            "security_architect": {"name": "Security Architect", "color": "#F9E79F"},
+            "incident_responder": {"name": "Incident Responder", "color": "#ABEBC6"},
+            "grc_specialist": {"name": "GRC Specialist", "color": "#FAD7A0"},
+        }
+
+        for agent_id, agent_info in agents.items():
+            # Get task counts by status for this agent
+            cursor.execute("""
+                SELECT status, COUNT(*) as count
+                FROM tasks
+                WHERE assignee = ?
+                GROUP BY status
+            """, (agent_id,))
+            status_counts = {row[0]: row[1] for row in cursor.fetchall()}
+
+            # Get recent task executions
+            cursor.execute("""
+                SELECT t.id, t.title, te.status, te.tokens_used, te.cost_usd, te.completed_at
+                FROM tasks t
+                LEFT JOIN task_executions te ON t.id = te.task_id
+                WHERE t.assignee = ?
+                ORDER BY te.completed_at DESC LIMIT 5
+            """, (agent_id,))
+            recent_executions = [
+                {
+                    "task_id": row[0],
+                    "title": row[1],
+                    "status": row[2],
+                    "tokens": row[3] or 0,
+                    "cost": row[4] or 0,
+                    "timestamp": row[5]
+                }
+                for row in cursor.fetchall()
+            ]
+
+            pipelines[agent_id] = {
+                "name": agent_info["name"],
+                "color": agent_info["color"],
+                "pending": status_counts.get("PENDING", 0),
+                "in_progress": status_counts.get("IN_PROGRESS", 0),
+                "awaiting_approval": status_counts.get("AWAITING_APPROVAL", 0),
+                "completed": status_counts.get("COMPLETED", 0),
+                "failed": status_counts.get("FAILED", 0),
+                "total_tasks": sum(status_counts.values()),
+                "recent_executions": recent_executions,
+            }
+
+        conn.close()
+    except Exception as e:
+        # If DB not available, return empty pipelines
+        for agent_id, agent_info in {
+            "ceo": {"name": "CEO", "color": "#FF6B6B"},
+            "cto": {"name": "CTO", "color": "#4ECDC4"},
+            "cfo": {"name": "CFO", "color": "#45B7D1"},
+            "ciso": {"name": "CISO", "color": "#F7DC6F"},
+            "coo": {"name": "COO", "color": "#BB8FCE"},
+            "cio": {"name": "CIO", "color": "#85C1E2"},
+            "cro": {"name": "CRO", "color": "#F8B88B"},
+        }.items():
+            pipelines[agent_id] = {
+                "name": agent_info["name"],
+                "color": agent_info["color"],
+                "pending": 0,
+                "in_progress": 0,
+                "awaiting_approval": 0,
+                "completed": 0,
+                "failed": 0,
+                "total_tasks": 0,
+                "recent_executions": [],
+            }
+
+    return jsonify(pipelines)
 
 
 @app.route("/api/system-status", methods=["GET"])

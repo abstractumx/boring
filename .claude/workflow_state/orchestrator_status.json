@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "timestamp": "2026-05-17T13:47:28.853609+00:00Z",
+  "timestamp": "2026-05-17T20:28:29.266672+00:00Z",
   "orchestrator_status": {
     "daemon_running": true,
     "daemon_pid": null,
     "last_cycle": null,
-    "next_cycle": "2026-05-17T13:52:28.862477+00:00Z",
+    "next_cycle": "2026-05-17T20:33:29.274729+00:00Z",
     "cycles_completed": 0,
     "last_error": null
   },
@@ -13,35 +13,35 @@
     "inbox_polling": {
       "interval_seconds": 300,
       "last_run": null,
-      "next_run": "2026-05-17T13:52:28.862477+00:00Z",
+      "next_run": "2026-05-17T20:33:29.274729+00:00Z",
       "messages_processed": 0,
       "tasks_routed": 0
     },
     "agent_pinging": {
       "interval_seconds": 1800,
       "last_run": null,
-      "next_run": "2026-05-17T14:00:00+00:00Z",
+      "next_run": "2026-05-17T20:30:00+00:00Z",
       "agents_pinged": 1,
       "unresponsive_agents": 0
     },
     "daily_reporting": {
       "interval": "17:00 UTC",
       "last_run": null,
-      "next_run": "2026-05-17T17:00:00+00:00Z",
+      "next_run": "2026-05-18T17:00:00+00:00Z",
       "reports_generated": 0
     }
   },
   "inbox_status": {
-    "total_messages": 0,
-    "pending_messages": 0,
+    "total_messages": 26,
+    "pending_messages": 26,
     "processed_messages": 0,
     "failed_messages": 0
   },
   "agent_monitoring": {
     "total_agents": 15,
-    "active_agents": 1,
+    "active_agents": 0,
     "responsive_agents": 1,
-    "idle_agents": 14,
+    "idle_agents": 15,
     "unresponsive_agents": 0,
     "stale_agents": []
   },
@@ -52,8 +52,10 @@
     "enforced_agents": []
   },
   "health": {
-    "status": "HEALTHY",
+    "status": "BUSY",
     "issues": [],
-    "recommendations": []
+    "recommendations": [
+      "26 pending messages \u2014 high inbox load"
+    ]
   }
 }

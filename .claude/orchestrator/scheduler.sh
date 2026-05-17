@@ -8,8 +8,23 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 LOG_FILE="$REPO_ROOT/.claude/logs/orchestrator.log"
 PROMPT_FILE="$REPO_ROOT/.claude/agents/orchestrator/prompt.md"
+ENV_FILE="$REPO_ROOT/.env"
 
 mkdir -p "$REPO_ROOT/.claude/logs"
+
+# Load .env if it exists (for ANTHROPIC_API_KEY and other env vars)
+if [ -f "$ENV_FILE" ]; then
+  set -a  # Export all sourced vars
+  source "$ENV_FILE"
+  set +a  # Stop exporting
+fi
+
+# Ensure ANTHROPIC_API_KEY is exported (critical for agent authentication)
+if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+  echo "⚠️  WARNING: ANTHROPIC_API_KEY not set! Agents will fail to authenticate." >> "$LOG_FILE"
+fi
+
+export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
 
 TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 CURRENT_MIN=$(date +%M | sed 's/^0*//')   # strip leading zero for arithmetic
@@ -59,19 +74,13 @@ If daily_report is true, write the report to:
 EOF
 )
 
-# Invoke Orchestrator via Claude CLI if available; log outcome either way
-if command -v claude &>/dev/null; then
-  SESSION_ID="orchestrator-$(date +%s)"
-  claude \
-    --session-id "$SESSION_ID" \
-    --system-prompt-file "$PROMPT_FILE" \
-    --no-attach \
-    "$TASK_MSG" >> "$LOG_FILE" 2>&1
-  EXIT_CODE=$?
-  echo "[$TIMESTAMP] scheduler: claude exited with code $EXIT_CODE" >> "$LOG_FILE"
-else
-  echo "[$TIMESTAMP] scheduler: claude CLI not found — skipping agent invocation" >> "$LOG_FILE"
-  EXIT_CODE=0
-fi
+# Invoke Orchestrator via Python SDK (Anthropic SDK)
+echo "[$TIMESTAMP] scheduler: invoking orchestrator_runner.py" >> "$LOG_FILE"
+python3 "$SCRIPT_DIR/orchestrator_runner.py" \
+  --inbox-cycle \
+  --ping-cycle \
+  --daily-report >> "$LOG_FILE" 2>&1
+EXIT_CODE=$?
+echo "[$TIMESTAMP] scheduler: orchestrator_runner.py exited with code $EXIT_CODE" >> "$LOG_FILE"
 
 exit $EXIT_CODE

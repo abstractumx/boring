@@ -1114,6 +1114,7 @@
             <button class="tab-button" data-tab="pizzaforge">🍕 PizzaForge</button>
             <button class="tab-button" data-tab="organization">🏢 Organization</button>
             <button class="tab-button" data-tab="tasks">⚙️ Task Management</button>
+            <button class="tab-button" data-tab="pipelines">📈 Agent Pipelines</button>
             <button class="tab-button" data-tab="warroom">⚔️ War Room</button>
         </div>
 
@@ -1447,56 +1448,8 @@
 
         <!-- WAR ROOM TAB -->
         <div class="tab-pane" id="warroom-tab">
-            <!-- Standup Mode -->
-            <div id="standup-mode" style="display: none;">
-                <div style="display: grid; grid-template-columns: 1fr 300px; gap: 15px; height: calc(100vh - 280px);">
-                    <!-- Left: Discussion Thread -->
-                    <div class="panel">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #475569;">
-                            <div>
-                                <h2 style="font-size: 1.2em; margin-bottom: 4px;" id="standup-topic">Standup Topic</h2>
-                                <div style="font-size: 0.8em; color: #94a3b8;">
-                                    <span id="standup-timer">15:00</span> remaining
-                                </div>
-                            </div>
-                            <button class="decision-button reject" id="stop-standup-btn" style="padding: 8px 16px; font-size: 0.9em;">⏹️ Stop</button>
-                        </div>
-
-                        <div class="panel-content" id="standup-thread">
-                            <div class="loading">Standup starting...</div>
-                        </div>
-                    </div>
-
-                    <!-- Right: Action Items Panel -->
-                    <div class="panel">
-                        <h2 style="font-size: 1em; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #475569;">📋 Action Items</h2>
-                        <div class="panel-content" id="action-items-list" style="flex-direction: column; gap: 8px;">
-                            <div style="color: #94a3b8; font-size: 0.85em;">Extracting action items...</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Chat Mode (Default) -->
-            <div id="chat-mode">
-                <!-- Standup Launch Panel -->
-                <div class="panel" style="margin-bottom: 15px;">
-                    <h2>🚀 Start Executive Standup</h2>
-                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-top: 15px;">
-                        <div>
-                            <input type="text" id="standup-topic-input" placeholder="Enter standup topic..." style="width: 100%; padding: 10px; background: rgba(51, 65, 85, 0.5); border: 1px solid #475569; border-radius: 4px; color: #e2e8f0; font-size: 0.9em;">
-                            <div style="margin-top: 10px;">
-                                <label style="display: block; margin-bottom: 8px; font-size: 0.85em; color: #cbd5e1;">Select Council Members:</label>
-                                <div id="council-checkboxes" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
-                                    <!-- Checkboxes will be populated here -->
-                                </div>
-                            </div>
-                        </div>
-                        <button class="send-button" id="start-standup-btn" style="align-self: flex-end; height: fit-content; padding: 10px 20px;">Start Standup</button>
-                    </div>
-                </div>
-
-                <div class="warroom">
+            <!-- Single Chat Interface -->
+            <div class="warroom">
                     <!-- LEFT: COUNCIL PANEL -->
                     <div class="council-panel">
                         <div class="council-header">👥 Executive Council</div>
@@ -1561,9 +1514,26 @@
                         </div>
                     </div>
                 </div>
-            </div>
         </div>
         <!-- END WAR ROOM TAB -->
+
+        <!-- AGENT PIPELINES TAB -->
+        <div class="tab-pane" id="pipelines-tab">
+            <div style="padding: 0 15px;">
+                <div style="margin-bottom: 15px;">
+                    <h2 style="margin-bottom: 10px;">📈 Agent Task Pipelines</h2>
+                    <p style="color: #cbd5e1; font-size: 0.9em;">Real-time task flow visualization for each agent</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; height: calc(100vh - 280px); overflow-y: auto;">
+                    <div id="pipelines-container">
+                        <div class="loading">Loading agent pipelines...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- END AGENT PIPELINES TAB -->
+
     </div>
 
     <!-- SYSTEM STATUS FOOTER TOOLBAR -->
@@ -1868,10 +1838,6 @@
 
         // War Room state
         let selectedCouncil = null;
-        let currentStandup = null;
-        let standupTimer = null;
-        let standupStartTime = null;
-        const STANDUP_MAX_DURATION = 15 * 60; // 15 minutes in seconds
 
         // Tab Navigation
         document.querySelectorAll('.tab-button').forEach(button => {
@@ -1893,6 +1859,8 @@
                     fetchOrganization();
                 } else if (tabName === 'tasks') {
                     fetchTaskManagement();
+                } else if (tabName === 'pipelines') {
+                    fetchAgentPipelines();
                 } else if (tabName === 'warroom') {
                     fetchWarRoom();
                 }
@@ -2002,6 +1970,91 @@
                 `)
                 .join('');
             document.getElementById('activity-list').innerHTML = activityHtml || '<div class="loading">No recent activity</div>';
+        }
+
+        // ============ AGENT PIPELINES VISUALIZATION ============
+        async function fetchAgentPipelines() {
+            try {
+                const pipelines = await fetch(`${API_BASE}/agent-pipelines`).then(r => r.json());
+
+                const pipelinesContainer = document.getElementById('pipelines-container');
+                if (!pipelines || Object.keys(pipelines).length === 0) {
+                    pipelinesContainer.innerHTML = '<div class="loading">No pipeline data available</div>';
+                    return;
+                }
+
+                const pipelineCards = Object.entries(pipelines)
+                    .sort(([, a], [, b]) => b.total_tasks - a.total_tasks)
+                    .map(([agentId, data]) => {
+                        const totalQueue = data.pending + data.in_progress + data.awaiting_approval;
+                        const queueColor = totalQueue === 0 ? '#34d399' : totalQueue > 5 ? '#f87171' : '#fbbf24';
+
+                        const statusSteps = [
+                            { label: 'Pending', count: data.pending, color: '#94a3b8' },
+                            { label: 'In Progress', count: data.in_progress, color: '#60a5fa' },
+                            { label: 'Awaiting Approval', count: data.awaiting_approval, color: '#f59e0b' },
+                            { label: 'Completed', count: data.completed, color: '#34d399' },
+                            { label: 'Failed', count: data.failed, color: '#ef4444' },
+                        ];
+
+                        const maxCount = Math.max(1, ...statusSteps.map(s => s.count));
+
+                        return `
+                            <div style="background: rgba(30, 41, 59, 0.6); border: 1px solid #475569; border-radius: 8px; padding: 15px; overflow: hidden;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                    <h3 style="margin: 0; color: #e2e8f0; font-size: 1.1em;">${data.name}</h3>
+                                    <div style="font-size: 2em; opacity: 0.6;">${['CEO', 'CTO', 'CFO', 'CISO', 'COO', 'CIO', 'CRO', 'Brainstorming', 'PM', 'Lead Dev', 'Marketing', 'QA'].includes(data.name) ? ['👔', '⚙️', '💰', '🔐', '📊', '🖥️', '⚠️', '🧠', '📦', '👨‍💻', '📣', '🧪'][['CEO', 'CTO', 'CFO', 'CISO', 'COO', 'CIO', 'CRO', 'Brainstorming', 'PM', 'Lead Dev', 'Marketing', 'QA'].indexOf(data.name)] : '🤖' }</div>
+                                </div>
+
+                                <div style="margin-bottom: 12px; padding: 8px; background: rgba(51, 65, 85, 0.4); border-radius: 4px; border-left: 3px solid ${queueColor};">
+                                    <div style="font-size: 0.85em; color: #94a3b8;">Queue Status</div>
+                                    <div style="font-size: 1.8em; font-weight: bold; color: ${queueColor};">${totalQueue}</div>
+                                </div>
+
+                                <div style="margin-bottom: 12px;">
+                                    <div style="font-size: 0.85em; color: #cbd5e1; margin-bottom: 8px; font-weight: 600;">Task Pipeline</div>
+                                    ${statusSteps.map(step => `
+                                        <div style="margin-bottom: 6px;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                                <span style="font-size: 0.8em; color: #cbd5e1;">${step.label}</span>
+                                                <span style="font-size: 0.8em; color: #94a3b8; font-weight: 600;">${step.count}</span>
+                                            </div>
+                                            <div style="height: 6px; background: rgba(51, 65, 85, 0.5); border-radius: 2px; overflow: hidden;">
+                                                <div style="height: 100%; background: ${step.color}; width: ${(step.count / maxCount * 100)}%; transition: width 0.3s ease;"></div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+
+                                ${data.recent_executions && data.recent_executions.length > 0 ? `
+                                    <div style="border-top: 1px solid #475569; padding-top: 10px;">
+                                        <div style="font-size: 0.85em; color: #cbd5e1; margin-bottom: 8px; font-weight: 600;">Recent Executions</div>
+                                        ${data.recent_executions.slice(0, 3).map(exec => `
+                                            <div style="font-size: 0.75em; padding: 6px; background: rgba(51, 65, 85, 0.3); border-radius: 3px; margin-bottom: 4px; border-left: 2px solid #60a5fa;">
+                                                <div style="color: #e2e8f0; margin-bottom: 2px;">${exec.title || 'Task'}</div>
+                                                <div style="color: #94a3b8;">
+                                                    ${exec.tokens ? `${(exec.tokens / 1000).toFixed(1)}K tokens` : ''}
+                                                    ${exec.timestamp ? `• ${new Date(exec.timestamp).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}` : ''}
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+
+                                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #475569; display: flex; justify-content: space-between; font-size: 0.8em; color: #94a3b8;">
+                                    <span>Total: ${data.total_tasks}</span>
+                                    <span style="color: ${data.failed > 0 ? '#ef4444' : '#34d399'};">${data.failed > 0 ? `${data.failed} failed` : 'No failures'}</span>
+                                </div>
+                            </div>
+                        `;
+                    })
+                    .join('');
+
+                pipelinesContainer.innerHTML = pipelineCards;
+            } catch (error) {
+                console.error('Error fetching agent pipelines:', error);
+                document.getElementById('pipelines-container').innerHTML = `<div style="color: #ef4444; padding: 15px;">Error loading pipelines: ${error.message}</div>`;
+            }
         }
 
         // ============ WAR ROOM COMPREHENSIVE INTERFACE ============

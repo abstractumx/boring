@@ -24,6 +24,15 @@ except ImportError:
     print("❌ Anthropic SDK not installed. Install with: pip install anthropic")
     sys.exit(1)
 
+try:
+    from boringdao_tasks import (
+        create_task, log_execution, log_approval, update_task_status,
+        get_task, get_pending_approvals
+    )
+except ImportError:
+    print("⚠️  Database module not available, continuing without DB logging")
+    create_task = None
+
 # Initialize client (uses ANTHROPIC_API_KEY env var)
 client = Anthropic()
 
@@ -96,6 +105,7 @@ def invoke_agents_parallel(agents: List[str], task_type: str, task_data: Dict, m
 
 def invoke_agent(agent_id: str, task_type: str, task_data: Dict, model: str = "claude-opus-4-7") -> Optional[str]:
     """Invoke an agent to execute a task."""
+    start_time = datetime.now(timezone.utc)
     try:
         prompt = load_prompt(agent_id)
         if not prompt:
@@ -127,10 +137,25 @@ OUTPUT: Provide detailed analysis, recommendations, or deliverable.
 
         agent_response = response.content[0].text if response.content else ""
         tokens = response.usage.input_tokens + response.usage.output_tokens
-        log(f"  ✅ {agent_id.upper()} completed ({tokens} tokens)")
+        elapsed = (datetime.now(timezone.utc) - start_time).total_seconds()
+        log(f"  ✅ {agent_id.upper()} completed ({tokens} tokens, {elapsed:.1f}s)")
 
         # Log cost
-        log_cost(agent_id, task_data.get('id', 'task'), tokens, model)
+        cost = log_cost(agent_id, task_data.get('id', 'task'), tokens, model)
+
+        # Log to database
+        if create_task:
+            log_execution(
+                task_id=task_data.get('id', 'unknown'),
+                agent_id=agent_id,
+                tokens=tokens,
+                duration=elapsed,
+                model=model,
+                cost_usd=cost,
+                output=agent_response[:1000],
+                status="COMPLETED"
+            )
+
         return agent_response
 
     except Exception as e:
@@ -172,26 +197,58 @@ def run_orchestrator_cycle(inbox_cycle: bool, ping_cycle: bool, daily_report_cyc
             task_id = task.get("id", "unknown")
 
             if task_type == "FOUNDER_QUERY":
-                # War Room query - invoke specified agent
-                agent_id = task.get("receiver")
+                # War Room query - invoke specified agent(s)
+                receiver = task.get("receiver", "council")
                 query = task.get("query") or task.get("message") or ""
 
-                if agent_id and query:
-                    response = invoke_agent(agent_id, task_type, task)
-                    if response:
-                        # Save response to war room
-                        war_room_file = REPO_ROOT / "war_room" / f"response_{agent_id}_{task_id}.json"
-                        war_room_file.parent.mkdir(parents=True, exist_ok=True)
-                        with open(war_room_file, "w") as f:
-                            json.dump({
-                                "id": f"resp-{task_id}",
-                                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                                "type": "AGENT_RESPONSE",
-                                "agent": agent_id,
-                                "response_to": task_id,
-                                "content": response
-                            }, f, indent=2)
-                        log(f"  ✅ War Room response saved")
+                if query:
+                    # If receiver is "council", invoke all council members in parallel
+                    if receiver == "council":
+                        council_agents = ["ceo", "cto", "cfo", "ciso", "cro", "coo", "cio"]
+                        log(f"  🏛️  Broadcasting to council ({len(council_agents)} agents)...")
+
+                        responses = invoke_agents_parallel(
+                            council_agents,
+                            task_type,
+                            task_data=task,
+                            max_workers=7
+                        )
+
+                        # Save consolidated responses to war room
+                        for agent_id, response in responses.items():
+                            if response:
+                                war_room_file = REPO_ROOT / "war_room" / f"response_{agent_id}_{task_id}.json"
+                                war_room_file.parent.mkdir(parents=True, exist_ok=True)
+                                with open(war_room_file, "w") as f:
+                                    json.dump({
+                                        "id": f"resp-{task_id}-{agent_id}",
+                                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                                        "type": "AGENT_RESPONSE",
+                                        "agent": agent_id,
+                                        "response_to": task_id,
+                                        "content": response
+                                    }, f, indent=2)
+                        log(f"  ✅ Council responses saved ({len(responses)} agents responded)")
+
+                    else:
+                        # Single agent response
+                        agent_id = receiver
+                        if agent_id:
+                            response = invoke_agent(agent_id, task_type, task)
+                            if response:
+                                # Save response to war room
+                                war_room_file = REPO_ROOT / "war_room" / f"response_{agent_id}_{task_id}.json"
+                                war_room_file.parent.mkdir(parents=True, exist_ok=True)
+                                with open(war_room_file, "w") as f:
+                                    json.dump({
+                                        "id": f"resp-{task_id}",
+                                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                                        "type": "AGENT_RESPONSE",
+                                        "agent": agent_id,
+                                        "response_to": task_id,
+                                        "content": response
+                                    }, f, indent=2)
+                                log(f"  ✅ War Room response saved")
 
             elif task_type == "TASK_REQUEST":
                 # Real work task - route to appropriate agent
@@ -359,6 +416,7 @@ def log_cost(agent: str, task_id: str, tokens: int, model: str):
         json.dump(entries, f, indent=2)
 
     log(f"   Cost logged: {cost_usd:.6f} USD ({tokens} tokens)")
+    return cost_usd
 
 
 def main():
