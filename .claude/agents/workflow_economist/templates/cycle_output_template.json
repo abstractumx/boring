@@ -1,0 +1,79 @@
+{
+  "cycle_id": "CYCLE-NNN",
+  "timestamp": "ISO8601",
+  "status": "complete",
+  "previous_cycle": "CYCLE-NNN-1",
+  "previous_bottleneck": "Description of what was blocking workflow",
+  "agent_consultations": [
+    {
+      "agent": "Resource Allocator",
+      "timestamp": "ISO8601",
+      "analysis": "Current utilization X%, Y agents idle, Z agents at capacity",
+      "constraints": [
+        "Constraint 1",
+        "Constraint 2"
+      ],
+      "recommendation": "Specific recommendation with estimated impact",
+      "estimated_impact": {
+        "cost_delta": "+10%",
+        "time_delta": "-25%",
+        "done_delta": "+2 units, quality stable"
+      },
+      "confidence": 0.85
+    },
+    {
+      "agent": "Quality Guardian",
+      "timestamp": "ISO8601",
+      "analysis": "Quality score currently at X.XX; proposed changes impact analysis",
+      "constraints": [
+        "Quality threshold ≥0.90 is non-negotiable"
+      ],
+      "recommendation": "Safe/risky to proceed with proposed tradeoff",
+      "estimated_impact": {
+        "cost_delta": "0%",
+        "time_delta": "0%",
+        "done_delta": "Quality impact: ±X%"
+      },
+      "confidence": 0.92
+    }
+  ],
+  "proposals": [
+    {
+      "proposal_id": 1,
+      "description": "Increase Cost by 15% to reduce Time by 40%",
+      "tradeoff": {
+        "cost_delta": "+15%",
+        "time_delta": "-40%",
+        "done_delta": "Throughput +1 unit, Quality stable at 0.95"
+      },
+      "rationale": "Dev bottleneck; allocate 1 extra resource",
+      "iron_triangle_score": 82,
+      "position": "proposed_by_economist"
+    }
+  ],
+  "chosen_tradeoff": {
+    "proposal_id": 1,
+    "description": "Increase Cost by 15% (allocate 1 extra agent) to reduce Time by 40% while maintaining 95% quality",
+    "iron_triangle_score": 82,
+    "decision_rationale": "Highest scoring option; cost increase within CFO budget; quality maintained"
+  },
+  "next_cycle_params": {
+    "cycle_id": "CYCLE-NNN+1",
+    "cost_limit": 5000,
+    "time_deadline": 1800,
+    "task_scope": "Process 12 units with quality score ≥92%",
+    "assigned_to": "Dev + QA pool"
+  },
+  "perpetual_flow_check": {
+    "next_task_status": "pre-assigned",
+    "next_assigned_to": "Orchestrator (ready to claim)",
+    "estimated_wait_seconds": 0,
+    "anti_starvation_compliant": true
+  },
+  "decision_rationale": "Bottleneck was in Dev capacity. Adding 1 QA agent reallocates idle capacity. Quality is safe. Cost increase is within CFO budget. Wait-to-Work Ratio maintained below 20% threshold.",
+  "logged_by": "workflow_economist",
+  "cycle_duration_seconds": 3600,
+  "consultations_completed": 2,
+  "negotiation_rounds": 1,
+  "escalations": "none"
+}

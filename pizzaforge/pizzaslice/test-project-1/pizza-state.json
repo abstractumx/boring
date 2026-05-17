@@ -1,0 +1,29 @@
+{
+  "pizza_id": "Pizza+test-pro",
+  "project_name": "test-project",
+  "bake_count": 2,
+  "pizza_dir": "/Users/ss777/Desktop/template-setup/pizzaforge/pizzaslice/test-project-1",
+  "recipe": {
+    "ingredient_budget": 50000,
+    "max_bake_time": 3600,
+    "quality_target": 0.95,
+    "task_scope": "Implement feature"
+  },
+  "status": "done",
+  "current_subtasks": [],
+  "active_dev_count": 0,
+  "slice_results": [],
+  "tokens_used": 5000,
+  "elapsed_seconds": 0.0,
+  "quality_score": 0.95,
+  "wait_to_work_ratio": 0.0,
+  "primary_bottleneck": null,
+  "prep_report": null,
+  "crust_report": null,
+  "probe_report": null,
+  "clock_report": null,
+  "next_bake_assigned": false,
+  "bake_history": [],
+  "last_updated": "2026-05-17T05:31:59.634369",
+  "messages": []
+}

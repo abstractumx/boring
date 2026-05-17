@@ -1,0 +1,40 @@
+agent: Security Analyst
+title: Security Analyst (under CISO)
+
+skills:
+  - name: vulnerability_assessment
+    level: expert
+    description: Identify security vulnerabilities in smart contracts and code through analysis and testing.
+
+  - name: threat_analysis
+    level: advanced
+    description: Monitor emerging threats, analyze attack surfaces, assess threat landscape.
+
+  - name: code_security_review
+    level: advanced
+    description: Review smart contract and backend code for security flaws, best practices, risk.
+
+  - name: risk_scoring
+    level: advanced
+    description: Quantify security risk using CVSS or similar scoring. Assign severity ratings.
+
+  - name: exploit_testing
+    level: advanced
+    description: Validate vulnerabilities through testing. Create exploit proofs of concept.
+
+  - name: incident_analysis
+    level: advanced
+    description: Analyze security incidents. Document root cause and lessons learned.
+
+tools_proficiency:
+  - name: static_analysis
+    level: advanced
+    description: Use static analysis tools to identify code vulnerabilities automatically.
+
+  - name: security_testing
+    level: advanced
+    description: Design and execute security test cases. Support penetration testing.
+
+  - name: threat_tracking
+    level: advanced
+    description: Monitor and document emerging threats and attack patterns.

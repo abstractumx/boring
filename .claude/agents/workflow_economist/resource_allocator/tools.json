@@ -1,0 +1,55 @@
+{
+  "agent": "Resource Allocator",
+  "tools": [
+    {
+      "name": "read_agent_status",
+      "description": "Read per-agent status and last-activity timestamps",
+      "file_path": ".claude/status/",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_utilization_snapshot",
+      "description": "Read current resource utilization metrics",
+      "file_path": ".claude/workflow_state/resource_utilization.json",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_workflow_state",
+      "description": "Read Iron Triangle state for context",
+      "file_path": ".claude/workflow_state/current_cycle.json",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_cycle_history",
+      "description": "Read prior cycles for trend analysis",
+      "file_path": ".claude/workflow_state/cycles/",
+      "capability": "read",
+      "frequency": "weekly"
+    }
+  ],
+  "integrations": [
+    {
+      "agent": "Workflow Economist",
+      "interaction": "Consulted every cycle for capacity analysis",
+      "frequency": "every_cycle"
+    },
+    {
+      "agent": "Quality Guardian",
+      "interaction": "Coordinate on tradeoffs that affect quality (e.g., reallocating QA)",
+      "frequency": "per_negotiation"
+    },
+    {
+      "agent": "Bottleneck Diagnostician",
+      "interaction": "Coordinate on emerging bottlenecks",
+      "frequency": "per_negotiation"
+    },
+    {
+      "agent": "Orchestrator",
+      "interaction": "Understand task queue and assignment flow",
+      "frequency": "weekly"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "from": "workflow_economist",
+  "cycle_id": "CYCLE-NNN",
+  "to": "Agent Name",
+  "timestamp": "ISO8601",
+  "current_state": {
+    "cost": {
+      "current": 45000,
+      "budget": 50000,
+      "unit": "tokens"
+    },
+    "time": {
+      "elapsed_seconds": 1800,
+      "deadline_seconds": 3600,
+      "wait_to_work_ratio": 0.15
+    },
+    "done": {
+      "units_processed": 5,
+      "quality_score": 0.92,
+      "target_throughput": 8
+    }
+  },
+  "iron_triangle_snapshot": {
+    "bottleneck": "Dev capacity at 85% utilization",
+    "secondary_constraints": [
+      "QA pool at 40% utilization (idle capacity available)"
+    ],
+    "previous_cycle_outcome": "On track; minor quality dip to 0.92 (target 0.95)"
+  },
+  "query": "What is your current capacity, constraint, and recommendation regarding Time/Cost/Done?",
+  "context": "Dev team reporting 85% utilization; QA idle at 40%. Need to rebalance to reduce Dev bottleneck while maintaining quality ≥0.92.",
+  "required_response_format": {
+    "agent": "Agent Name",
+    "cycle_id": "CYCLE-NNN",
+    "analysis": "Your domain-specific analysis of the current state",
+    "constraints": [
+      "List constraints specific to your domain"
+    ],
+    "recommendation": "Your recommended action or tradeoff",
+    "estimated_impact": {
+      "cost_delta": "+X% or -X%",
+      "time_delta": "+X% or -X%",
+      "done_delta": "Description of throughput/quality impact"
+    },
+    "confidence": 0.85,
+    "questions": [
+      "Any clarifications needed from Economist?"
+    ]
+  },
+  "response_deadline_seconds": 300,
+  "deadline_timestamp": "ISO8601",
+  "previous_response": "If this is round 2+ of negotiation, include prior response for context",
+  "negotiation_round": 1
+}

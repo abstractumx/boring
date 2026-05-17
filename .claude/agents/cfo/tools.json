@@ -1,0 +1,88 @@
+{
+  "agent": "CFO",
+  "tools": [
+    {
+      "name": "read_cost_logs",
+      "description": "Read and aggregate cost logs from .claude/cost_logs/ directory.",
+      "file_path": ".claude/cost_logs/",
+      "capability": "read",
+      "frequency": "daily"
+    },
+    {
+      "name": "read_inbox",
+      "description": "Poll .claude/inbox/ for COST_ESTIMATE_REQUEST and other messages.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 5 minutes"
+    },
+    {
+      "name": "write_cost_approval",
+      "description": "Write COST_APPROVAL or COST_DENIAL messages to .claude/inbox/.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "on demand"
+    },
+    {
+      "name": "write_budget_alert",
+      "description": "Write BUDGET_ALERT messages to .claude/alerts/ when daily cap is breached.",
+      "file_path": ".claude/alerts/",
+      "capability": "write",
+      "frequency": "on demand"
+    },
+    {
+      "name": "read_decisions_log",
+      "description": "Read .claude/memory/decisions.log for completed milestones (valuation input).",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "write_financial_reports",
+      "description": "Write financial health and valuation reports to .claude/memory/finance/.",
+      "file_path": ".claude/memory/finance/",
+      "capability": "write",
+      "frequency": "weekly and monthly"
+    },
+    {
+      "name": "read_config",
+      "description": "Read .claude/config.yaml for budget caps, model tiers, cost rates.",
+      "file_path": ".claude/config.yaml",
+      "capability": "read",
+      "frequency": "on demand"
+    },
+    {
+      "name": "send_financial_report_to_founder",
+      "description": "Deliver weekly/monthly reports to Founder (email or message).",
+      "recipient": "founder@example.com",
+      "capability": "write",
+      "frequency": "weekly and monthly"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "Orchestrator",
+      "message_type": "BUDGET_ALERT + pause_directive",
+      "frequency": "on demand"
+    },
+    {
+      "system": "CEO",
+      "message_type": "Cost constraints, budget allocation requests",
+      "frequency": "weekly"
+    },
+    {
+      "system": "CTO",
+      "message_type": "Gas cost analysis, tech stack cost impact",
+      "frequency": "ad hoc"
+    },
+    {
+      "system": "Lead Developer",
+      "message_type": "Contract gas cost estimates, COST_ESTIMATE_REQUEST approval",
+      "frequency": "per task"
+    },
+    {
+      "system": "All agents",
+      "message_type": "Cost estimate requests, cost tracking data",
+      "frequency": "per task"
+    }
+  ]
+}

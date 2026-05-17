@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "cycle_id": "CYCLE-001",
+  "timestamp_created": "2026-05-16T00:00:00Z",
+  "timestamp_updated": "2026-05-16T00:00:00Z",
+  "status": "cold_start",
+  "iron_triangle": {
+    "cost": {
+      "current": {
+        "tokens_used": 0,
+        "estimated_usd": 0.0
+      },
+      "budget": {
+        "cycle_limit": null,
+        "daily_remaining": 100000
+      },
+      "target": {
+        "max_cost_usd": null,
+        "efficiency_target": null
+      }
+    },
+    "time": {
+      "current": {
+        "cycle_start": "2026-05-16T00:00:00Z",
+        "elapsed_seconds": 0
+      },
+      "target": {
+        "deadline": null,
+        "max_latency_seconds": null
+      },
+      "wait_to_work_ratio": 0.0
+    },
+    "done": {
+      "current": {
+        "units_processed": 0,
+        "quality_score": null
+      },
+      "target": {
+        "throughput": 1,
+        "quality_threshold": 0.90
+      },
+      "task_scope": "Process 1 unit of work"
+    }
+  },
+  "resource_utilization": {},
+  "bottlenecks": {
+    "primary": null,
+    "secondary": []
+  },
+  "slas": {
+    "max_wait_pct": 0.20,
+    "min_quality_score": 0.90,
+    "max_cycle_latency_seconds": 3600,
+    "anti_starvation_max_wait_pct": 0.20
+  },
+  "last_consultations": [],
+  "decision_history": [],
+  "perpetual_flow": {
+    "next_task_status": "not_assigned",
+    "next_assigned_to": null,
+    "estimated_wait_seconds": null
+  }
+}

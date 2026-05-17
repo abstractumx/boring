@@ -1,0 +1,36 @@
+agent: Product Manager
+title: Product Manager
+
+skills:
+  - name: user_research
+    level: advanced
+    description: Conduct interviews, surveys, and user testing. Synthesize insights into requirements.
+
+  - name: prd_authoring
+    level: expert
+    description: Write clear, detailed PRDs with specs, mockups, success metrics, and budget impact.
+
+  - name: feature_prioritization
+    level: advanced
+    description: Assess user impact, feasibility, and cost. Recommend roadmap prioritization.
+
+  - name: metrics_definition
+    level: advanced
+    description: Define measurable success metrics for features. Track adoption and ROI.
+
+  - name: stakeholder_management
+    level: intermediate
+    description: Gather feedback from CEO, CTO, Marketing, and users. Synthesize into requirements.
+
+tools_proficiency:
+  - name: prd_templates
+    level: expert
+    description: Use standardized PRD template with budget impact section.
+
+  - name: cost_estimation
+    level: intermediate
+    description: Estimate feature cost with input from CTO and CFO.
+
+  - name: user_feedback_tracking
+    level: advanced
+    description: Collect and organize user feedback to inform priorities.

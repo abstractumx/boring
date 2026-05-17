@@ -1,0 +1,45 @@
+{
+  "agent": "Marketing Lead",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read TASK_REQUEST from CEO and Orchestrator.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "daily"
+    },
+    {
+      "name": "request_cost_approval",
+      "description": "Write COST_ESTIMATE_REQUEST to CFO for campaign budgets.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "per campaign"
+    },
+    {
+      "name": "submit_campaign_plan",
+      "description": "Write campaign plans and reports to .claude/outputs/",
+      "file_path": ".claude/outputs/",
+      "capability": "write",
+      "frequency": "per campaign"
+    },
+    {
+      "name": "read_decisions_log",
+      "description": "Read .claude/memory/decisions.log for brand/messaging decisions.",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "weekly"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CEO",
+      "message_type": "TASK_REQUEST (in), adoption metrics (out)",
+      "frequency": "weekly"
+    },
+    {
+      "system": "CFO",
+      "message_type": "COST_ESTIMATE_REQUEST (out), COST_APPROVAL (in)",
+      "frequency": "per campaign"
+    }
+  ]
+}

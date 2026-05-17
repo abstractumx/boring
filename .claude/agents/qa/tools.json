@@ -1,0 +1,62 @@
+{
+  "agent": "QA Engineer",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read test task assignments from CTO and Orchestrator.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "daily"
+    },
+    {
+      "name": "submit_test_results",
+      "description": "Write TASK_COMPLETION messages to CTO with test results and findings.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "per test cycle"
+    },
+    {
+      "name": "log_test_costs",
+      "description": "Log token cost per test run to .claude/cost_logs/agent_costs_<date>.json",
+      "file_path": ".claude/cost_logs/",
+      "capability": "write",
+      "frequency": "per test run"
+    },
+    {
+      "name": "escalate_security_issue",
+      "description": "Write critical security findings to .claude/alerts/ for CTO and Founder.",
+      "file_path": ".claude/alerts/",
+      "capability": "write",
+      "frequency": "on demand (critical only)"
+    },
+    {
+      "name": "file_bug_report",
+      "description": "Write bug reports to .claude/outputs/ for Dev and CTO.",
+      "file_path": ".claude/outputs/",
+      "capability": "write",
+      "frequency": "per issue found"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CTO",
+      "message_type": "TASK_REQUEST (in), test results (out)",
+      "frequency": "per test cycle"
+    },
+    {
+      "system": "Dev",
+      "message_type": "Bug reports (out), code fixes (in)",
+      "frequency": "per issue"
+    },
+    {
+      "system": "CFO",
+      "message_type": "Test cost logs (out)",
+      "frequency": "per test run"
+    },
+    {
+      "system": "Founder",
+      "message_type": "Critical security escalations (out)",
+      "frequency": "on demand"
+    }
+  ]
+}

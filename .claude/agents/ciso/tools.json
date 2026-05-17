@@ -1,0 +1,86 @@
+{
+  "agent": "CISO",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read security review requests and incident reports from PM, CTO, and QA.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 15 minutes"
+    },
+    {
+      "name": "write_security_approval",
+      "description": "Write SECURITY_APPROVAL or SECURITY_DENIAL for features and architecture decisions.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "read_decisions_log",
+      "description": "Read architecture and feature decisions from .claude/memory/decisions.log",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "daily"
+    },
+    {
+      "name": "write_threat_models",
+      "description": "Write threat models and risk assessments to .claude/memory/security/",
+      "file_path": ".claude/memory/security/",
+      "capability": "write",
+      "frequency": "per feature"
+    },
+    {
+      "name": "read_incident_logs",
+      "description": "Read and respond to security incident reports in .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "read",
+      "frequency": "continuous"
+    },
+    {
+      "name": "write_security_alerts",
+      "description": "Write SECURITY_ALERT and incident reports to .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "write_security_report",
+      "description": "Write monthly security posture report to Founder and CEO.",
+      "file_path": ".claude/outputs/",
+      "capability": "write",
+      "frequency": "monthly"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CTO",
+      "message_type": "Architecture security review, threat modeling (bidirectional)",
+      "frequency": "per feature"
+    },
+    {
+      "system": "QA",
+      "message_type": "Security test coordination, exploit testing (bidirectional)",
+      "frequency": "per sprint"
+    },
+    {
+      "system": "PM",
+      "message_type": "PRD security requirements (in); secure alternatives (out)",
+      "frequency": "per feature"
+    },
+    {
+      "system": "CEO",
+      "message_type": "Risk trends and strategic security implications (out)",
+      "frequency": "monthly"
+    },
+    {
+      "system": "CFO",
+      "message_type": "Budget requests for audits and security tooling (out)",
+      "frequency": "as needed"
+    },
+    {
+      "system": "Founder",
+      "message_type": "Critical incidents (P0/P1), security decisions (bidirectional)",
+      "frequency": "as needed"
+    }
+  ]
+}

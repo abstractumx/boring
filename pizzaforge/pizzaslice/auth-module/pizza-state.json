@@ -1,0 +1,29 @@
+{
+  "pizza_id": "Pizza+auth001",
+  "project_name": "Auth Module",
+  "bake_count": 2,
+  "status": "burnt",
+  "quality_score": 0.92,
+  "tokens_used": 18500,
+  "current_subtasks": [],
+  "slice_results": [],
+  "auto_retry_count": 0,
+  "prep_report": {
+    "agent": "prep",
+    "confidence": 0.88
+  },
+  "crust_report": {
+    "agent": "crust",
+    "confidence": 0.85
+  },
+  "probe_report": {
+    "agent": "probe",
+    "confidence": 0.80
+  },
+  "clock_report": {
+    "agent": "clock",
+    "confidence": 0.75
+  },
+  "last_updated": "2026-05-17T07:30:00Z",
+  "error": "Bake execution hung - auto-recovery initiated"
+}

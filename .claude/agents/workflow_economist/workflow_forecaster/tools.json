@@ -1,0 +1,62 @@
+{
+  "agent": "Workflow Forecaster",
+  "tools": [
+    {
+      "name": "read_cycle_history",
+      "description": "Read historical cycles for pattern analysis and forecasting",
+      "file_path": ".claude/workflow_state/cycles/",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_workflow_state",
+      "description": "Read current Iron Triangle state for baseline",
+      "file_path": ".claude/workflow_state/current_cycle.json",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_cost_logs",
+      "description": "Read cost patterns for financial forecasting",
+      "file_path": ".claude/cost_logs/",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "read_resource_utilization",
+      "description": "Read current and historical utilization for capacity forecasting",
+      "file_path": ".claude/workflow_state/resource_utilization.json",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_agent_status",
+      "description": "Read agent status for understanding team composition",
+      "file_path": ".claude/status/",
+      "capability": "read",
+      "frequency": "weekly"
+    }
+  ],
+  "integrations": [
+    {
+      "agent": "Workflow Economist",
+      "interaction": "Consulted every cycle for outcome forecasting",
+      "frequency": "every_cycle"
+    },
+    {
+      "agent": "Resource Allocator",
+      "interaction": "Coordinate on capacity impact predictions",
+      "frequency": "per_negotiation"
+    },
+    {
+      "agent": "Quality Guardian",
+      "interaction": "Coordinate on quality impact predictions",
+      "frequency": "per_negotiation"
+    },
+    {
+      "agent": "Bottleneck Diagnostician",
+      "interaction": "Coordinate on bottleneck evolution predictions",
+      "frequency": "per_negotiation"
+    }
+  ]
+}

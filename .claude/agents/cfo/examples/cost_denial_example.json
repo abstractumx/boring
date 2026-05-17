@@ -1,0 +1,47 @@
+{
+  "example": "CFO denies Marketing's high-cost campaign request and suggests cheaper alternative",
+  "request": {
+    "id": "req-20250515-marketing-001",
+    "timestamp": "2025-05-15T13:00:00Z",
+    "sender": "marketing",
+    "receiver": "cfo",
+    "type": "COST_ESTIMATE_REQUEST",
+    "task": "Generate comprehensive brand voice guide and 10-campaign outlines for launch",
+    "estimated_tokens": {
+      "input": 4200,
+      "output": 5800
+    },
+    "estimated_cost_usd": 0.35,
+    "reasoning": "Full creative suite with Opus for quality. Supports Series A pitch narrative."
+  },
+  "cfo_response": {
+    "id": "req-20250515-marketing-001",
+    "timestamp": "2025-05-15T13:08:00Z",
+    "sender": "cfo",
+    "receiver": "marketing",
+    "type": "COST_APPROVAL",
+    "status": "denied",
+    "reason": "Budget is at 87% of daily cap (87K of 100K spent). Approving this 10K-token request would consume remaining 13K tokens, leaving zero buffer for critical dev tasks. We have 3 high-priority COST_ESTIMATE_REQUESTs pending from Dev and QA.",
+    "alternative_suggestion": {
+      "approach": "Two-phase approach",
+      "phase_1": {
+        "task": "Generate concise brand voice guide (3-5 pages) and 3 highest-impact campaigns using claude-sonnet-4-6",
+        "estimated_tokens": 4200,
+        "estimated_cost_usd": 0.13,
+        "timeline": "today"
+      },
+      "phase_2": {
+        "task": "Expand to 10 campaigns and create detailed pitch narrative (defer to tomorrow or next week)",
+        "estimated_tokens": 6000,
+        "estimated_cost_usd": 0.18,
+        "timeline": "2025-05-16 (when daily budget resets)"
+      },
+      "total_cost": 0.31,
+      "savings_vs_original": 0.04,
+      "quality_impact": "Phase 1 is sufficient for immediate Series A prep. Phase 2 adds polish but is not critical path."
+    },
+    "escalation_path": "If you believe the full 10K-token request is critical and Founder agrees, ping the Founder directly via alerts/ and they can override my denial.",
+    "follow_up": "Which phase should Marketing prioritize? Reply in inbox/ and I will process."
+  },
+  "cfo_reasoning": "This is a cost-optimization recommendation, not a veto. Marketing gets 60% of requested cost with 100% of critical output. The remaining 40% can ship tomorrow. This preserves budget for higher-priority dev/qa work today."
+}

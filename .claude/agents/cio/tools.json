@@ -1,0 +1,98 @@
+{
+  "agent": "CIO",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read IT infrastructure requests and digital transformation proposals from CEO and CTO.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 15 minutes"
+    },
+    {
+      "name": "write_infrastructure_plan",
+      "description": "Write IT infrastructure roadmap and digital transformation plans to inbox.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "read_ciso_security_requirements",
+      "description": "Read CISO security requirements and attestation requests for IT systems.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "per initiative"
+    },
+    {
+      "name": "read_cro_compliance_requirements",
+      "description": "Read CRO compliance and risk requirements for IT systems.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "per initiative"
+    },
+    {
+      "name": "read_decisions_log",
+      "description": "Read IT strategy decisions from .claude/memory/decisions.log",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "write_infrastructure_report",
+      "description": "Write infrastructure health and resilience reports to Founder and COO.",
+      "file_path": ".claude/outputs/",
+      "capability": "write",
+      "frequency": "monthly"
+    },
+    {
+      "name": "read_cost_logs",
+      "description": "Read IT infrastructure costs from .claude/cost_logs/",
+      "file_path": ".claude/cost_logs/",
+      "capability": "read",
+      "frequency": "monthly"
+    },
+    {
+      "name": "write_infrastructure_alerts",
+      "description": "Write IT infrastructure incidents and escalations to .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "write",
+      "frequency": "as needed"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CTO",
+      "message_type": "Smart contract infrastructure, blockchain integration (bidirectional)",
+      "frequency": "weekly"
+    },
+    {
+      "system": "CISO",
+      "message_type": "IT security requirements, security attestation (bidirectional)",
+      "frequency": "per initiative"
+    },
+    {
+      "system": "CRO",
+      "message_type": "Compliance requirements, risk constraints (bidirectional)",
+      "frequency": "per initiative"
+    },
+    {
+      "system": "CFO",
+      "message_type": "IT spend, cost optimization (bidirectional)",
+      "frequency": "monthly"
+    },
+    {
+      "system": "COO",
+      "message_type": "Operational resilience, business continuity (bidirectional)",
+      "frequency": "monthly"
+    },
+    {
+      "system": "CEO",
+      "message_type": "Digital transformation initiatives, business agility (bidirectional)",
+      "frequency": "quarterly"
+    },
+    {
+      "system": "Founder",
+      "message_type": "IT strategy, infrastructure health, transformation progress (out)",
+      "frequency": "monthly"
+    }
+  ]
+}

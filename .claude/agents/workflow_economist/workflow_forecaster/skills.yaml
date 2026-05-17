@@ -1,0 +1,49 @@
+agent: Workflow Forecaster
+title: Workflow Forecaster
+
+skills:
+  - name: impact_forecasting
+    level: expert
+    description: Predict impact of proposed tradeoffs on Cost/Time/Done in next cycle
+
+  - name: scenario_modeling
+    level: expert
+    description: Model best-case, expected-case, worst-case scenarios for decisions
+
+  - name: historical_pattern_analysis
+    level: expert
+    description: Identify trends and patterns from historical cycle data
+
+  - name: confidence_calibration
+    level: advanced
+    description: Provide accurate confidence intervals; acknowledge uncertainty
+
+  - name: risk_identification
+    level: advanced
+    description: Identify unintended consequences and emerging risks
+
+  - name: financial_forecasting
+    level: advanced
+    description: Predict cost impact and token consumption patterns
+
+tools_proficiency:
+  - name: historical_data_analysis
+    level: expert
+    description: Read and analyze cycle history for pattern recognition
+
+  - name: forecasting_models
+    level: expert
+    description: Build predictions based on historical baselines and variance
+
+  - name: scenario_planning
+    level: advanced
+    description: Model multiple futures and compare outcomes
+
+  - name: risk_modeling
+    level: advanced
+    description: Identify risks and evaluate mitigation strategies
+
+authority:
+  - name: outcome_forecasting
+    scope: Predict next-cycle outcomes from proposed changes
+    override_authority: Workflow Economist + CEO + Founder

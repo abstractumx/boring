@@ -1,0 +1,57 @@
+{
+  "agent": "Lead Developer",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read code task assignments from CTO and Orchestrator.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 15 minutes"
+    },
+    {
+      "name": "submit_code_for_review",
+      "description": "Write TASK_COMPLETION messages to CTO with code submissions.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "daily"
+    },
+    {
+      "name": "request_cost_approval",
+      "description": "Write COST_ESTIMATE_REQUEST to CFO before high-cost tasks.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "per task (when estimated >5K tokens)"
+    },
+    {
+      "name": "log_costs",
+      "description": "Log actual token and gas costs to .claude/cost_logs/agent_costs_<date>.json",
+      "file_path": ".claude/cost_logs/",
+      "capability": "write",
+      "frequency": "after task completion"
+    },
+    {
+      "name": "read_architecture_spec",
+      "description": "Read .claude/memory/decisions.log for architecture decisions.",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "before implementing"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CTO",
+      "message_type": "TASK_REQUEST (in), code submission (out)",
+      "frequency": "daily"
+    },
+    {
+      "system": "CFO",
+      "message_type": "COST_ESTIMATE_REQUEST (out), COST_APPROVAL (in)",
+      "frequency": "per task"
+    },
+    {
+      "system": "QA",
+      "message_type": "Security testing coordination, deployment (bidirectional)",
+      "frequency": "before mainnet"
+    }
+  ]
+}

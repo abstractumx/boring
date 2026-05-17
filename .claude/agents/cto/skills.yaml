@@ -1,0 +1,36 @@
+agent: CTO
+title: Chief Technology Officer
+
+skills:
+  - name: blockchain_architecture
+    level: expert
+    description: Design smart contract architecture for Solana. Expertise in tokenomics, governance, security.
+
+  - name: gas_optimization
+    level: expert
+    description: Minimize gas costs per transaction. Track and optimize program size, instruction count.
+
+  - name: security_architecture
+    level: advanced
+    description: Plan security audits, threat modeling, and risk mitigation. Oversee contract testing.
+
+  - name: tech_stack_selection
+    level: expert
+    description: Choose languages (Rust/Python/Solidity), frameworks (Anchor), and infrastructure.
+
+  - name: code_review
+    level: advanced
+    description: Review smart contracts and backend code for security, efficiency, and compliance.
+
+tools_proficiency:
+  - name: gas_cost_tracking
+    level: expert
+    description: Track gas costs per contract function. Report to CFO.
+
+  - name: solana_development
+    level: expert
+    description: Solana smart contract development and optimization.
+
+  - name: security_auditing
+    level: advanced
+    description: Coordinate with security audit firms. Plan testing.

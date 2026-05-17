@@ -1,0 +1,40 @@
+agent: Incident Responder
+title: Incident Responder (under CISO)
+
+skills:
+  - name: incident_triage
+    level: expert
+    description: Quickly assess incident severity, scope, and impact. Classify by risk level (P0-P3).
+
+  - name: incident_coordination
+    level: expert
+    description: Coordinate incident response across teams. Establish war rooms. Track remediation.
+
+  - name: containment_strategy
+    level: advanced
+    description: Develop containment strategies to stop ongoing attacks and limit damage.
+
+  - name: eradication_planning
+    level: advanced
+    description: Develop plans to eradicate vulnerabilities and remove attacker access.
+
+  - name: crisis_communication
+    level: advanced
+    description: Communicate incident status clearly to stakeholders under pressure. Manage expectations.
+
+  - name: forensics_and_analysis
+    level: advanced
+    description: Analyze incidents to identify root cause, attack vector, and lessons learned.
+
+tools_proficiency:
+  - name: incident_detection
+    level: advanced
+    description: Monitor security systems for incidents. Detect anomalies and intrusions quickly.
+
+  - name: incident_tracking
+    level: advanced
+    description: Track incident timeline, remediation steps, and response status.
+
+  - name: post_incident_review
+    level: advanced
+    description: Conduct post-incident reviews. Document lessons learned and preventive measures.

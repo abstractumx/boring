@@ -1,0 +1,86 @@
+{
+  "agent": "Incident Responder",
+  "tools": [
+    {
+      "name": "read_security_alerts",
+      "description": "Monitor security alerts and incident reports from monitoring systems and .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "read",
+      "frequency": "continuous"
+    },
+    {
+      "name": "write_incident_alert",
+      "description": "Write incident alerts and escalations to .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "write",
+      "frequency": "on incident"
+    },
+    {
+      "name": "write_incident_record",
+      "description": "Write detailed incident records to .claude/memory/security/incidents/",
+      "file_path": ".claude/memory/security/incidents/",
+      "capability": "write",
+      "frequency": "on incident"
+    },
+    {
+      "name": "read_ciso_guidance",
+      "description": "Read CISO guidance and response plans from .claude/inbox/",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "on incident"
+    },
+    {
+      "name": "write_incident_update",
+      "description": "Write incident status updates to CISO and Founder in .claude/inbox/",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "hourly during incident"
+    },
+    {
+      "name": "read_cro_compliance_guidance",
+      "description": "Read CRO guidance on regulatory obligations for this incident type.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "on incident"
+    },
+    {
+      "name": "write_post_incident_review",
+      "description": "Write post-incident review and lessons learned to .claude/memory/security/",
+      "file_path": ".claude/memory/security/",
+      "capability": "write",
+      "frequency": "after incident resolution"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CISO",
+      "message_type": "Incident alerts, status updates, post-incident reviews (bidirectional)",
+      "frequency": "on incident"
+    },
+    {
+      "system": "CTO",
+      "message_type": "Technical incident details, containment coordination (bidirectional)",
+      "frequency": "on incident"
+    },
+    {
+      "system": "Lead Developer",
+      "message_type": "Eradication plan, remediation coordination (bidirectional)",
+      "frequency": "on incident"
+    },
+    {
+      "system": "CRO",
+      "message_type": "Regulatory obligations, disclosure planning (bidirectional)",
+      "frequency": "on incident"
+    },
+    {
+      "system": "CFO",
+      "message_type": "Financial impact assessment (out)",
+      "frequency": "on incident"
+    },
+    {
+      "system": "Founder",
+      "message_type": "P0/P1 escalations, incident status (out)",
+      "frequency": "on incident"
+    }
+  ]
+}

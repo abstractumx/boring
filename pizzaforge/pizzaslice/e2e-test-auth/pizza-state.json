@@ -1,0 +1,49 @@
+{
+  "pizza_id": "Pizza+e2etest001",
+  "project_name": "E2E Test Auth Module",
+  "pizza_dir": "pizzaslice/e2e-test-auth",
+  "bake_count": 1,
+  "status": "done",
+  "lifecycle_state": "work_done",
+  "quality_score": 0.91,
+  "tokens_used": 3800,
+  "recipe": {
+    "project_objective": "JWT authentication module with refresh tokens",
+    "ingredient_budget": 10000,
+    "max_bake_time": 3600,
+    "quality_target": 0.9
+  },
+  "slice_results": [
+    {
+      "subtask_id": "slice_0",
+      "success": true,
+      "quality_score": 0.91,
+      "tokens_used": 3800,
+      "files_changed": [
+        "src/auth/jwt_handler.py",
+        "src/auth/token_manager.py",
+        "tests/test_jwt.py"
+      ],
+      "git_commits": [
+        "abc123def456"
+      ],
+      "iterations": 3
+    }
+  ],
+  "current_subtasks": [],
+  "active_dev_count": 0,
+  "elapsed_seconds": 1240.5,
+  "bake_history": [],
+  "messages": [],
+  "retry_count": 0,
+  "bake_start_timestamp": null,
+  "prep_report": null,
+  "crust_report": null,
+  "probe_report": null,
+  "clock_report": null,
+  "next_bake_assigned": false,
+  "recycled_context": null,
+  "wait_to_work_ratio": 0.12,
+  "primary_bottleneck": null,
+  "last_updated": "2026-05-17T10:02:24.587669+00:00"
+}

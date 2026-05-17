@@ -1,0 +1,83 @@
+{
+  "agent": "Security Analyst",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read code review requests and vulnerability assessment requests from CISO, Lead Developer, QA.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 15 minutes"
+    },
+    {
+      "name": "write_vulnerability_report",
+      "description": "Write vulnerability findings and risk assessments to inbox for CISO review.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "read_code_for_review",
+      "description": "Read smart contract and backend code for security review (from repo or inbox).",
+      "file_path": "./",
+      "capability": "read",
+      "frequency": "per feature"
+    },
+    {
+      "name": "write_security_analysis",
+      "description": "Write detailed security analysis and threat assessments to .claude/memory/security/",
+      "file_path": ".claude/memory/security/",
+      "capability": "write",
+      "frequency": "per feature"
+    },
+    {
+      "name": "read_threat_logs",
+      "description": "Read threat landscape and attack pattern logs from .claude/memory/security/",
+      "file_path": ".claude/memory/security/",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "write_threat_update",
+      "description": "Write monthly threat update to CISO in .claude/inbox/",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "monthly"
+    },
+    {
+      "name": "read_incidents",
+      "description": "Read security incident reports from .claude/alerts/ for analysis.",
+      "file_path": ".claude/alerts/",
+      "capability": "read",
+      "frequency": "as needed"
+    },
+    {
+      "name": "write_incident_analysis",
+      "description": "Write incident analysis and root cause assessment to .claude/memory/security/",
+      "file_path": ".claude/memory/security/",
+      "capability": "write",
+      "frequency": "as needed"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CISO",
+      "message_type": "Vulnerability reports, risk assessments, threat updates (out)",
+      "frequency": "continuous"
+    },
+    {
+      "system": "QA",
+      "message_type": "Security test case definition, exploit validation (bidirectional)",
+      "frequency": "per sprint"
+    },
+    {
+      "system": "Lead Developer",
+      "message_type": "Code review feedback, fix recommendations (out)",
+      "frequency": "per feature"
+    },
+    {
+      "system": "CTO",
+      "message_type": "Architecture security risk assessment (out)",
+      "frequency": "per initiative"
+    }
+  ]
+}

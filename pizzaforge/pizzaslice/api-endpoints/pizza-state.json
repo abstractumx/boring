@@ -1,0 +1,12 @@
+{
+  "pizza_id": "Pizza+api0001",
+  "project_name": "API Endpoints",
+  "bake_count": 1,
+  "status": "done",
+  "quality_score": 0.95,
+  "tokens_used": 12300,
+  "prep_report": {"agent": "prep", "confidence": 0.90},
+  "crust_report": {"agent": "crust", "confidence": 0.88},
+  "probe_report": {"agent": "probe", "confidence": 0.85},
+  "clock_report": {"agent": "clock", "confidence": 0.82}
+}

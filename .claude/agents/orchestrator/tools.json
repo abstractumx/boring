@@ -1,0 +1,92 @@
+{
+  "agent": "Orchestrator",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Poll .claude/inbox/ for TASK_REQUEST and other messages.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 5 minutes"
+    },
+    {
+      "name": "write_task_routing",
+      "description": "Write task routing decisions (routing table) to .claude/status/orchestrator_routing.json",
+      "file_path": ".claude/status/",
+      "capability": "write",
+      "frequency": "continuous"
+    },
+    {
+      "name": "read_agent_status",
+      "description": "Read agent last-activity timestamps from .claude/status/<agent>.json",
+      "file_path": ".claude/status/",
+      "capability": "read",
+      "frequency": "every 30 minutes"
+    },
+    {
+      "name": "write_agent_status",
+      "description": "Update agent last-activity timestamps in .claude/status/<agent>.json",
+      "file_path": ".claude/status/",
+      "capability": "write",
+      "frequency": "continuous"
+    },
+    {
+      "name": "send_status_ping",
+      "description": "Write STATUS_PING messages to .claude/inbox/ for idle agents.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "every 30 minutes (as needed)"
+    },
+    {
+      "name": "read_budget_alerts",
+      "description": "Read CFO BUDGET_ALERT messages from .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "read",
+      "frequency": "every 10 minutes"
+    },
+    {
+      "name": "write_escalation",
+      "description": "Write escalation messages to .claude/alerts/ for Founder review.",
+      "file_path": ".claude/alerts/",
+      "capability": "write",
+      "frequency": "on demand"
+    },
+    {
+      "name": "write_daily_status_report",
+      "description": "Write compiled daily status report to .claude/orchestrator_reports/daily_<date>.md",
+      "file_path": ".claude/orchestrator_reports/",
+      "capability": "write",
+      "frequency": "daily at 17:00 UTC"
+    },
+    {
+      "name": "send_pause_directive",
+      "description": "Write PAUSE_DIRECTIVE messages to paused agent(s) when CFO issues budget alert.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "on demand (when CFO pauses)"
+    },
+    {
+      "name": "send_resume_directive",
+      "description": "Write RESUME_DIRECTIVE messages to paused agent(s) when Founder overrides pause.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "on demand (when Founder overrides)"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CEO, CTO, PM, Dev, Marketing, QA, Brainstorming",
+      "message_type": "TASK_REQUEST (in), TASK_COMPLETION (in)",
+      "frequency": "continuous"
+    },
+    {
+      "system": "CFO",
+      "message_type": "BUDGET_ALERT (in), pause/resume directives (out)",
+      "frequency": "daily and on demand"
+    },
+    {
+      "system": "Founder",
+      "message_type": "Daily status report (out), escalations (out), overrides (in)",
+      "frequency": "daily + on demand"
+    }
+  ]
+}

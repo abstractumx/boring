@@ -1,0 +1,54 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/ss777/Desktop/template-setup/.claude/hooks/validate_inbox_message.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/ss777/Desktop/template-setup/.claude/hooks/validate_cost_log.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/ss777/Desktop/template-setup/.claude/hooks/validate_task_claim.sh"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/ss777/Desktop/template-setup/.claude/hooks/budget_guard.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/ss777/Desktop/template-setup/.claude/hooks/log_session_end.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

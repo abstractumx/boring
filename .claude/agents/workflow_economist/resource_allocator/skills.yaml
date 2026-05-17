@@ -1,0 +1,49 @@
+agent: Resource Allocator
+title: Resource Allocator
+
+skills:
+  - name: capacity_tracking
+    level: expert
+    description: Monitor real-time agent utilization across all teams
+
+  - name: utilization_forecasting
+    level: expert
+    description: Predict next-cycle utilization from current trends
+
+  - name: bottleneck_prediction
+    level: advanced
+    description: Identify emerging resource constraints 2+ cycles ahead
+
+  - name: allocation_optimization
+    level: advanced
+    description: Recommend optimal resource reallocation to achieve 70-85% sweet spot
+
+  - name: skill_constraint_analysis
+    level: advanced
+    description: Understand team specialization and cross-training requirements
+
+  - name: perpetual_flow_assurance
+    level: advanced
+    description: Ensure continuous work flow with no idle waiting periods
+
+tools_proficiency:
+  - name: status_monitoring
+    level: expert
+    description: Read agent status files and interpret utilization metrics
+
+  - name: capacity_analytics
+    level: expert
+    description: Analyze utilization snapshots and identify trends
+
+  - name: forecasting
+    level: advanced
+    description: Predict utilization patterns from historical data
+
+  - name: reallocation_modeling
+    level: advanced
+    description: Model impact of proposed resource moves
+
+authority:
+  - name: recommend_allocation
+    scope: Provide allocation recommendations to Workflow Economist
+    override_authority: Workflow Economist + CEO + Founder

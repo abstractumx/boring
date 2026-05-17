@@ -1,0 +1,93 @@
+{
+  "agent": "CRO",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read risk assessment requests and compliance queries from CEO, CTO, CISO, CIO, CFO.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 15 minutes"
+    },
+    {
+      "name": "write_risk_assessment",
+      "description": "Write risk assessments and mitigation recommendations to inbox.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "read_alerts",
+      "description": "Read security incidents, operational failures, and escalations from .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "read",
+      "frequency": "continuous"
+    },
+    {
+      "name": "write_risk_alerts",
+      "description": "Write risk assessments and regulatory escalations to .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "read_decisions_log",
+      "description": "Read major decisions from .claude/memory/decisions.log for governance compliance review.",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "write_compliance_log",
+      "description": "Write compliance tracking, regulatory requirements, and audit status to .claude/memory/compliance/",
+      "file_path": ".claude/memory/compliance/",
+      "capability": "write",
+      "frequency": "monthly"
+    },
+    {
+      "name": "write_risk_dashboard",
+      "description": "Write monthly risk dashboard to Founder in .claude/outputs/",
+      "file_path": ".claude/outputs/",
+      "capability": "write",
+      "frequency": "monthly"
+    },
+    {
+      "name": "write_quarterly_risk_report",
+      "description": "Write quarterly comprehensive risk assessment and compliance attestation to Founder.",
+      "file_path": ".claude/outputs/",
+      "capability": "write",
+      "frequency": "quarterly"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CISO",
+      "message_type": "Security & compliance risks, compliance requirements (bidirectional)",
+      "frequency": "weekly"
+    },
+    {
+      "system": "CIO",
+      "message_type": "IT compliance requirements, IT risk constraints (bidirectional)",
+      "frequency": "per initiative"
+    },
+    {
+      "system": "CTO",
+      "message_type": "Technical risk assessment, smart contract audit requirements (bidirectional)",
+      "frequency": "per initiative"
+    },
+    {
+      "system": "CFO",
+      "message_type": "Financial risk, valuation risk, hedging (bidirectional)",
+      "frequency": "monthly"
+    },
+    {
+      "system": "CEO",
+      "message_type": "Risk trends, strategic risk trade-offs (out)",
+      "frequency": "quarterly"
+    },
+    {
+      "system": "Founder",
+      "message_type": "Risk assessment, compliance attestation, regulatory escalations (out)",
+      "frequency": "monthly risk dashboard, quarterly deep dive"
+    }
+  ]
+}

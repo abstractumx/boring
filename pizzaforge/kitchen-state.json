@@ -1,0 +1,30 @@
+{
+  "auth-module": {
+    "pizza_id": "Pizza+auth001",
+    "project_name": "Auth Module",
+    "pizza_dir": "/Users/ss777/Desktop/template-setup/pizzaslice/auth-module",
+    "created_at": "2026-05-16T10:00:00Z",
+    "bake_count": 2
+  },
+  "api-endpoints": {
+    "pizza_id": "Pizza+api0001",
+    "project_name": "API Endpoints",
+    "pizza_dir": "/Users/ss777/Desktop/template-setup/pizzaslice/api-endpoints",
+    "created_at": "2026-05-16T11:30:00Z",
+    "bake_count": 1
+  },
+  "auth-system-34": {
+    "pizza_id": "Pizza+auth-sys",
+    "project_name": "auth-system",
+    "pizza_dir": "/Users/ss777/Desktop/template-setup/pizzaforge/pizzaslice/auth-system-34",
+    "created_at": "2026-05-16T21:04:39.677177",
+    "bake_count": 10
+  },
+  "test-project-1": {
+    "pizza_id": "Pizza+test-pro",
+    "project_name": "test-project",
+    "pizza_dir": "/Users/ss777/Desktop/template-setup/pizzaforge/pizzaslice/test-project-1",
+    "created_at": "2026-05-17T05:31:59.633468",
+    "bake_count": 2
+  }
+}

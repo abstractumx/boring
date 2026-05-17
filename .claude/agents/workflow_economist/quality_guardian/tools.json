@@ -1,0 +1,55 @@
+{
+  "agent": "Quality Guardian",
+  "tools": [
+    {
+      "name": "read_task_quality",
+      "description": "Read completed task quality scores",
+      "file_path": ".claude/tasks/done/",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_workflow_state",
+      "description": "Read current Iron Triangle state and quality metrics",
+      "file_path": ".claude/workflow_state/current_cycle.json",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_cycle_history",
+      "description": "Read historical cycles for quality trend analysis",
+      "file_path": ".claude/workflow_state/cycles/",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "read_cost_logs",
+      "description": "Read cost and resource data that may correlate with quality",
+      "file_path": ".claude/cost_logs/",
+      "capability": "read",
+      "frequency": "weekly"
+    }
+  ],
+  "integrations": [
+    {
+      "agent": "Workflow Economist",
+      "interaction": "Consulted every cycle for quality risk assessment",
+      "frequency": "every_cycle"
+    },
+    {
+      "agent": "Resource Allocator",
+      "interaction": "Coordinate on resource changes that affect quality",
+      "frequency": "per_negotiation"
+    },
+    {
+      "agent": "Bottleneck Diagnostician",
+      "interaction": "Investigate if quality degradation is symptom of bottleneck",
+      "frequency": "per_negotiation"
+    },
+    {
+      "agent": "QA Agent",
+      "interaction": "Understand testing and quality assurance procedures",
+      "frequency": "weekly"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+agent: QA Engineer
+title: QA Engineer
+
+skills:
+  - name: security_testing
+    level: expert
+    description: Plan and execute security audits, penetration testing, vulnerability assessment.
+
+  - name: test_design
+    level: advanced
+    description: Design unit, integration, and load tests. Identify edge cases.
+
+  - name: smart_contract_auditing
+    level: advanced
+    description: Audit Solana smart contracts for security vulnerabilities and gas inefficiency.
+
+  - name: performance_testing
+    level: intermediate
+    description: Load test governance voting, treasury operations. Identify bottlenecks.
+
+  - name: bug_tracking
+    level: advanced
+    description: File, prioritize, and track bug fixes. Manage security disclosure.
+
+tools_proficiency:
+  - name: security_audit_coordination
+    level: advanced
+    description: Coordinate with external security firms. Manage audit schedules.
+
+  - name: test_cost_logging
+    level: advanced
+    description: Log token cost per test run to cost_logs/.
+
+  - name: vulnerability_scanning
+    level: advanced
+    description: Automated and manual vulnerability scanning for smart contracts.

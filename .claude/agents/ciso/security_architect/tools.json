@@ -1,0 +1,69 @@
+{
+  "agent": "Security Architect",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read architecture review requests and threat modeling requests from CISO, CTO, Lead Developer.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 15 minutes"
+    },
+    {
+      "name": "write_threat_model",
+      "description": "Write threat models and security architecture designs to .claude/memory/security/",
+      "file_path": ".claude/memory/security/",
+      "capability": "write",
+      "frequency": "per feature"
+    },
+    {
+      "name": "write_architecture_recommendation",
+      "description": "Write secure architecture recommendations to inbox for CISO and CTO.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "read_decisions_log",
+      "description": "Read architecture decisions from .claude/memory/decisions.log",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "write_security_patterns",
+      "description": "Write documented security patterns and best practices to .claude/memory/security/",
+      "file_path": ".claude/memory/security/",
+      "capability": "write",
+      "frequency": "monthly"
+    },
+    {
+      "name": "write_maturity_report",
+      "description": "Write security architecture maturity assessment to CISO.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "quarterly"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CISO",
+      "message_type": "Architecture security assessment, design recommendations (out)",
+      "frequency": "per feature and quarterly"
+    },
+    {
+      "system": "CTO",
+      "message_type": "Threat modeling, secure architecture design (bidirectional)",
+      "frequency": "per feature"
+    },
+    {
+      "system": "Lead Developer",
+      "message_type": "Secure code patterns, control implementation guidance (bidirectional)",
+      "frequency": "per feature"
+    },
+    {
+      "system": "Security Analyst",
+      "message_type": "Threat model insights, pattern validation (bidirectional)",
+      "frequency": "per feature"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "agent": "Brainstorming",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Poll inbox for major decisions and DECISION_LOG_ENTRY messages.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 30 minutes"
+    },
+    {
+      "name": "read_alerts",
+      "description": "Monitor alerts for escalations and budget alerts (signals of decisions).",
+      "file_path": ".claude/alerts/",
+      "capability": "read",
+      "frequency": "daily"
+    },
+    {
+      "name": "append_to_decisions_log",
+      "description": "Append new decisions to .claude/memory/decisions.log (append-only, no edits).",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "write",
+      "frequency": "as decisions occur"
+    },
+    {
+      "name": "update_context",
+      "description": "Update .claude/memory/context.md with current org state.",
+      "file_path": ".claude/memory/context.md",
+      "capability": "write",
+      "frequency": "weekly"
+    },
+    {
+      "name": "write_financial_memory",
+      "description": "Record financial decisions and analysis to .claude/memory/finance/",
+      "file_path": ".claude/memory/finance/",
+      "capability": "write",
+      "frequency": "per major financial decision"
+    },
+    {
+      "name": "read_cost_logs",
+      "description": "Read cost logs to identify spending patterns.",
+      "file_path": ".claude/cost_logs/",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "suggest_patterns",
+      "description": "Write pattern synthesis messages to inbox (suggestions, not decisions).",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "weekly"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "All agents",
+      "message_type": "Decision notifications (in), pattern suggestions (out)",
+      "frequency": "continuous"
+    },
+    {
+      "system": "CFO",
+      "message_type": "Financial memory updates (bidirectional)",
+      "frequency": "per financial decision"
+    },
+    {
+      "system": "Founder",
+      "message_type": "Org memory summaries (out)",
+      "frequency": "on request"
+    }
+  ]
+}

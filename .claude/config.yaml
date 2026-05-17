@@ -1,0 +1,72 @@
+# Central configuration for the Boring DAO agent organization.
+# This is the single source of truth for budgets, model tiers, and paths.
+# The CFO reads and enforces cost_policy. The Founder may edit any value.
+
+org:
+  name: Boring DAO
+  founder: founder@example.com
+  authority_chain: [founder, orchestrator, "cfo (financial veto)", agents]
+
+cost_policy:
+  # Total token budget across ALL agents per UTC day. CFO enforces this.
+  daily_token_cap: 100000
+  # Soft warning threshold (% of cap) — CFO sends an advisory.
+  soft_warn_pct: 75
+  # Hard threshold (% of cap) — CFO issues BUDGET_ALERT + pause directive.
+  hard_alert_pct: 100
+  # Any single action whose estimated tokens exceed this MUST get CFO approval
+  # via a COST_ESTIMATE_REQUEST before proceeding.
+  cost_estimate_threshold_tokens: 5000
+  # When the cap is breached, which agents may keep running (Founder-critical).
+  exempt_on_pause: [orchestrator, cfo, workflow_economist]
+
+# Model tiers the CFO can recommend agents downshift to for non-critical work.
+model_tiers:
+  premium:
+    model: claude-opus-4-7
+    use_for: [architecture, financial_modeling, security_review, valuation]
+  standard:
+    model: claude-sonnet-4-6
+    use_for: [feature_code, prds, campaigns, test_authoring]
+  economy:
+    model: claude-haiku-4-5-20251001
+    use_for: [status_pings, summaries, log_formatting, routine_qa]
+
+# Approximate unit costs used by the CFO for cost-per-task math.
+# These are illustrative defaults — Founder/CFO should set real rates.
+unit_costs_usd:
+  claude-opus-4-7:        { input_per_mtok: 15.00, output_per_mtok: 75.00 }
+  claude-sonnet-4-6:      { input_per_mtok: 3.00,  output_per_mtok: 15.00 }
+  claude-haiku-4-5-20251001: { input_per_mtok: 1.00,  output_per_mtok: 5.00 }
+  blockchain_gas:         { unit: gwei, note: "Lead Dev estimates per contract fn" }
+
+paths:
+  inbox: .claude/inbox
+  status: .claude/status
+  alerts: .claude/alerts
+  outputs: .claude/outputs
+  memory: .claude/memory
+  finance_memory: .claude/memory/finance
+  decisions_log: .claude/memory/decisions.log
+  cost_logs: .claude/cost_logs
+  orchestrator_reports: .claude/orchestrator_reports
+
+reporting:
+  financial_health_cadence: weekly      # CFO -> Founder
+  valuation_report_cadence: monthly     # CFO -> Founder
+  orchestrator_status_cadence: daily    # Orchestrator -> Founder
+  idle_ping_minutes: 30                 # Orchestrator pings agents idle > this
+  unresponsive_escalate_minutes: 90     # Orchestrator escalates to Founder
+
+workflow_economist:
+  cycle_interval_seconds: 3600
+  max_negotiation_rounds: 3
+  iron_triangle_weights:
+    cost: 0.33
+    time: 0.33
+    done: 0.34
+  anti_starvation_max_wait_pct: 0.20
+  min_quality_threshold: 0.90
+  cold_start_budget: unlimited
+  consultation_response_deadline_seconds: 300
+  consultation_response_sla_minutes: 5

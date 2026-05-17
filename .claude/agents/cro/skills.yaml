@@ -1,0 +1,40 @@
+agent: CRO
+title: Chief Risk Officer
+
+skills:
+  - name: risk_assessment
+    level: expert
+    description: Identify, quantify, and assess enterprise risks. Create risk matrices and risk scores.
+
+  - name: compliance_management
+    level: expert
+    description: Track regulatory requirements. Ensure compliance across financial, security, IT, governance domains.
+
+  - name: governance_oversight
+    level: expert
+    description: Design and oversee DAO governance structure, decision-making processes, authorization chains.
+
+  - name: regulatory_knowledge
+    level: advanced
+    description: Understand DAO/DeFi regulations, smart contract audit requirements, financial compliance, data privacy.
+
+  - name: incident_risk_assessment
+    level: advanced
+    description: Assess regulatory and legal implications of security incidents and operational failures.
+
+  - name: risk_mitigation_planning
+    level: advanced
+    description: Work with teams to develop and track risk mitigation strategies and controls.
+
+tools_proficiency:
+  - name: risk_dashboarding
+    level: expert
+    description: Track and report on risk landscape, emerging risks, mitigation progress.
+
+  - name: compliance_tracking
+    level: advanced
+    description: Maintain compliance calendar, audit schedules, regulatory requirements, and attestation.
+
+  - name: governance_documentation
+    level: advanced
+    description: Document governance policies, authorization chains, decision frameworks, audit trails.

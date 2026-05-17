@@ -1,0 +1,35 @@
+{
+  "pizza_id": "Pizza+e2etest002",
+  "project_name": "E2E Test DB Pool",
+  "pizza_dir": "pizzaslice/e2e-test-db-pool",
+  "bake_count": 2,
+  "status": "burnt",
+  "lifecycle_state": "error",
+  "quality_score": 0.58,
+  "tokens_used": 7200,
+  "recipe": {
+    "project_objective": "database connection pool with monitoring",
+    "ingredient_budget": 10000,
+    "max_bake_time": 3600
+  },
+  "slice_results": [
+    {
+      "subtask_id": "slice_0",
+      "success": false,
+      "quality_score": 0.58,
+      "tokens_used": 7200,
+      "files_changed": [
+        "src/pool.py",
+        "src/monitor.py"
+      ],
+      "git_commits": [
+        "def789"
+      ]
+    }
+  ],
+  "current_subtasks": [],
+  "active_dev_count": 0,
+  "elapsed_seconds": 2100.0,
+  "retry_count": 2,
+  "last_updated": "2026-05-17T10:02:24.595186+00:00"
+}

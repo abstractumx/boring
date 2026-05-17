@@ -1,0 +1,62 @@
+{
+  "agent": "Bottleneck Diagnostician",
+  "tools": [
+    {
+      "name": "read_workflow_state",
+      "description": "Read current Iron Triangle state and identified bottlenecks",
+      "file_path": ".claude/workflow_state/current_cycle.json",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_cycle_history",
+      "description": "Read historical cycles for bottleneck pattern analysis",
+      "file_path": ".claude/workflow_state/cycles/",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "read_task_board",
+      "description": "Read task queue and blockers",
+      "file_path": ".claude/tasks/",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_agent_status",
+      "description": "Read agent status for utilization and availability",
+      "file_path": ".claude/status/",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_cost_logs",
+      "description": "Read cost logs to understand resource consumption patterns",
+      "file_path": ".claude/cost_logs/",
+      "capability": "read",
+      "frequency": "weekly"
+    }
+  ],
+  "integrations": [
+    {
+      "agent": "Workflow Economist",
+      "interaction": "Consulted every cycle for bottleneck diagnosis",
+      "frequency": "every_cycle"
+    },
+    {
+      "agent": "Resource Allocator",
+      "interaction": "Coordinate on resource-based bottlenecks",
+      "frequency": "per_negotiation"
+    },
+    {
+      "agent": "Quality Guardian",
+      "interaction": "Investigate if quality degradation is symptom of bottleneck",
+      "frequency": "per_negotiation"
+    },
+    {
+      "agent": "Workflow Forecaster",
+      "interaction": "Predict how bottleneck will evolve in future cycles",
+      "frequency": "per_negotiation"
+    }
+  ]
+}

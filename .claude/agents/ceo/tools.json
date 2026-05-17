@@ -1,0 +1,67 @@
+{
+  "agent": "CEO",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read TASK_REQUEST and status updates from PM, Marketing, CTO.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 15 minutes"
+    },
+    {
+      "name": "write_task_assignment",
+      "description": "Write TASK_REQUEST messages to PM and Marketing with feature/campaign priorities.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "weekly"
+    },
+    {
+      "name": "read_decisions_log",
+      "description": "Read .claude/memory/decisions.log to track goal progress and strategic decisions.",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "read_valuation_report",
+      "description": "Read CFO's monthly valuation report to assess goal impact on company value.",
+      "file_path": ".claude/memory/finance/",
+      "capability": "read",
+      "frequency": "monthly"
+    },
+    {
+      "name": "write_goal_progress_report",
+      "description": "Write weekly goal progress summary for Founder.",
+      "file_path": ".claude/orchestrator_reports/",
+      "capability": "write",
+      "frequency": "weekly"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "PM",
+      "message_type": "TASK_REQUEST (out), PRD review (in)",
+      "frequency": "weekly"
+    },
+    {
+      "system": "Marketing",
+      "message_type": "TASK_REQUEST (out), campaign plan (in)",
+      "frequency": "weekly"
+    },
+    {
+      "system": "CTO",
+      "message_type": "Roadmap discussion, tech constraints (bidirectional)",
+      "frequency": "bi-weekly"
+    },
+    {
+      "system": "CFO",
+      "message_type": "Cost impact analysis, budget request (bidirectional)",
+      "frequency": "weekly"
+    },
+    {
+      "system": "Founder",
+      "message_type": "Weekly goal progress, strategic decisions (out)",
+      "frequency": "weekly"
+    }
+  ]
+}

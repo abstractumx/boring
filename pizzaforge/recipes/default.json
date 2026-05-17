@@ -1,0 +1,90 @@
+{
+  "name": "default",
+  "description": "Default Iron Triangle recipe for PizzaForge bakes",
+  "iron_triangle": {
+    "ingredient_budget": 50000,
+    "max_bake_time": 3600,
+    "quality_target": 0.95,
+    "cost_weight": 0.33,
+    "time_weight": 0.33,
+    "done_weight": 0.34
+  },
+  "scoring": {
+    "cost_score_thresholds": {
+      "0.0": 100,
+      "0.05": 90,
+      "0.15": 75,
+      "0.25": 60,
+      "0.50": 20,
+      "1.5": 0
+    },
+    "time_score_thresholds": {
+      "0.5": 95,
+      "0.7": 85,
+      "0.85": 70,
+      "0.95": 60,
+      "1.0": 50,
+      "1.1": 40,
+      "2.0": 20
+    },
+    "throughput_thresholds": {
+      "0": 0,
+      "1": 70,
+      "2": 80,
+      "3": 90
+    },
+    "quality_thresholds": {
+      "0.90": 70,
+      "1.0": 100
+    }
+  },
+  "model_configs": {
+    "maestro": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "temperature": 0.7,
+      "max_tokens": 4096
+    },
+    "prep": {
+      "provider": "anthropic",
+      "model": "claude-haiku-4-5-20251001",
+      "temperature": 0.5,
+      "max_tokens": 2048
+    },
+    "crust": {
+      "provider": "anthropic",
+      "model": "claude-haiku-4-5-20251001",
+      "temperature": 0.5,
+      "max_tokens": 2048
+    },
+    "probe": {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "temperature": 0.6,
+      "max_tokens": 2048
+    },
+    "clock": {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "temperature": 0.5,
+      "max_tokens": 1024
+    },
+    "dev": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "temperature": 0.7,
+      "max_tokens": 8192
+    }
+  },
+  "dev_agent_config": {
+    "max_iterations": 5,
+    "min_quality_score": 0.90,
+    "test_timeout_seconds": 30,
+    "max_parallel_agents": 4
+  },
+  "perpetual_flow": {
+    "enabled": true,
+    "wait_to_work_threshold": 0.2,
+    "auto_next_bake": true
+  }
+}

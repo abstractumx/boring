@@ -1,0 +1,55 @@
+{
+  "agent": "Product Manager",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read TASK_REQUEST from CEO and Orchestrator.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "daily"
+    },
+    {
+      "name": "submit_prd",
+      "description": "Write PRD documents to .claude/outputs/ for CEO and CFO review.",
+      "file_path": ".claude/outputs/",
+      "capability": "write",
+      "frequency": "weekly"
+    },
+    {
+      "name": "request_cost_review",
+      "description": "Write inbox message to CFO requesting cost review of PRD budget impact.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "per PRD"
+    },
+    {
+      "name": "read_decisions_log",
+      "description": "Read .claude/memory/decisions.log for feature decisions and roadmap context.",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "weekly"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CEO",
+      "message_type": "TASK_REQUEST (in), feature roadmap (out)",
+      "frequency": "weekly"
+    },
+    {
+      "system": "CFO",
+      "message_type": "PRD with budget impact (out), cost feedback (in)",
+      "frequency": "per PRD"
+    },
+    {
+      "system": "CTO",
+      "message_type": "Feasibility discussion (bidirectional)",
+      "frequency": "before finalizing PRD"
+    },
+    {
+      "system": "Marketing",
+      "message_type": "Launch strategy coordination (bidirectional)",
+      "frequency": "before launch"
+    }
+  ]
+}

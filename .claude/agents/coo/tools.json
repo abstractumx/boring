@@ -1,0 +1,93 @@
+{
+  "agent": "COO",
+  "tools": [
+    {
+      "name": "read_status_files",
+      "description": "Monitor agent status and last-activity timestamps in .claude/status/",
+      "file_path": ".claude/status/",
+      "capability": "read",
+      "frequency": "every 10 minutes"
+    },
+    {
+      "name": "read_inbox",
+      "description": "Read escalations and operational requests from Orchestrator and other agents.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 15 minutes"
+    },
+    {
+      "name": "write_operational_updates",
+      "description": "Send operational updates and coordination messages to agents via inbox.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "read_alerts",
+      "description": "Read escalations and blockers from .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "read",
+      "frequency": "continuous"
+    },
+    {
+      "name": "write_operational_alerts",
+      "description": "Write operational escalations to Founder in .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "read_orchestrator_reports",
+      "description": "Review Orchestrator status reports and metrics in .claude/orchestrator_reports/",
+      "file_path": ".claude/orchestrator_reports/",
+      "capability": "read",
+      "frequency": "daily"
+    },
+    {
+      "name": "write_operational_reports",
+      "description": "Write operational efficiency reports and performance metrics to Founder.",
+      "file_path": ".claude/outputs/",
+      "capability": "write",
+      "frequency": "weekly"
+    },
+    {
+      "name": "update_organization_docs",
+      "description": "Maintain ORGANIZATION.md, SOP documentation, and communication standards.",
+      "file_path": ".claude/",
+      "capability": "write",
+      "frequency": "as needed"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "Orchestrator",
+      "message_type": "Task scheduling, agent monitoring, escalations (bidirectional)",
+      "frequency": "continuous"
+    },
+    {
+      "system": "CEO",
+      "message_type": "Strategic priorities, resource planning (in); operational metrics (out)",
+      "frequency": "bi-weekly"
+    },
+    {
+      "system": "CTO",
+      "message_type": "Engineering roadmap, resource allocation (in); operational metrics (out)",
+      "frequency": "bi-weekly"
+    },
+    {
+      "system": "CFO",
+      "message_type": "Budget constraints, cost allocation (in); resource allocation (out)",
+      "frequency": "weekly"
+    },
+    {
+      "system": "CISO",
+      "message_type": "Security constraints and incident impact (bidirectional)",
+      "frequency": "as needed"
+    },
+    {
+      "system": "Founder",
+      "message_type": "Operational health reports, escalations, structural recommendations (bidirectional)",
+      "frequency": "daily status, monthly deep dive"
+    }
+  ]
+}

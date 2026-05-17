@@ -1,0 +1,78 @@
+{
+  "agent": "GRC Specialist",
+  "tools": [
+    {
+      "name": "read_compliance_requests",
+      "description": "Read compliance and governance requests from CISO, CRO, and other agents.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "every 15 minutes"
+    },
+    {
+      "name": "write_compliance_guidance",
+      "description": "Write compliance guidance and governance advice to inbox.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "read_decisions_log",
+      "description": "Read decisions from .claude/memory/decisions.log to review governance compliance.",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "write_compliance_tracking",
+      "description": "Write compliance status, regulatory requirements, and audit tracking to .claude/memory/compliance/",
+      "file_path": ".claude/memory/compliance/",
+      "capability": "write",
+      "frequency": "weekly"
+    },
+    {
+      "name": "write_governance_documentation",
+      "description": "Write and maintain governance policies, procedures, and documentation.",
+      "file_path": ".claude/memory/governance/",
+      "capability": "write",
+      "frequency": "monthly"
+    },
+    {
+      "name": "write_compliance_report",
+      "description": "Write monthly compliance status report for CISO and CRO.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "monthly"
+    },
+    {
+      "name": "write_audit_evidence",
+      "description": "Organize and document audit evidence in .claude/outputs/audit_evidence/",
+      "file_path": ".claude/outputs/audit_evidence/",
+      "capability": "write",
+      "frequency": "on audit"
+    },
+    {
+      "name": "write_attestation_support",
+      "description": "Support CISO and CRO attestation efforts by gathering and organizing control evidence.",
+      "file_path": ".claude/outputs/attestations/",
+      "capability": "write",
+      "frequency": "monthly & quarterly"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CISO",
+      "message_type": "Compliance status, governance guidance, audit coordination (bidirectional)",
+      "frequency": "weekly"
+    },
+    {
+      "system": "CRO",
+      "message_type": "Compliance tracking, attestation support (bidirectional)",
+      "frequency": "monthly & quarterly"
+    },
+    {
+      "system": "All Agents",
+      "message_type": "Governance guidance, policy compliance tracking (out)",
+      "frequency": "as needed"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "delivered": [
+    {
+      "pizza_name": "e2e-test-auth",
+      "branch": "delivered/e2e-test-auth",
+      "delivered_at": "2026-05-17T10:02:24.594079+00:00",
+      "quality_score": 0.91,
+      "bake_count": 1,
+      "tokens_used": 3800,
+      "files": [
+        "src/auth/jwt_handler.py",
+        "src/auth/token_manager.py",
+        "tests/test_jwt.py"
+      ]
+    }
+  ],
+  "recycled": [
+    {
+      "pizza_name": "e2e-test-db-pool",
+      "branch": "recycled/e2e-test-db-pool",
+      "archived_at": "2026-05-17T10:02:24.595332+00:00",
+      "reason": "max_retries_exceeded",
+      "quality_achieved": 0.58,
+      "completeness_pct": 57,
+      "components": [
+        {
+          "file": "src/monitor.py",
+          "status": "partial"
+        },
+        {
+          "file": "src/pool.py",
+          "status": "partial"
+        }
+      ],
+      "keywords": [
+        "monitor",
+        "monitoring",
+        "pool",
+        "src",
+        "database",
+        "connection"
+      ],
+      "reuse_hint": "Branch recycled/e2e-test-db-pool contains 2 files written before failure. Use git show recycled/e2e-test-db-pool:<file> to read."
+    }
+  ],
+  "trashed": []
+}

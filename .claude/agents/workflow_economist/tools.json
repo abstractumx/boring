@@ -1,0 +1,147 @@
+{
+  "agent": "Workflow Economist",
+  "tools": [
+    {
+      "name": "read_workflow_state",
+      "description": "Read current Iron Triangle state and metrics",
+      "file_path": ".claude/workflow_state/current_cycle.json",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_cycle_history",
+      "description": "Read historical cycles for pattern analysis",
+      "file_path": ".claude/workflow_state/cycles/",
+      "capability": "read",
+      "frequency": "weekly"
+    },
+    {
+      "name": "write_cycle_decision",
+      "description": "Write cycle decision and next parameters",
+      "file_path": ".claude/workflow_state/cycles/",
+      "capability": "write",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_resource_utilization",
+      "description": "Read per-agent capacity and utilization snapshot",
+      "file_path": ".claude/workflow_state/resource_utilization.json",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "consult_resource_allocator",
+      "description": "Consult Resource Allocator sub-agent for capacity analysis",
+      "recipient": "resource_allocator",
+      "capability": "write",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "consult_quality_guardian",
+      "description": "Consult Quality Guardian sub-agent for quality risk assessment",
+      "recipient": "quality_guardian",
+      "capability": "write",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "consult_bottleneck_diagnostician",
+      "description": "Consult Bottleneck Diagnostician sub-agent for root-cause analysis",
+      "recipient": "bottleneck_diagnostician",
+      "capability": "write",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "consult_workflow_forecaster",
+      "description": "Consult Workflow Forecaster sub-agent for next-cycle predictions",
+      "recipient": "workflow_forecaster",
+      "capability": "write",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "write_economist_decision",
+      "description": "Announce tradeoff decision to broadcast",
+      "file_path": ".claude/inbox/",
+      "message_type": "ECONOMIST_TRADEOFF_DECISION",
+      "capability": "write",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "request_cfo_cost_approval",
+      "description": "Request CFO approval for cost tradeoffs >5K tokens",
+      "file_path": ".claude/inbox/",
+      "message_type": "COST_ESTIMATE_REQUEST",
+      "capability": "write",
+      "frequency": "when_needed"
+    },
+    {
+      "name": "write_ceo_efficiency_report",
+      "description": "Weekly efficiency briefing to CEO",
+      "file_path": ".claude/memory/",
+      "capability": "write",
+      "frequency": "weekly"
+    },
+    {
+      "name": "read_task_board",
+      "description": "Read task board for Done dimension",
+      "file_path": ".claude/tasks/",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_cost_logs",
+      "description": "Read cost logs for Cost dimension",
+      "file_path": ".claude/cost_logs/",
+      "capability": "read",
+      "frequency": "every_cycle"
+    },
+    {
+      "name": "read_agent_status",
+      "description": "Read agent status for resource utilization",
+      "file_path": ".claude/status/",
+      "capability": "read",
+      "frequency": "every_cycle"
+    }
+  ],
+  "integrations": [
+    {
+      "agent": "CEO",
+      "interaction": "Strategic alignment; resource prioritization",
+      "frequency": "weekly"
+    },
+    {
+      "agent": "CFO",
+      "interaction": "Budget constraints on cost tradeoffs",
+      "frequency": "every_cycle_if_greater_than_5K_tokens"
+    },
+    {
+      "agent": "COO",
+      "interaction": "Operational feasibility consultation",
+      "frequency": "weekly"
+    },
+    {
+      "agent": "Orchestrator",
+      "interaction": "Task assignment execution coordination",
+      "frequency": "every_cycle"
+    },
+    {
+      "agent": "Resource Allocator",
+      "interaction": "Capacity analysis (mandatory sub-agent)",
+      "frequency": "every_cycle"
+    },
+    {
+      "agent": "Quality Guardian",
+      "interaction": "Quality threshold risks (mandatory sub-agent)",
+      "frequency": "every_cycle"
+    },
+    {
+      "agent": "Bottleneck Diagnostician",
+      "interaction": "Root-cause analysis (mandatory sub-agent)",
+      "frequency": "every_cycle"
+    },
+    {
+      "agent": "Workflow Forecaster",
+      "interaction": "Next-cycle predictions (mandatory sub-agent)",
+      "frequency": "every_cycle"
+    }
+  ]
+}

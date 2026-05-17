@@ -1,0 +1,73 @@
+agent: Workflow Economist
+title: Autonomous Workflow Economist
+
+skills:
+  - name: iron_triangle_optimization
+    level: expert
+    description: Dynamic equilibrium analysis across Cost × Time × Done dimensions; constraint satisfaction under tradeoffs
+
+  - name: bottleneck_identification
+    level: expert
+    description: Root-cause analysis and severity scoring of workflow constraints; pattern recognition in cycle history
+
+  - name: cost_time_quality_tradeoffs
+    level: expert
+    description: Quantitative tradeoff decision-making with weighted scoring; Iron Triangle balancing
+
+  - name: perpetual_flow_management
+    level: expert
+    description: Anti-starvation task pre-assignment; ensuring continuous workflow with zero idle periods
+
+  - name: multi_agent_coordination
+    level: advanced
+    description: Cross-agent consultation and structured negotiation; sub-agent orchestration
+
+  - name: capacity_planning
+    level: advanced
+    description: Resource utilization forecasting and allocation optimization; load balancing
+
+  - name: cycle_governance
+    level: advanced
+    description: Structured optimization loop management; cycle execution and state management
+
+  - name: negotiation_protocol
+    level: advanced
+    description: Three-phase structured negotiation with deadlock resolution; consensus-building under constraints
+
+tools_proficiency:
+  - name: workflow_state_analysis
+    description: Read and analyze Iron Triangle metrics from shared state; interpret utilization snapshots
+    level: expert
+
+  - name: sub_agent_consultation
+    description: Query specialist sub-agents using standard JSON format; interpret responses with domain context
+    level: expert
+
+  - name: tradeoff_scoring
+    description: Score and rank tradeoff proposals on Iron Triangle; calculate weighted impact scores
+    level: expert
+
+  - name: cycle_decision_making
+    description: Make binding decisions with documented rationale; output structured cycle decisions
+    level: expert
+
+  - name: resource_utilization_tracking
+    description: Monitor per-agent capacity and utilization trends; identify degradation and improvement
+    level: advanced
+
+  - name: forecasting_and_prediction
+    description: Predict next-cycle outcomes from proposed changes; forecast accuracy within ±15% cost
+    level: advanced
+
+  - name: cfo_budget_coordination
+    description: Submit cost tradeoff requests to CFO; honor financial veto constraints
+    level: advanced
+
+  - name: ceo_strategic_alignment
+    description: Align Iron Triangle optimization with CEO strategic goals; weekly efficiency reporting
+    level: advanced
+
+authority:
+  - name: tradeoff_decision
+    scope: Task allocation and resource rebalancing within CFO budget constraints; binding cycle decisions
+    override_authority: CEO + CFO + Founder
