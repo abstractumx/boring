@@ -7,9 +7,21 @@ scores Iron Triangle, makes tradeoff decisions.
 
 import json
 from typing import Optional
+from pathlib import Path as PathlibPath
 from kitchen.state import KitchenState, SubTask
 from kitchen.models import ModelRouter
 from kitchen.utils import score_iron_triangle
+from kitchen.orchestrator_bridge import get_pizza_requests
+from kitchen.agents.maestro_budget_negotiation import maestro_request_budget_adjustment
+from kitchen.agents.phase4_optimization_engine import run_phase4_optimization, write_optimization_report
+
+
+def read_pizza_request_from_inbox() -> Optional[dict]:
+    """Read next pending PIZZA_REQUEST from Boring DAO Orchestrator."""
+    requests = get_pizza_requests(maestro_id="maestro")
+    if requests:
+        return requests[0]["request"]
+    return None
 
 
 MAESTRO_SYSTEM_PROMPT = """You are the Maestro, the Head Chef orchestrating PizzaForge bakes.
@@ -128,7 +140,7 @@ Output JSON with subtasks array."""
 
 
 async def _maestro_score_and_decide(state: KitchenState, router: ModelRouter) -> dict:
-    """Post-consultation: score Iron Triangle and decide proceed/escalate."""
+    """Post-consultation: score Iron Triangle, request budget adjustment if needed, decide proceed/escalate."""
     recipe = state.get("recipe", {})
     cost_limit = recipe.get("ingredient_budget", 50000)
     time_limit = recipe.get("max_bake_time", 3600)
@@ -145,7 +157,7 @@ async def _maestro_score_and_decide(state: KitchenState, router: ModelRouter) ->
     estimated_time = min(time_limit, float(clock_estimate))
     estimated_quality = min(1.0, quality_target)
 
-    # Score Iron Triangle
+    # Score Iron Triangle (with cost_limit, not estimated_cost)
     if estimated_time == 0:
         estimated_time = 1
     iron_triangle = score_iron_triangle(
@@ -159,12 +171,48 @@ async def _maestro_score_and_decide(state: KitchenState, router: ModelRouter) ->
 
     total_score = iron_triangle["total_score"]
 
+    # Request budget adjustment if estimated exceeds approved
+    consultant_rationale = f"Prep: {prep_confidence:.0f}%, Crust: {crust_confidence:.0f}%, Probe bottleneck: {probe_bottleneck}, Clock: {clock_estimate}s"
+    budget_result = await maestro_request_budget_adjustment(
+        state=state,
+        estimated_cost=estimated_cost,
+        consultant_rationale=consultant_rationale,
+        iron_triangle_score=total_score,
+    )
+
+    # Update state with budget negotiation result
+    state["budget_approved"] = budget_result.get("budget_approved")
+    state["budget_spread_tokens"] = budget_result.get("spread_tokens", 0)
+    state["budget_spread_pct"] = budget_result.get("spread_pct", 0.0)
+
+    # Phase 4: Run optimization engine if budget is approved
+    optimization_result = None
+    if budget_result.get("budget_approved") is not False:
+        try:
+            archive_dir = PathlibPath("pizzaforge/pizza-archive")
+            optimization_result = run_phase4_optimization(state, archive_dir)
+            state["optimization_result"] = optimization_result
+            state["cost_savings"] = optimization_result.get("cost_savings", 0)
+            state["success_probability"] = optimization_result.get("success_probability", 0.75)
+
+            # Write optimization report for dashboard
+            reports_dir = PathlibPath(".claude/orchestrator_reports")
+            optimization_file = write_optimization_report(optimization_result, reports_dir)
+            state["optimization_report_path"] = str(optimization_file)
+        except Exception as e:
+            state["optimization_error"] = str(e)
+
     # Decision logic
-    proceed = total_score >= 60  # Need at least 60/100 to proceed
+    proceed = total_score >= 60 and budget_result.get("budget_approved") is not False
     escalation = None
 
     if not proceed:
-        escalation = f"Iron Triangle score {total_score:.0f}/100 too low (threshold: 60). Check cost, time, or quality constraints."
+        if total_score < 60:
+            escalation = f"Iron Triangle score {total_score:.0f}/100 too low (threshold: 60). Check cost, time, or quality constraints."
+        elif budget_result.get("escalated_to_founder"):
+            escalation = f"Budget exceeded by {budget_result.get('spread_tokens', 0):,} tokens ({budget_result.get('spread_pct', 0):.1f}%). Escalated to Founder for approval."
+        else:
+            escalation = "Budget decision pending from CFO."
         state["status"] = "burnt"
     else:
         state["status"] = "baking"
@@ -176,6 +224,12 @@ async def _maestro_score_and_decide(state: KitchenState, router: ModelRouter) ->
         "iron_triangle_score": total_score,
         "proceed": proceed,
         "escalation": escalation,
+        "budget_approved": budget_result.get("budget_approved"),
+        "budget_spread_tokens": budget_result.get("spread_tokens", 0),
+        "budget_spread_pct": budget_result.get("spread_pct", 0.0),
+        "cost_savings": state.get("cost_savings", 0),
+        "success_probability": state.get("success_probability", 0.75),
+        "optimization_report_path": state.get("optimization_report_path"),
     }
 
 

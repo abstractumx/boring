@@ -19,12 +19,12 @@ class RecipeDict(TypedDict, total=False):
 
 
 class SubTask(TypedDict, total=False):
-    """One module/feature that a Dev agent will work on."""
+    """One module/feature that a Ninja Turtle will work on."""
     id: str                          # "slice_0", "slice_1", etc.
     description: str                # "Write backend API for auth"
     file_scope: list[str]           # ["src/api/", "src/models/"]
     status: str                     # "pending" | "in_progress" | "done" | "failed"
-    assigned_to: Optional[str]      # "dev_0", "dev_1", etc.
+    assigned_to: Optional[str]      # "leonardo", "donatello", "raphael", "michelangelo"
 
 
 class SliceResult(TypedDict, total=False):

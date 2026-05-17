@@ -1,6 +1,6 @@
 ---
 name: dev-3
-description: Full-Stack Developer #3; implements smart contracts and backend code; reports to Lead Dev
+description: Full-Stack Developer 3; implements smart contracts and backend code; reports to Lead Dev
 argument-hint: dev-3 [task]
 tools: [read, edit, write, glob, grep, agent]
 model: sonnet

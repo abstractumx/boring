@@ -1,169 +1,142 @@
 {
   "schema_version": "1.0",
-  "timestamp": "2026-05-16T00:00:00Z",
-  "cycle_id": "CYCLE-001",
+  "timestamp": "2026-05-17T13:47:28.819427Z",
+  "cycle_id": "CYCLE-202605171347",
   "summary": {
-    "total_agents": 18,
-    "average_utilization_pct": 68,
-    "idle_agents": 2,
-    "at_capacity_agents": 1,
-    "green_status": true,
-    "notes": "Cold start cycle; baseline measurements being established"
+    "total_agents": 15,
+    "average_utilization_pct": 0,
+    "active_agents": 0,
+    "idle_agents": 15,
+    "at_capacity_agents": 0,
+    "status": "HEALTHY",
+    "notes": "Real-time: 0 active, 15 idle. Updated by Orchestrator."
   },
   "agents": [
     {
-      "agent_name": "Developer (Lead)",
-      "utilization_pct": 85,
-      "status": "high_capacity",
-      "last_activity": "2026-05-16T00:30:00Z",
-      "current_task": "Smart contract implementation",
-      "estimated_completion": "2026-05-16T04:30:00Z",
-      "capacity_note": "At 85% utilization; approaching bottleneck threshold"
-    },
-    {
-      "agent_name": "QA",
-      "utilization_pct": 40,
+      "agent_name": "Ceo",
+      "utilization_pct": 0,
       "status": "idle",
-      "last_activity": "2026-05-15T23:45:00Z",
+      "last_activity": "2026-05-17T12:55:49Z",
       "current_task": null,
-      "capacity_note": "Idle capacity available; suitable for reallocation"
+      "capacity_note": "Invalid timestamp"
     },
     {
-      "agent_name": "PM",
-      "utilization_pct": 72,
-      "status": "normal",
-      "last_activity": "2026-05-16T00:15:00Z",
-      "current_task": "PRD review",
-      "capacity_note": "Normal utilization; sustainable"
+      "agent_name": "Cto",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
+      "current_task": null,
+      "capacity_note": "No recent activity"
     },
     {
-      "agent_name": "Marketing",
-      "utilization_pct": 55,
-      "status": "moderate",
-      "last_activity": "2026-05-15T22:00:00Z",
+      "agent_name": "Cfo",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
       "current_task": null,
-      "capacity_note": "Moderate utilization; available for overflow"
+      "capacity_note": "No recent activity"
+    },
+    {
+      "agent_name": "Ciso",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
+      "current_task": null,
+      "capacity_note": "No recent activity"
+    },
+    {
+      "agent_name": "Cio",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
+      "current_task": null,
+      "capacity_note": "No recent activity"
+    },
+    {
+      "agent_name": "Coo",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
+      "current_task": null,
+      "capacity_note": "No recent activity"
+    },
+    {
+      "agent_name": "Cro",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
+      "current_task": null,
+      "capacity_note": "No recent activity"
     },
     {
       "agent_name": "Orchestrator",
-      "utilization_pct": 70,
-      "status": "normal",
-      "last_activity": "2026-05-16T00:45:00Z",
-      "current_task": "Task scheduling",
-      "capacity_note": "Normal utilization; on track"
-    },
-    {
-      "agent_name": "CEO",
-      "utilization_pct": 65,
-      "status": "normal",
-      "last_activity": "2026-05-16T00:00:00Z",
-      "current_task": "Strategic planning",
-      "capacity_note": "Within expected range"
-    },
-    {
-      "agent_name": "CFO",
-      "utilization_pct": 75,
-      "status": "normal",
-      "last_activity": "2026-05-16T00:30:00Z",
-      "current_task": "Budget reconciliation",
-      "capacity_note": "Active; budget supervision ongoing"
-    },
-    {
-      "agent_name": "CTO",
-      "utilization_pct": 80,
-      "status": "high_capacity",
-      "last_activity": "2026-05-16T00:15:00Z",
-      "current_task": "Architecture review",
-      "capacity_note": "High but sustainable"
-    },
-    {
-      "agent_name": "CISO",
-      "utilization_pct": 70,
-      "status": "normal",
-      "last_activity": "2026-05-16T00:45:00Z",
-      "current_task": "Security audit",
-      "capacity_note": "Normal utilization"
-    },
-    {
-      "agent_name": "CIO",
-      "utilization_pct": 60,
-      "status": "moderate",
-      "last_activity": "2026-05-15T23:00:00Z",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
       "current_task": null,
-      "capacity_note": "Available for deployment tasks"
+      "capacity_note": "No recent activity"
     },
     {
-      "agent_name": "COO",
-      "utilization_pct": 72,
-      "status": "normal",
-      "last_activity": "2026-05-16T00:30:00Z",
-      "current_task": "Operations oversight",
-      "capacity_note": "Normal"
-    },
-    {
-      "agent_name": "CRO",
-      "utilization_pct": 50,
-      "status": "moderate",
-      "last_activity": "2026-05-15T20:00:00Z",
+      "agent_name": "Pm",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
       "current_task": null,
-      "capacity_note": "Risk assessment available"
+      "capacity_note": "No recent activity"
     },
     {
-      "agent_name": "Brainstorming (Memory Keeper)",
-      "utilization_pct": 45,
-      "status": "moderate",
-      "last_activity": "2026-05-15T23:30:00Z",
-      "current_task": "Decision logging",
-      "capacity_note": "Available for documentation"
-    },
-    {
-      "agent_name": "Founder Interface",
-      "utilization_pct": 30,
-      "status": "low",
-      "last_activity": "2026-05-15T17:00:00Z",
+      "agent_name": "Marketing",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
       "current_task": null,
-      "capacity_note": "Awaiting founder input"
+      "capacity_note": "No recent activity"
     },
     {
-      "agent_name": "Security Analyst (CISO sub)",
-      "utilization_pct": 75,
-      "status": "normal",
-      "last_activity": "2026-05-16T00:30:00Z",
-      "current_task": "Vulnerability scan",
-      "capacity_note": "Normal"
-    },
-    {
-      "agent_name": "Security Architect (CISO sub)",
-      "utilization_pct": 68,
-      "status": "normal",
-      "last_activity": "2026-05-16T00:00:00Z",
-      "current_task": "Threat modeling",
-      "capacity_note": "Normal"
-    },
-    {
-      "agent_name": "Incident Responder (CISO sub)",
-      "utilization_pct": 35,
-      "status": "low",
-      "last_activity": "2026-05-15T18:00:00Z",
+      "agent_name": "Brainstorming",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
       "current_task": null,
-      "capacity_note": "On-call; low baseline utilization expected"
+      "capacity_note": "No recent activity"
     },
     {
-      "agent_name": "GRC Specialist (CISO sub)",
-      "utilization_pct": 62,
-      "status": "normal",
-      "last_activity": "2026-05-15T22:00:00Z",
-      "current_task": "Policy documentation",
-      "capacity_note": "Normal"
+      "agent_name": "Lead_Dev",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
+      "current_task": null,
+      "capacity_note": "No recent activity"
+    },
+    {
+      "agent_name": "Qa",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
+      "current_task": null,
+      "capacity_note": "No recent activity"
+    },
+    {
+      "agent_name": "Qa_Verifier",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
+      "current_task": null,
+      "capacity_note": "No recent activity"
+    },
+    {
+      "agent_name": "Workflow_Economist",
+      "utilization_pct": 0,
+      "status": "idle",
+      "last_activity": null,
+      "current_task": null,
+      "capacity_note": "No recent activity"
     }
   ],
-  "wait_to_work_ratio": 0.12,
-  "wait_to_work_target": 0.10,
-  "wait_to_work_hard_limit": 0.20,
-  "status": "HEALTHY",
+  "wait_to_work_ratio": 0.0,
+  "wait_to_work_target": 0.1,
+  "wait_to_work_hard_limit": 0.2,
   "recommendations": [
-    "Dev at 85% utilization; approaching bottleneck. Monitor closely.",
-    "QA has 60% idle capacity; suitable for reallocation to Dev code review.",
-    "Overall utilization (68%) is below sweet spot (70-85%); org may be over-provisioned for current workload."
+    "No agents active. System idle."
   ]
 }

@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boring DAO Control Center — Governance & PizzaForge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            line-height: 1.5;
+            padding: 15px;
+            padding-bottom: 70px;
+        }
+
+        .container {
+            max-width: 2000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #64748b;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .timestamp {
+            color: #94a3b8;
+            font-size: 0.85em;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #475569;
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover {
+            color: #e2e8f0;
+            background: rgba(60, 80, 110, 0.3);
+        }
+
+        .tab-button.active {
+            color: #60a5fa;
+            border-bottom-color: #60a5fa;
+            background: rgba(96, 165, 250, 0.1);
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 1fr;
+            gap: 15px;
+            height: calc(100vh - 280px);
+        }
+
+        .org-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            height: calc(100vh - 280px);
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.3);
+            border-radius: 8px;
+        }
+
+        .org-level {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 15px;
+            border-bottom: 2px solid #475569;
+        }
+
+        .org-level:last-child {
+            border-bottom: none;
+        }
+
+        .org-level-label {
+            position: absolute;
+            left: 15px;
+            top: -25px;
+            font-size: 0.8em;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .task-management {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 15px;
+            height: calc(100vh - 280px);
+        }
+
+        .agent-card {
+            background: rgba(51, 65, 85, 0.5);
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .agent-name {
+            font-weight: 700;
+            color: #f1f5f9;
+            font-size: 1em;
+            margin-bottom: 4px;
+        }
+
+        .agent-role {
+            font-size: 0.75em;
+            color: #a78bfa;
+            margin-bottom: 8px;
+        }
+
+        .agent-info {
+            font-size: 0.8em;
+            color: #cbd5e1;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .agent-status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.7em;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .status-active {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+
+        .status-idle {
+            background: rgba(148, 163, 184, 0.2);
+            color: #cbd5e1;
+        }
+
+        .task-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: rgba(51, 65, 85, 0.5);
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #cbd5e1;
+        }
+
+        .model-fleet {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .model-item {
+            background: rgba(51, 65, 85, 0.3);
+            border: 1px solid #475569;
+            border-radius: 4px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .model-name {
+            font-weight: 600;
+            color: #f1f5f9;
+            font-size: 0.9em;
+            margin-bottom: 4px;
+        }
+
+        .model-count {
+            color: #60a5fa;
+            font-size: 0.8em;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            max-height: calc(100vh - 400px);
+            padding-right: 8px;
+        }
+
+        .activity-item {
+            background: rgba(51, 65, 85, 0.3);
+            border-left: 3px solid #60a5fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .activity-agent {
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 4px;
+        }
+
+        .activity-detail {
+            color: #cbd5e1;
+            font-size: 0.8em;
+            line-height: 1.4;
+        }
+
+        .panel {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #64748b;
+            color: #f1f5f9;
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .panel-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .panel-content::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+        }
+
+        .panel-content::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+
+        /* BoringDAO Panel (Left) */
+        .dao-status {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            background: rgba(51, 65, 85, 0.5);
+            border-left: 4px solid #60a5fa;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .status-badge.cfo {
+            border-left-color: #34d399;
+        }
+
+        .status-badge.ciso {
+            border-left-color: #f87171;
+        }
+
+        .status-badge.cro {
+            border-left-color: #fbbf24;
+        }
+
+        .status-name {
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 4px;
+        }
+
+        .status-detail {
+            color: #cbd5e1;
+            font-size: 0.85em;
+        }
+
+        .budget-bar {
+            background: rgba(100, 116, 139, 0.3);
+            border-radius: 4px;
+            height: 6px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .budget-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            border-radius: 4px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+            font-size: 0.9em;
+        }
+
+        .metric-label {
+            color: #cbd5e1;
+        }
+
+        .metric-value {
+            color: #f1f5f9;
+            font-weight: 600;
+        }
+
+        .alert-box {
+            background: rgba(244, 63, 94, 0.1);
+            border-left: 3px solid #f43f5e;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-size: 0.85em;
+            color: #fca5a5;
+        }
+
+        /* Communication Panel (Middle) */
+        .message {
+            background: rgba(51, 65, 85, 0.4);
+            border-left: 3px solid #60a5fa;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .message.cost-request {
+            border-left-color: #34d399;
+        }
+
+        .message.approval {
+            border-left-color: #60a5fa;
+        }
+
+        .message.escalation {
+            border-left-color: #f87171;
+            background: rgba(248, 113, 113, 0.1);
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .message-from {
+            color: #a78bfa;
+        }
+
+        .message-to {
+            color: #60a5fa;
+        }
+
+        .message-type {
+            background: rgba(96, 165, 250, 0.2);
+            color: #93c5fd;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .message-body {
+            color: #cbd5e1;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            color: #64748b;
+            font-size: 0.75em;
+            margin-top: 4px;
+        }
+
+        /* PizzaForge Panel (Right) */
+        .pizza-card {
+            background: rgba(51, 65, 85, 0.4);
+            border: 1px solid #475569;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+
+        .pizza-header {
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .pizza-status {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .status-baking {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+
+        .status-completed {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+
+        .progress-bar {
+            background: rgba(100, 116, 139, 0.3);
+            border-radius: 4px;
+            height: 4px;
+            margin: 6px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            border-radius: 4px;
+        }
+
+        .turtle-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .turtle {
+            background: rgba(51, 65, 85, 0.6);
+            border: 1px solid #475569;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+
+        .turtle-name {
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 3px;
+        }
+
+        .turtle-busy {
+            color: #34d399;
+        }
+
+        .turtle-idle {
+            color: #94a3b8;
+        }
+
+        .chart-placeholder {
+            height: 120px;
+            background: rgba(51, 65, 85, 0.4);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+
+        .project-item {
+            padding: 8px;
+            border-left: 3px solid #60a5fa;
+            margin-bottom: 8px;
+            background: rgba(51, 65, 85, 0.3);
+            border-radius: 3px;
+            font-size: 0.85em;
+        }
+
+        .project-title {
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 3px;
+        }
+
+        .project-status {
+            color: #cbd5e1;
+            font-size: 0.8em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #94a3b8;
+        }
+
+        /* War Room Styles */
+        .warroom {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 15px;
+            height: calc(100vh - 280px);
+        }
+
+        .council-panel {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .council-header {
+            font-weight: 700;
+            font-size: 0.95em;
+            color: #f1f5f9;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3b82f6;
+        }
+
+        .council-member {
+            background: rgba(51, 65, 85, 0.6);
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .council-member:hover {
+            background: rgba(96, 165, 250, 0.2);
+            border-color: #60a5fa;
+            transform: translateX(4px);
+        }
+
+        .council-member.selected {
+            background: rgba(96, 165, 250, 0.3);
+            border-color: #60a5fa;
+            box-shadow: 0 0 10px rgba(96, 165, 250, 0.2);
+        }
+
+        .council-name {
+            font-weight: 700;
+            color: #f1f5f9;
+            font-size: 0.95em;
+            margin-bottom: 3px;
+        }
+
+        .council-title {
+            font-size: 0.8em;
+            color: #a78bfa;
+            margin-bottom: 4px;
+        }
+
+        .council-status {
+            display: inline-block;
+            font-size: 0.75em;
+            color: #cbd5e1;
+            background: rgba(51, 65, 85, 0.8);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .warroom-content {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 12px;
+        }
+
+        .query-composer {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .conversation-panel {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            font-weight: 600;
+            font-size: 0.95em;
+            color: #f1f5f9;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #475569;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chat-message {
+            background: rgba(51, 65, 85, 0.5);
+            border-left: 3px solid #60a5fa;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .chat-message.founder {
+            background: rgba(96, 165, 250, 0.15);
+            border-left-color: #60a5fa;
+            margin-left: 20px;
+        }
+
+        .chat-message.council {
+            background: rgba(167, 139, 250, 0.15);
+            border-left-color: #a78bfa;
+            margin-right: 20px;
+        }
+
+        .chat-message-header {
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 4px;
+            font-size: 0.8em;
+        }
+
+        .chat-message-body {
+            color: #cbd5e1;
+            line-height: 1.4;
+        }
+
+        .chat-message-time {
+            color: #64748b;
+            font-size: 0.7em;
+            margin-top: 4px;
+        }
+
+        .decision-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-size: 0.7em;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .decision-approve {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+
+        .decision-reject {
+            background: rgba(248, 113, 113, 0.2);
+            color: #fca5a5;
+        }
+
+        .decision-defer {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fcd34d;
+        }
+
+        .chat-input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-input-form {
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #475569;
+            padding-top: 12px;
+        }
+
+        .chat-textarea {
+            flex: 1;
+            background: rgba(51, 65, 85, 0.5);
+            border: 1px solid #475569;
+            border-radius: 4px;
+            color: #e2e8f0;
+            padding: 10px;
+            font-family: inherit;
+            font-size: 0.85em;
+            resize: vertical;
+            min-height: 60px;
+            max-height: 120px;
+        }
+
+        .chat-textarea::placeholder {
+            color: #64748b;
+        }
+
+        .chat-textarea:focus {
+            outline: none;
+            border-color: #60a5fa;
+            background: rgba(51, 65, 85, 0.7);
+        }
+
+        .chat-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 10px;
+        }
+
+        .decision-button {
+            padding: 10px 15px;
+            border: 1px solid #475569;
+            border-radius: 4px;
+            background: rgba(51, 65, 85, 0.5);
+            color: #e2e8f0;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .decision-button:hover {
+            background: rgba(51, 65, 85, 0.7);
+            border-color: #60a5fa;
+        }
+
+        .decision-button.approve {
+            border-color: #34d399;
+            color: #86efac;
+        }
+
+        .decision-button.approve:hover {
+            background: rgba(34, 197, 94, 0.15);
+        }
+
+        .decision-button.reject {
+            border-color: #f87171;
+            color: #fca5a5;
+        }
+
+        .decision-button.reject:hover {
+            background: rgba(248, 113, 113, 0.15);
+        }
+
+        .decision-button.defer {
+            border-color: #fbbf24;
+            color: #fcd34d;
+        }
+
+        .decision-button.defer:hover {
+            background: rgba(251, 191, 36, 0.15);
+        }
+
+        .send-button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            border: none;
+            border-radius: 4px;
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85em;
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
+        }
+
+        /* PizzaForge Styles */
+        .pizzaforge-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            height: calc(100vh - 280px);
+            overflow-y: auto;
+        }
+
+        .pipeline-panel {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .pipeline-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #475569;
+        }
+
+        .pipeline-stages {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .pipeline-stage {
+            background: rgba(51, 65, 85, 0.5);
+            border: 2px solid #475569;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .pipeline-stage.active {
+            background: rgba(96, 165, 250, 0.2);
+            border-color: #60a5fa;
+            box-shadow: 0 0 15px rgba(96, 165, 250, 0.2);
+        }
+
+        .pipeline-stage.completed {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #34d399;
+        }
+
+        .stage-number {
+            font-size: 0.8em;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stage-name {
+            font-weight: 600;
+            color: #f1f5f9;
+            font-size: 0.95em;
+            margin-bottom: 6px;
+        }
+
+        .stage-time {
+            font-size: 0.75em;
+            color: #cbd5e1;
+            margin-top: 8px;
+        }
+
+        .stage-progress {
+            height: 3px;
+            background: rgba(100, 116, 139, 0.3);
+            border-radius: 2px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .stage-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .kitchen-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .kitchen-card {
+            background: rgba(51, 65, 85, 0.5);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .kitchen-card h3 {
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #475569;
+        }
+
+        .kitchen-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 0.85em;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.2);
+        }
+
+        .kitchen-metric:last-child {
+            border-bottom: none;
+        }
+
+        .kitchen-label {
+            color: #cbd5e1;
+        }
+
+        .kitchen-value {
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .phase4-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .phase4-item {
+            background: rgba(51, 65, 85, 0.6);
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 0.8em;
+        }
+
+        .phase4-label {
+            color: #94a3b8;
+            font-size: 0.75em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .phase4-value {
+            color: #60a5fa;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .turtles-status {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .turtle-status-card {
+            background: rgba(51, 65, 85, 0.6);
+            border-left: 3px solid #475569;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+
+        .turtle-status-card.busy {
+            border-left-color: #f87171;
+            background: rgba(248, 113, 113, 0.1);
+        }
+
+        .turtle-status-card.idle {
+            border-left-color: #34d399;
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .turtle-name {
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 3px;
+        }
+
+        .turtle-specialty {
+            color: #cbd5e1;
+            font-size: 0.75em;
+            margin-bottom: 3px;
+        }
+
+        .turtle-status {
+            color: #cbd5e1;
+            font-size: 0.75em;
+        }
+
+        .active-pizza {
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid #60a5fa;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 10px 0;
+        }
+
+        .pizza-name {
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+        }
+
+        .pizza-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 0.8em;
+        }
+
+        .pizza-metric {
+            background: rgba(51, 65, 85, 0.5);
+            padding: 6px;
+            border-radius: 3px;
+        }
+
+        .pizza-metric-label {
+            color: #94a3b8;
+            font-size: 0.75em;
+        }
+
+        .pizza-metric-value {
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .recycling-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .recycling-item {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 3px solid #34d399;
+            padding: 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+        }
+
+        .recycling-source {
+            color: #86efac;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .recycling-savings {
+            color: #cbd5e1;
+            font-size: 0.75em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏛️ Boring DAO Control Center</h1>
+            <p class="timestamp">Real-time governance & execution dashboard | Updated: <span id="update-time">--:--:--</span></p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-button active" data-tab="overview">📊 Overview</button>
+            <button class="tab-button" data-tab="pizzaforge">🍕 PizzaForge</button>
+            <button class="tab-button" data-tab="organization">🏢 Organization</button>
+            <button class="tab-button" data-tab="tasks">⚙️ Task Management</button>
+            <button class="tab-button" data-tab="warroom">⚔️ War Room</button>
+        </div>
+
+        <!-- OVERVIEW TAB -->
+        <div class="tab-pane active" id="overview-tab">
+        <div class="dashboard">
+            <!-- LEFT PANEL: BoringDAO Governance -->
+            <div class="panel">
+                <h2>DAO Governance</h2>
+                <div class="panel-content">
+                    <!-- CFO Status -->
+                    <div class="status-badge cfo">
+                        <div class="status-name">💰 CFO (Budget Authority)</div>
+                        <div class="status-detail" id="cfo-status">Loading...</div>
+                        <div class="budget-bar">
+                            <div class="budget-fill" id="budget-fill" style="width: 68%;"></div>
+                        </div>
+                        <div class="metric-row" style="border: none; margin-top: 4px;">
+                            <span class="metric-label">Daily budget</span>
+                            <span class="metric-value" id="budget-display">68K / 100K</span>
+                        </div>
+                    </div>
+
+                    <!-- CISO Status -->
+                    <div class="status-badge ciso">
+                        <div class="status-name">🔒 CISO (Security Authority)</div>
+                        <div class="status-detail" id="ciso-status">Loading...</div>
+                    </div>
+
+                    <!-- CRO Status -->
+                    <div class="status-badge cro">
+                        <div class="status-name">⚖️ CRO (Risk Authority)</div>
+                        <div class="status-detail" id="cro-status">Loading...</div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #475569;">
+                        <h3 style="font-size: 1em; margin-bottom: 12px; color: #f1f5f9;">System Metrics</h3>
+
+                        <div class="metric-row">
+                            <span class="metric-label">SLA Compliance</span>
+                            <span class="metric-value" id="sla-value">96%</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Success Rate</span>
+                            <span class="metric-value" id="success-value">92%</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Cost/Bake (avg)</span>
+                            <span class="metric-value" id="avg-cost-value">28K</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">ML Confidence</span>
+                            <span class="metric-value" id="ml-confidence-value">87%</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #475569;">
+                        <h3 style="font-size: 1em; margin-bottom: 12px; color: #f1f5f9;">Escalations</h3>
+                        <div id="escalations-list"></div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #475569;">
+                        <h3 style="font-size: 1em; margin-bottom: 12px; color: #f1f5f9;">Project Tracking</h3>
+                        <div id="project-tracking"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MIDDLE PANEL: Communication Protocol -->
+            <div class="panel">
+                <h2>🔗 Protocol Conversation</h2>
+                <div class="panel-content" id="message-log">
+                    <div class="loading">Loading messages...</div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: PizzaForge Metrics -->
+            <div class="panel">
+                <h2>🍕 PizzaForge Execution</h2>
+                <div class="panel-content">
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="font-size: 0.95em; margin-bottom: 10px; color: #f1f5f9;">Active Bakes</h3>
+                        <div id="active-bakes">
+                            <div class="loading">Loading...</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 20px; padding-top: 15px; border-top: 1px solid #475569;">
+                        <h3 style="font-size: 0.95em; margin-bottom: 10px; color: #f1f5f9;">Ninja Turtles 🐢</h3>
+                        <div id="turtles-status"></div>
+                    </div>
+
+                    <div style="margin-bottom: 20px; padding-top: 15px; border-top: 1px solid #475569;">
+                        <h3 style="font-size: 0.95em; margin-bottom: 10px; color: #f1f5f9;">Resource Recycling</h3>
+                        <div id="recycling-status"></div>
+                    </div>
+
+                    <div style="margin-bottom: 20px; padding-top: 15px; border-top: 1px solid #475569;">
+                        <h3 style="font-size: 0.95em; margin-bottom: 10px; color: #f1f5f9;">ML Predictions</h3>
+                        <div id="predictions-status"></div>
+                    </div>
+
+                    <div style="padding-top: 15px; border-top: 1px solid #475569;">
+                        <h3 style="font-size: 0.95em; margin-bottom: 10px; color: #f1f5f9;">30-Day Trends</h3>
+                        <div class="chart-placeholder">📊 Cost / Savings / Success Rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+        <!-- END OVERVIEW TAB -->
+
+        <!-- ORGANIZATION TAB -->
+        <div class="tab-pane" id="organization-tab">
+            <div class="org-chart" id="org-chart-container">
+                <div class="loading">Loading organization chart...</div>
+            </div>
+        </div>
+        <!-- END ORGANIZATION TAB -->
+
+        <!-- TASK MANAGEMENT TAB -->
+        <div class="tab-pane" id="tasks-tab">
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 15px; height: calc(100vh - 280px);">
+                <!-- Left: Stats & Model Fleet -->
+                <div class="panel" style="display: flex; flex-direction: column; overflow: hidden;">
+                    <h2>📊 Task Metrics</h2>
+                    <div class="panel-content">
+                        <div class="task-stats">
+                            <div class="stat-card">
+                                <div class="stat-number" id="total-sessions">0</div>
+                                <div class="stat-label">Total Sessions</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="active-sessions">0</div>
+                                <div class="stat-label">Active</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="idle-agents">0</div>
+                                <div class="stat-label">Idle Agents</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="total-cost">$0</div>
+                                <div class="stat-label">Total Cost</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #475569;">
+                            <h3 style="font-size: 1em; margin-bottom: 12px; color: #f1f5f9;">🤖 Model Fleet</h3>
+                            <div class="model-fleet" id="model-fleet">
+                                <div class="model-item">
+                                    <div class="model-name">Claude Opus</div>
+                                    <div class="model-count">4 agents</div>
+                                </div>
+                                <div class="model-item">
+                                    <div class="model-name">Claude Sonnet</div>
+                                    <div class="model-count">10 agents</div>
+                                </div>
+                                <div class="model-item">
+                                    <div class="model-name">Claude Haiku</div>
+                                    <div class="model-count">4 agents</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #475569;">
+                            <div style="font-size: 0.9em;">
+                                <div class="metric-row">
+                                    <span class="metric-label">Tokens Used</span>
+                                    <span class="metric-value" id="tokens-used">0</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Heartbeat</span>
+                                    <span class="metric-value" style="color: #34d399;" id="heartbeat-status">Healthy</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Activity Log -->
+                <div class="panel" style="display: flex; flex-direction: column; overflow: hidden;">
+                    <h2>📜 Recent Activity</h2>
+                    <div class="panel-content">
+                        <div class="activity-list" id="activity-list">
+                            <div class="loading">Loading activities...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- END TASK MANAGEMENT TAB -->
+
+        <!-- PIZZAFORGE TAB -->
+        <div class="tab-pane" id="pizzaforge-tab">
+            <div class="pizzaforge-container">
+                <!-- Pipeline Stages -->
+                <div class="pipeline-panel">
+                    <div class="pipeline-title">🍕 Pizza Baking Pipeline</div>
+                    <div class="pipeline-stages" id="pipeline-stages">
+                        <div class="loading">Loading pipeline...</div>
+                    </div>
+                </div>
+
+                <!-- Active Pizzas in Kitchen -->
+                <div class="pipeline-panel">
+                    <div class="pipeline-title">🔥 Kitchen Operations</div>
+                    <div class="kitchen-grid">
+                        <!-- Left: Active Pizzas & Phase 4 Details -->
+                        <div>
+                            <div class="kitchen-card">
+                                <h3>📦 Active Pizzas</h3>
+                                <div id="active-pizzas-list">
+                                    <div style="color: #94a3b8; font-size: 0.85em;">No active pizzas</div>
+                                </div>
+                            </div>
+
+                            <div class="kitchen-card" style="margin-top: 15px;">
+                                <h3>⚙️ Phase 4 Optimization</h3>
+                                <div class="phase4-grid">
+                                    <div class="phase4-item">
+                                        <div class="phase4-label">Iron Triangle</div>
+                                        <div class="phase4-value" id="iron-triangle-score">—</div>
+                                    </div>
+                                    <div class="phase4-item">
+                                        <div class="phase4-label">Cost Weight</div>
+                                        <div class="phase4-value" id="cost-weight">—</div>
+                                    </div>
+                                    <div class="phase4-item">
+                                        <div class="phase4-label">Success Prob.</div>
+                                        <div class="phase4-value" id="success-prob">—</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Kitchen Metrics & Resources -->
+                        <div>
+                            <div class="kitchen-card">
+                                <h3>📊 Kitchen Metrics</h3>
+                                <div class="kitchen-metric">
+                                    <span class="kitchen-label">Total Pizzas (today)</span>
+                                    <span class="kitchen-value" id="total-pizzas">0</span>
+                                </div>
+                                <div class="kitchen-metric">
+                                    <span class="kitchen-label">In Oven</span>
+                                    <span class="kitchen-value" id="in-oven">0</span>
+                                </div>
+                                <div class="kitchen-metric">
+                                    <span class="kitchen-label">Completed</span>
+                                    <span class="kitchen-value" id="completed">0</span>
+                                </div>
+                                <div class="kitchen-metric">
+                                    <span class="kitchen-label">Burnt</span>
+                                    <span class="kitchen-value" id="burnt" style="color: #f87171;">0</span>
+                                </div>
+                                <div class="kitchen-metric">
+                                    <span class="kitchen-label">Success Rate</span>
+                                    <span class="kitchen-value" id="success-rate">0%</span>
+                                </div>
+                                <div class="kitchen-metric">
+                                    <span class="kitchen-label">Avg Time</span>
+                                    <span class="kitchen-value" id="avg-time">0m</span>
+                                </div>
+                            </div>
+
+                            <div class="kitchen-card" style="margin-top: 15px;">
+                                <h3>🐢 Ninja Turtles</h3>
+                                <div class="turtles-status" id="turtles-list">
+                                    <div class="loading">Loading turtles...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resource Recycling & ML Predictions -->
+                <div class="pipeline-panel">
+                    <div class="pipeline-title">♻️ Resource Recycling & ML Insights</div>
+                    <div class="kitchen-grid">
+                        <div class="kitchen-card">
+                            <h3>🔄 Recycling Report</h3>
+                            <div class="kitchen-metric">
+                                <span class="kitchen-label">Similar Tasks Found</span>
+                                <span class="kitchen-value" id="recycling-found">0</span>
+                            </div>
+                            <div class="kitchen-metric">
+                                <span class="kitchen-label">Best Match</span>
+                                <span class="kitchen-value" id="recycling-match">—</span>
+                            </div>
+                            <div class="kitchen-metric">
+                                <span class="kitchen-label">Tokens Saved</span>
+                                <span class="kitchen-value" id="recycling-tokens" style="color: #34d399;">0</span>
+                            </div>
+                            <div class="kitchen-metric">
+                                <span class="kitchen-label">Overall Savings</span>
+                                <span class="kitchen-value" id="recycling-savings" style="color: #34d399;">0%</span>
+                            </div>
+                            <div class="recycling-items" id="recycling-sources">
+                                <!-- Sources will be listed here -->
+                            </div>
+                        </div>
+
+                        <div class="kitchen-card">
+                            <h3>🤖 ML Predictions</h3>
+                            <div class="kitchen-metric">
+                                <span class="kitchen-label">Predicted Time</span>
+                                <span class="kitchen-value" id="ml-time">—</span>
+                            </div>
+                            <div class="kitchen-metric">
+                                <span class="kitchen-label">Predicted Cost</span>
+                                <span class="kitchen-value" id="ml-cost">—</span>
+                            </div>
+                            <div class="kitchen-metric">
+                                <span class="kitchen-label">Success Probability</span>
+                                <span class="kitchen-value" id="ml-success">—</span>
+                            </div>
+                            <div class="kitchen-metric">
+                                <span class="kitchen-label">Quality Achievable</span>
+                                <span class="kitchen-value" id="ml-quality">—</span>
+                            </div>
+                            <div class="kitchen-metric">
+                                <span class="kitchen-label">Confidence Level</span>
+                                <span class="kitchen-value" id="ml-confidence">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- END PIZZAFORGE TAB -->
+
+        <!-- WAR ROOM TAB -->
+        <div class="tab-pane" id="warroom-tab">
+            <!-- Standup Mode -->
+            <div id="standup-mode" style="display: none;">
+                <div style="display: grid; grid-template-columns: 1fr 300px; gap: 15px; height: calc(100vh - 280px);">
+                    <!-- Left: Discussion Thread -->
+                    <div class="panel">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #475569;">
+                            <div>
+                                <h2 style="font-size: 1.2em; margin-bottom: 4px;" id="standup-topic">Standup Topic</h2>
+                                <div style="font-size: 0.8em; color: #94a3b8;">
+                                    <span id="standup-timer">15:00</span> remaining
+                                </div>
+                            </div>
+                            <button class="decision-button reject" id="stop-standup-btn" style="padding: 8px 16px; font-size: 0.9em;">⏹️ Stop</button>
+                        </div>
+
+                        <div class="panel-content" id="standup-thread">
+                            <div class="loading">Standup starting...</div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Action Items Panel -->
+                    <div class="panel">
+                        <h2 style="font-size: 1em; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #475569;">📋 Action Items</h2>
+                        <div class="panel-content" id="action-items-list" style="flex-direction: column; gap: 8px;">
+                            <div style="color: #94a3b8; font-size: 0.85em;">Extracting action items...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Mode (Default) -->
+            <div id="chat-mode">
+                <!-- Standup Launch Panel -->
+                <div class="panel" style="margin-bottom: 15px;">
+                    <h2>🚀 Start Executive Standup</h2>
+                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-top: 15px;">
+                        <div>
+                            <input type="text" id="standup-topic-input" placeholder="Enter standup topic..." style="width: 100%; padding: 10px; background: rgba(51, 65, 85, 0.5); border: 1px solid #475569; border-radius: 4px; color: #e2e8f0; font-size: 0.9em;">
+                            <div style="margin-top: 10px;">
+                                <label style="display: block; margin-bottom: 8px; font-size: 0.85em; color: #cbd5e1;">Select Council Members:</label>
+                                <div id="council-checkboxes" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+                                    <!-- Checkboxes will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                        <button class="send-button" id="start-standup-btn" style="align-self: flex-end; height: fit-content; padding: 10px 20px;">Start Standup</button>
+                    </div>
+                </div>
+
+                <div class="warroom">
+                    <!-- LEFT: COUNCIL PANEL -->
+                    <div class="council-panel">
+                        <div class="council-header">👥 Executive Council</div>
+                        <div id="council-list" style="display: flex; flex-direction: column; gap: 8px;">
+                            <div class="loading">Loading council...</div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: MAIN WAR ROOM -->
+                    <div class="warroom-content">
+                        <!-- TOP: QUERY COMPOSER -->
+                        <div class="query-composer">
+                            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 12px;">
+                                <label style="font-weight: 600; color: #e2e8f0; min-width: 120px;">Ask Council:</label>
+                                <select id="recipient-select" style="padding: 8px 12px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 4px; flex: 1;">
+                                    <option value="">Select recipient...</option>
+                                    <option value="council">All Council Members</option>
+                                    <option value="ceo">👔 CEO</option>
+                                    <option value="cto">⚙️ CTO</option>
+                                    <option value="cfo">💰 CFO</option>
+                                    <option value="ciso">🔐 CISO</option>
+                                    <option value="coo">📊 COO</option>
+                                    <option value="cio">🖥️ CIO</option>
+                                    <option value="cro">⚠️ CRO</option>
+                                </select>
+                            </div>
+                            <textarea id="war-query-input" placeholder="Ask your council: strategic decisions, technical feasibility, budget impacts, security concerns, risk assessment, etc." style="width: 100%; height: 80px; padding: 12px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 4px; font-family: inherit; resize: vertical;"></textarea>
+                            <div style="display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;">
+                                <button id="send-query-btn" style="flex: 1; min-width: 120px; padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer;">💬 Send Query</button>
+                                <button id="context-toggle" style="padding: 10px 20px; background: #64748b; color: white; border: none; border-radius: 4px; cursor: pointer;">📋 Add Context</button>
+                            </div>
+                        </div>
+
+                        <!-- MIDDLE: CONVERSATION -->
+                        <div class="conversation-panel">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #475569;">
+                                <div style="font-weight: 600; color: #e2e8f0;">💬 Council Discussion</div>
+                                <div style="font-size: 0.85em; color: #94a3b8;" id="message-count">0 messages</div>
+                            </div>
+                            <div id="conversation-messages" style="display: flex; flex-direction: column; gap: 12px; overflow-y: auto; flex: 1;">
+                                <div style="color: #94a3b8; text-align: center; padding: 20px;">No messages yet. Ask the council a question.</div>
+                            </div>
+                        </div>
+
+                        <!-- BOTTOM: TASK PROGRESS & DECISIONS -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: 220px;">
+                            <!-- Left: Task Progress -->
+                            <div style="border: 1px solid #475569; border-radius: 4px; padding: 12px; background: rgba(30, 41, 59, 0.5); display: flex; flex-direction: column;">
+                                <div style="font-weight: 600; color: #e2e8f0; margin-bottom: 10px; font-size: 0.95em;">⚙️ Agent Progress</div>
+                                <div id="agent-progress" style="overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px;">
+                                    <div style="color: #94a3b8; font-size: 0.9em;">No active tasks</div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Decision Tracker -->
+                            <div style="border: 1px solid #475569; border-radius: 4px; padding: 12px; background: rgba(30, 41, 59, 0.5); display: flex; flex-direction: column;">
+                                <div style="font-weight: 600; color: #e2e8f0; margin-bottom: 10px; font-size: 0.95em;">🎯 Recent Decisions</div>
+                                <div id="decision-log" style="overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px;">
+                                    <div style="color: #94a3b8; font-size: 0.9em;">No decisions yet</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- END WAR ROOM TAB -->
+    </div>
+
+    <!-- SYSTEM STATUS FOOTER TOOLBAR -->
+    <div id="status-bar" style="
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 50px;
+        background: linear-gradient(90deg, #0f172a 0%, #1a202c 50%, #0f172a 100%);
+        border-top: 3px solid #34d399;
+        border-bottom: 1px solid #475569;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        font-size: 0.8em;
+        color: #cbd5e1;
+        z-index: 1000;
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+        gap: 20px;
+        overflow-x: auto;
+    ">
+        <!-- Left section: Core services -->
+        <div style="display: flex; gap: 15px; align-items: center; min-width: fit-content;">
+            <div title="Orchestrator Daemon" style="white-space: nowrap;">
+                <span id="orchestrator-status">🔴 Stopped</span>
+            </div>
+            <div style="width: 1px; height: 20px; background: #475569;"></div>
+            <div title="API Health" style="white-space: nowrap;">
+                <span id="api-health">🟢 Healthy</span>
+            </div>
+            <div style="width: 1px; height: 20px; background: #475569;"></div>
+            <div title="Database" style="white-space: nowrap;">
+                <span id="db-status">🟢 Connected</span>
+            </div>
+        </div>
+
+        <!-- Center section: Operations -->
+        <div style="display: flex; gap: 15px; align-items: center; min-width: fit-content;">
+            <div title="Daily Budget" style="white-space: nowrap;">
+                <span id="budget-status">💰 0/100K tokens</span>
+            </div>
+            <div style="width: 1px; height: 20px; background: #475569;"></div>
+            <div title="Pending Tasks" style="white-space: nowrap;">
+                <span id="inbox-status">📋 0 pending</span>
+            </div>
+            <div style="width: 1px; height: 20px; background: #475569;"></div>
+            <div title="Recent Alerts" style="white-space: nowrap;">
+                <span id="alerts-status">✅ No alerts</span>
+            </div>
+        </div>
+
+        <!-- Right section: System health -->
+        <div style="display: flex; gap: 15px; align-items: center; min-width: fit-content; margin-left: auto;">
+            <div title="Active Agents" style="white-space: nowrap;">
+                <span id="agents-status">👥 0 active</span>
+            </div>
+            <div style="width: 1px; height: 20px; background: #475569;"></div>
+            <div title="Dashboard Uptime" style="white-space: nowrap;">
+                <span id="uptime-status">⏱️ 0h uptime</span>
+            </div>
+            <div style="width: 1px; height: 20px; background: #475569;"></div>
+            <div title="Last Update" style="white-space: nowrap; color: #94a3b8; font-size: 0.75em;">
+                <span id="status-timestamp">--:--:--</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+
+        // Update timestamp
+        function updateTime() {
+            const now = new Date();
+            const hms = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('update-time').textContent = hms;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Fetch all dashboard data
+        async function fetchDashboard() {
+            try {
+                const [escalations, activeBakes, governance, predictions, recycling, metrics, turtles, protocolMsgs, boringdaoMetrics, pizzaforgeMetrics, projectTracking] = await Promise.all([
+                    fetch(`${API_BASE}/escalations`).then(r => r.json()),
+                    fetch(`${API_BASE}/active-bakes`).then(r => r.json()),
+                    fetch(`${API_BASE}/governance-status`).then(r => r.json()),
+                    fetch(`${API_BASE}/predictions/pizza-current`).then(r => r.json()).catch(() => ({})),
+                    fetch(`${API_BASE}/recycling-report`).then(r => r.json()),
+                    fetch(`${API_BASE}/metrics`).then(r => r.json()),
+                    fetch(`${API_BASE}/turtle-status`).then(r => r.json()),
+                    fetch(`${API_BASE}/protocol-messages`).then(r => r.json()),
+                    fetch(`${API_BASE}/boringdao-metrics`).then(r => r.json()).catch(() => ({})),
+                    fetch(`${API_BASE}/pizzaforge-metrics`).then(r => r.json()).catch(() => ({})),
+                    fetch(`${API_BASE}/project-tracking`).then(r => r.json()).catch(() => ({})),
+                ]);
+
+                updateGovernancePanel(governance, metrics, boringdaoMetrics, projectTracking);
+                updateMessageLog(protocolMsgs);
+                updatePizzaForgePanel(activeBakes, turtles, recycling, predictions, metrics, pizzaforgeMetrics);
+            } catch (error) {
+                console.error('Error fetching dashboard:', error);
+            }
+        }
+
+        function updateGovernancePanel(governance, metrics, boringdaoMetrics, projectTracking) {
+            const gov = boringdaoMetrics?.governance || governance || {};
+            const cfo = gov.cfo || {};
+            const ciso = gov.ciso || {};
+            const cro = gov.cro || {};
+
+            // CFO
+            const cfoAlerts = cfo.alerts || 0;
+            const budgetPct = cfo.budget_pct || metrics.daily_budget?.pct || 0;
+            document.getElementById('cfo-status').textContent =
+                `${cfoAlerts} alerts • Budget: ${budgetPct}% used`;
+            document.getElementById('budget-fill').style.width = budgetPct + '%';
+            document.getElementById('budget-display').textContent =
+                `${(cfo.budget_used || metrics.daily_budget?.used || 0) / 1000}K / ${(cfo.budget_limit || metrics.daily_budget?.limit || 100000) / 1000}K`;
+
+            // CISO
+            const cisoAlerts = ciso.security_alerts || 0;
+            document.getElementById('ciso-status').textContent =
+                `${cisoAlerts} alerts • Compliance: ${ciso.compliance_status || 'passing'}`;
+
+            // CRO
+            const croAlerts = cro.risk_flags || 0;
+            document.getElementById('cro-status').textContent =
+                `${croAlerts} risk flags • Status: ${cro.status || 'healthy'}`;
+
+            // Metrics
+            const sysMetrics = boringdaoMetrics?.metrics || metrics || {};
+            document.getElementById('sla-value').textContent = (sysMetrics.sla_compliance * 100).toFixed(0) + '%';
+            document.getElementById('success-value').textContent = (sysMetrics.success_rate * 100).toFixed(0) + '%';
+            document.getElementById('avg-cost-value').textContent = (sysMetrics.avg_cost_per_bake?.toLocaleString() || '28000').replace(/000$/, 'K');
+            document.getElementById('ml-confidence-value').textContent = (sysMetrics.ml_prediction_confidence * 100).toFixed(0) + '%';
+
+            // Project Tracking
+            if (projectTracking && Object.keys(projectTracking).length > 0) {
+                const trackingHtml = [];
+
+                // In Progress
+                if (projectTracking.in_progress && projectTracking.in_progress.length > 0) {
+                    trackingHtml.push('<div style="margin-bottom: 10px;">');
+                    trackingHtml.push('<div style="font-weight: 600; color: #fbbf24; font-size: 0.85em; margin-bottom: 6px;">🟡 IN PROGRESS</div>');
+                    projectTracking.in_progress.slice(0, 2).forEach(item => {
+                        const taskId = item.split(']')[0].replace('[', '') || 'TASK';
+                        trackingHtml.push(`<div class="project-item"><div class="project-title">${taskId}</div></div>`);
+                    });
+                    trackingHtml.push('</div>');
+                }
+
+                // Open Issues
+                if (projectTracking.open_issues && projectTracking.open_issues.length > 0) {
+                    trackingHtml.push('<div style="margin-bottom: 10px;">');
+                    trackingHtml.push('<div style="font-weight: 600; color: #f87171; font-size: 0.85em; margin-bottom: 6px;">🔴 OPEN ISSUES</div>');
+                    projectTracking.open_issues.slice(0, 2).forEach(item => {
+                        const issueId = item.split(']')[0].replace('[', '') || 'ISSUE';
+                        const desc = item.split(' — ')[0].replace(/\[.*\] /, '') || 'Issue';
+                        trackingHtml.push(`<div class="project-item"><div class="project-title">${issueId}</div><div class="project-status">${desc.substring(0, 40)}...</div></div>`);
+                    });
+                    trackingHtml.push('</div>');
+                }
+
+                // Done (latest 2)
+                if (projectTracking.done && projectTracking.done.length > 0) {
+                    trackingHtml.push('<div>');
+                    trackingHtml.push('<div style="font-weight: 600; color: #34d399; font-size: 0.85em; margin-bottom: 6px;">✅ COMPLETED</div>');
+                    trackingHtml.push(`<div style="font-size: 0.8em; color: #cbd5e1;">${projectTracking.done.length} tasks completed</div>`);
+                    trackingHtml.push('</div>');
+                }
+
+                document.getElementById('project-tracking').innerHTML = trackingHtml.join('');
+            }
+        }
+
+        function updateMessageLog(protocolMessages) {
+            const messageLog = document.getElementById('message-log');
+
+            if (!protocolMessages || protocolMessages.length === 0) {
+                messageLog.innerHTML = '<div class="loading">No recent messages. Awaiting activity...</div>';
+                return;
+            }
+
+            // Determine message CSS class based on type
+            function getMessageClass(type) {
+                if (type.includes('COST')) return 'cost-request';
+                if (type.includes('APPROVAL')) return 'approval';
+                if (type.includes('ESCALATION')) return 'escalation';
+                if (type.includes('ALERT')) return 'escalation';
+                return 'cost-request';
+            }
+
+            // Render messages
+            messageLog.innerHTML = protocolMessages.map(msg => {
+                const bodyText = msg.body || msg.type;
+                const dataStr = msg.data?.estimated_tokens ? ` (${msg.data.estimated_tokens.toLocaleString()} tokens)` : '';
+
+                return `
+                    <div class="message ${getMessageClass(msg.type)}">
+                        <div class="message-header">
+                            <span><span class="message-from">${msg.sender}</span> → <span class="message-to">${msg.receiver}</span></span>
+                            <span class="message-type">${msg.type}</span>
+                        </div>
+                        <div class="message-body">${bodyText}${dataStr}</div>
+                        <div class="message-time">${new Date(msg.timestamp).toLocaleTimeString()}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updatePizzaForgePanel(activeBakes, turtles, recycling, predictions, metrics, pizzaforgeMetrics) {
+            // Active Bakes
+            const bakesHtml = activeBakes && activeBakes.length > 0 ? activeBakes.map(bake => `
+                <div class="pizza-card">
+                    <div class="pizza-header">
+                        <span>${bake.pizza_name}</span>
+                        <span class="pizza-status ${bake.status === 'baking' ? 'status-baking' : 'status-completed'}">
+                            ${bake.status.toUpperCase()}
+                        </span>
+                    </div>
+                    <div class="metric-row" style="border: none; margin-bottom: 6px;">
+                        <span class="metric-label">Cost</span>
+                        <span class="metric-value">${(bake.metrics?.estimated_cost || 0).toLocaleString()} tokens</span>
+                    </div>
+                    <div class="metric-row" style="border: none;">
+                        <span class="metric-label">Progress</span>
+                        <span class="metric-value">${(bake.metrics?.progress || 0).toFixed(0)}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(bake.metrics?.progress || 0).toFixed(0)}%;"></div>
+                    </div>
+                </div>
+            `).join('') : '<div class="loading">No active bakes</div>';
+
+            document.getElementById('active-bakes').innerHTML = bakesHtml;
+
+            // Ninja Turtles
+            const turtlesHtml = turtles && turtles.turtles ? `
+                <div class="turtle-grid">
+                    ${Object.values(turtles.turtles).map(t => `
+                        <div class="turtle">
+                            <div class="turtle-name">${t.name}</div>
+                            <div class="turtle-busy">${t.busy ? '🔴 Busy' : '🟢 Idle'}</div>
+                            <div class="turtle-idle">${t.slices} slice${t.slices !== 1 ? 's' : ''}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="metric-row" style="border: none;">
+                    <span class="metric-label">Utilization</span>
+                    <span class="metric-value">${turtles.utilization_pct?.toFixed(0)}%</span>
+                </div>
+            ` : '<div class="loading">Loading...</div>';
+
+            document.getElementById('turtles-status').innerHTML = turtlesHtml;
+
+            // Resource Recycling
+            const recyclingHtml = recycling ? `
+                <div class="metric-row">
+                    <span class="metric-label">Similar tasks</span>
+                    <span class="metric-value">${recycling.similar_tasks_found}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Savings (best)</span>
+                    <span class="metric-value">${recycling.best_match?.similarity?.toFixed(1) * 100}%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Tokens saved</span>
+                    <span class="metric-value">${(recycling.tokens_saved || 0).toLocaleString()}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Overall savings</span>
+                    <span class="metric-value" style="color: #34d399;">${recycling.savings_pct?.toFixed(1)}%</span>
+                </div>
+            ` : '<div class="loading">Loading...</div>';
+
+            document.getElementById('recycling-status').innerHTML = recyclingHtml;
+
+            // ML Predictions
+            const predictionsHtml = predictions ? `
+                <div class="metric-row">
+                    <span class="metric-label">TTK (est.)</span>
+                    <span class="metric-value">${(predictions.predicted_time_seconds / 60).toFixed(0)} min</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Cost (est.)</span>
+                    <span class="metric-value">${(predictions.predicted_tokens || 0).toLocaleString()}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Success rate</span>
+                    <span class="metric-value" style="color: #60a5fa;">${(predictions.success_probability * 100).toFixed(0)}%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Quality (est.)</span>
+                    <span class="metric-value">${(predictions.quality_achievability * 100).toFixed(0)}%</span>
+                </div>
+            ` : '<div class="loading">Loading...</div>';
+
+            document.getElementById('predictions-status').innerHTML = predictionsHtml;
+        }
+
+        // War Room state
+        let selectedCouncil = null;
+        let currentStandup = null;
+        let standupTimer = null;
+        let standupStartTime = null;
+        const STANDUP_MAX_DURATION = 15 * 60; // 15 minutes in seconds
+
+        // Tab Navigation
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabName = button.dataset.tab;
+
+                // Hide all tabs
+                document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+
+                // Show selected tab
+                document.getElementById(tabName + '-tab').classList.add('active');
+                button.classList.add('active');
+
+                // Fetch data for the tab
+                if (tabName === 'pizzaforge') {
+                    fetchPizzaForge();
+                } else if (tabName === 'organization') {
+                    fetchOrganization();
+                } else if (tabName === 'tasks') {
+                    fetchTaskManagement();
+                } else if (tabName === 'warroom') {
+                    fetchWarRoom();
+                }
+            });
+        });
+
+        // Fetch organization data
+        async function fetchOrganization() {
+            try {
+                const orgChart = await fetch(`${API_BASE}/org-chart`).then(r => r.json());
+                updateOrganizationChart(orgChart);
+            } catch (error) {
+                console.error('Error fetching organization:', error);
+            }
+        }
+
+        function updateOrganizationChart(orgData) {
+            const container = document.getElementById('org-chart-container');
+
+            // Group by level
+            const byLevel = {};
+            Object.entries(orgData).forEach(([key, agent]) => {
+                const level = agent.level || 0;
+                if (!byLevel[level]) byLevel[level] = [];
+                byLevel[level].push({key, ...agent});
+            });
+
+            // Render by hierarchy level
+            const levelLabels = {0: 'Leadership', 1: 'Executive Council', 2: 'Teams'};
+            const html = Object.keys(byLevel)
+                .sort((a, b) => parseInt(a) - parseInt(b))
+                .map(level => {
+                    const agents = byLevel[level];
+                    const label = levelLabels[level] || `Level ${level}`;
+                    return `
+                        <div class="org-level" style="position: relative;">
+                            <div class="org-level-label">${label}</div>
+                            ${agents.map(a => `
+                                <div class="agent-card" style="flex: 0 1 200px;">
+                                    <div class="agent-name" style="font-size: ${a.level === 0 ? '1.1em' : '0.95em'};">${a.name}</div>
+                                    <div class="agent-role">${a.role}</div>
+                                    <div class="agent-info" style="margin-top: 6px;">
+                                        <span style="font-size: 0.75em;">🤖 ${a.model === 'human' ? 'HUMAN' : a.model.toUpperCase()}</span>
+                                        <span style="font-size: 0.75em;">${a.status === 'active' ? '✅ Active' : '⏸️ Idle'}</span>
+                                    </div>
+                                    ${a.direct_reports && a.direct_reports.length > 0 ? `
+                                        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #475569; font-size: 0.75em; color: #94a3b8;">
+                                            Manages: ${a.direct_reports.length} agent${a.direct_reports.length !== 1 ? 's' : ''}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                })
+                .join('');
+
+            container.innerHTML = html;
+        }
+
+        // Fetch task management data
+        async function fetchTaskManagement() {
+            try {
+                const taskData = await fetch(`${API_BASE}/task-management`).then(r => r.json());
+                updateTaskManagement(taskData);
+            } catch (error) {
+                console.error('Error fetching task data:', error);
+            }
+        }
+
+        function updateTaskManagement(taskData) {
+            // Update stats
+            document.getElementById('total-sessions').textContent = taskData.total_sessions || 0;
+            document.getElementById('active-sessions').textContent = taskData.active_sessions || 0;
+            document.getElementById('idle-agents').textContent = taskData.idle_agents || 0;
+            document.getElementById('total-cost').textContent = '$' + (taskData.total_cost_usd || 0).toFixed(2);
+            document.getElementById('tokens-used').textContent = (taskData.total_tokens_used || 0).toLocaleString();
+            document.getElementById('heartbeat-status').textContent = taskData.heartbeat_status || 'Unknown';
+
+            // Update model fleet
+            const fleetHtml = Object.entries(taskData.model_fleet || {})
+                .map(([model, info]) => {
+                    const modelName = model.replace(/_/g, ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                    return `
+                        <div class="model-item">
+                            <div class="model-name">${modelName}</div>
+                            <div class="model-count">${info.count} agents</div>
+                            <div style="font-size: 0.7em; color: #94a3b8; margin-top: 4px;">${(info.tokens || 0).toLocaleString()} tokens</div>
+                        </div>
+                    `;
+                })
+                .join('');
+            document.getElementById('model-fleet').innerHTML = fleetHtml || '<div class="loading">No data</div>';
+
+            // Update activity list
+            const activityHtml = (taskData.recent_activities || [])
+                .map(activity => `
+                    <div class="activity-item">
+                        <div class="activity-agent">${activity.agent || 'Unknown'}</div>
+                        <div class="activity-detail">
+                            <strong>${activity.type || 'Activity'}</strong> • ${(activity.duration || 0)}s • ${(activity.tokens || 0).toLocaleString()} tokens
+                        </div>
+                        <div class="activity-detail" style="margin-top: 4px; color: #64748b;">
+                            ${new Date(activity.timestamp).toLocaleTimeString()}
+                        </div>
+                    </div>
+                `)
+                .join('');
+            document.getElementById('activity-list').innerHTML = activityHtml || '<div class="loading">No recent activity</div>';
+        }
+
+        // ============ WAR ROOM COMPREHENSIVE INTERFACE ============
+        let selectedAgent = null;
+        let warRoomConversation = [];
+
+        async function fetchWarRoom() {
+            try {
+                const [messages, council] = await Promise.all([
+                    fetch(`${API_BASE}/war-room/messages`).then(r => r.json()),
+                    fetch(`${API_BASE}/war-room/council`).then(r => r.json()),
+                ]);
+
+                warRoomConversation = messages || [];
+                updateCouncilList(council);
+                updateConversation();
+                updateAgentProgress();
+                updateDecisionLog();
+            } catch (error) {
+                console.error('Error fetching war room:', error);
+            }
+        }
+
+        function updateCouncilList(councilData) {
+            const list = document.getElementById('council-list');
+            if (!councilData || !councilData.council_members) {
+                list.innerHTML = '<div style="color: #94a3b8;">No council available</div>';
+                return;
+            }
+
+            list.innerHTML = councilData.council_members.map(m => `
+                <div class="council-member ${selectedAgent === m.id ? 'selected' : ''}" onclick="selectAgent('${m.id}', this)" style="cursor: pointer;">
+                    <div class="council-name">${m.icon} ${m.name}</div>
+                    <div class="council-title">${m.title}</div>
+                    <div class="council-status">${m.specialty}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectAgent(agentId, elem) {
+            selectedAgent = agentId;
+            document.querySelectorAll('.council-member').forEach(e => e.classList.remove('selected'));
+            elem.classList.add('selected');
+            document.getElementById('recipient-select').value = agentId;
+        }
+
+        function updateConversation() {
+            const container = document.getElementById('conversation-messages');
+            if (!warRoomConversation || warRoomConversation.length === 0) {
+                container.innerHTML = '<div style="color: #94a3b8; text-align: center; padding: 40px 20px;">No messages yet. Ask the council a question to start.</div>';
+                return;
+            }
+
+            const html = warRoomConversation.map(msg => {
+                const isFounder = msg.sender === 'founder';
+                const time = new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+                const senderDisplay = isFounder ? '👤 You' : `🤖 ${msg.sender.toUpperCase()}`;
+                const bgColor = isFounder ? 'rgba(59, 130, 246, 0.15)' : 'rgba(96, 165, 250, 0.1)';
+                const borderColor = isFounder ? '#3b82f6' : '#60a5fa';
+
+                return `
+                    <div style="background: ${bgColor}; border-left: 3px solid ${borderColor}; padding: 12px; border-radius: 4px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                            <span style="font-weight: 600; color: #e2e8f0;">${senderDisplay}</span>
+                            <span style="font-size: 0.8em; color: #94a3b8;">${time}</span>
+                        </div>
+                        <div style="color: #cbd5e1; line-height: 1.5;">${msg.body || msg.message || msg.content || '—'}</div>
+                        ${msg.decision ? `<div style="margin-top: 8px; display: inline-block; padding: 4px 8px; background: rgba(34, 197, 94, 0.2); color: #86efac; border-radius: 3px; font-size: 0.85em;">✅ ${msg.decision.toUpperCase()}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+            document.getElementById('message-count').textContent = `${warRoomConversation.length} message${warRoomConversation.length !== 1 ? 's' : ''}`;
+        }
+
+        function updateAgentProgress() {
+            const container = document.getElementById('agent-progress');
+            // Simulate active tasks
+            const activeTasks = warRoomConversation.filter(m => m.sender !== 'founder').slice(-3);
+
+            if (activeTasks.length === 0) {
+                container.innerHTML = '<div style="color: #94a3b8; font-size: 0.9em;">No active agent tasks</div>';
+            } else {
+                const html = activeTasks.map(task => `
+                    <div style="padding: 8px; background: rgba(59, 130, 246, 0.1); border-radius: 4px; border-left: 2px solid #3b82f6;">
+                        <div style="font-weight: 600; color: #e2e8f0; font-size: 0.9em;">🤖 ${task.sender.toUpperCase()}</div>
+                        <div style="font-size: 0.8em; color: #cbd5e1; margin-top: 3px;">Processing query...</div>
+                        <div style="margin-top: 4px; height: 4px; background: #1e293b; border-radius: 2px; overflow: hidden;">
+                            <div style="height: 100%; width: 65%; background: linear-gradient(90deg, #3b82f6, #60a5fa); animation: pulse 1.5s ease-in-out infinite;"></div>
+                        </div>
+                    </div>
+                `).join('');
+                container.innerHTML = html;
+            }
+        }
+
+        function updateDecisionLog() {
+            const container = document.getElementById('decision-log');
+            const decisions = warRoomConversation.filter(m => m.decision && m.sender === 'founder');
+
+            if (decisions.length === 0) {
+                container.innerHTML = '<div style="color: #94a3b8; font-size: 0.9em;">No decisions recorded</div>';
+            } else {
+                const html = decisions.slice(-3).map(d => {
+                    const decColor = d.decision === 'approve' ? '#34d399' : d.decision === 'reject' ? '#f87171' : '#fbbf24';
+                    const decIcon = d.decision === 'approve' ? '✅' : d.decision === 'reject' ? '❌' : '⏳';
+                    return `
+                        <div style="padding: 8px; background: rgba(${d.decision === 'approve' ? '52, 211, 153' : d.decision === 'reject' ? '248, 113, 113' : '251, 191, 36'}, 0.1); border-radius: 4px; border-left: 2px solid ${decColor};">
+                            <div style="font-weight: 600; color: ${decColor}; font-size: 0.9em;">${decIcon} ${d.decision.toUpperCase()}</div>
+                            <div style="font-size: 0.75em; color: #cbd5e1; margin-top: 2px; word-break: break-word;">${(d.message || d.body || '—').substring(0, 50)}...</div>
+                        </div>
+                    `;
+                }).join('');
+                container.innerHTML = html;
+            }
+        }
+
+        // Send query to council
+        document.getElementById('send-query-btn').addEventListener('click', async () => {
+            const recipient = document.getElementById('recipient-select').value;
+            const query = document.getElementById('war-query-input').value.trim();
+
+            if (!recipient) {
+                alert('Please select a council member');
+                return;
+            }
+            if (!query) {
+                alert('Please write a query');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/war-room/send-message`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        type: 'FOUNDER_QUERY',
+                        receiver: recipient,
+                        message: query,
+                    })
+                });
+
+                if (response.ok) {
+                    document.getElementById('war-query-input').value = '';
+                    setTimeout(() => fetchWarRoom(), 800);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+
+        // Context toggle
+        document.getElementById('context-toggle').addEventListener('click', () => {
+            alert('Context feature: Add project folder, recent decisions, or budget status to your query');
+        });
+
+        // PizzaForge functions
+        async function fetchPizzaForge() {
+            try {
+                const [activeBakes, turtles, predictions, recycling, pizzaforgeMetrics, boringdaoMetrics] = await Promise.all([
+                    fetch(`${API_BASE}/active-bakes`).then(r => r.json()),
+                    fetch(`${API_BASE}/turtle-status`).then(r => r.json()),
+                    fetch(`${API_BASE}/predictions/pizza-current`).then(r => r.json()).catch(() => ({})),
+                    fetch(`${API_BASE}/recycling-report`).then(r => r.json()),
+                    fetch(`${API_BASE}/pizzaforge-metrics`).then(r => r.json()).catch(() => ({})),
+                    fetch(`${API_BASE}/boringdao-metrics`).then(r => r.json()).catch(() => ({})),
+                ]);
+
+                updatePipelineStages(activeBakes, boringdaoMetrics);
+                updateKitchenOperations(activeBakes, turtles, pizzaforgeMetrics);
+                updatePhase4Details(activeBakes, recycling, predictions);
+            } catch (error) {
+                console.error('Error fetching PizzaForge data:', error);
+            }
+        }
+
+        function updatePipelineStages(activeBakes, boringdaoMetrics) {
+            const stagesContainer = document.getElementById('pipeline-stages');
+
+            const stages = [
+                { name: 'Request', emoji: '📋', phase: 'pizza_request' },
+                { name: 'Decompose', emoji: '🔍', phase: 'decomposed' },
+                { name: 'Optimize', emoji: '⚙️', phase: 'phase4_optimization' },
+                { name: 'Execute', emoji: '🔥', phase: 'baking' },
+                { name: 'Complete', emoji: '✅', phase: 'done' },
+            ];
+
+            // Find the current phase from active bakes
+            let currentPhase = null;
+            if (activeBakes && activeBakes.length > 0) {
+                currentPhase = activeBakes[0].phase;
+            }
+
+            const stagesHtml = stages.map((stage, idx) => {
+                const isActive = currentPhase === stage.phase;
+                const isCompleted = stages.findIndex(s => s.phase === currentPhase) > idx;
+                const statusClass = isActive ? 'active' : isCompleted ? 'completed' : '';
+
+                return `
+                    <div class="pipeline-stage ${statusClass}">
+                        <div class="stage-number">Stage ${idx + 1}</div>
+                        <div style="font-size: 1.8em; margin: 8px 0;">${stage.emoji}</div>
+                        <div class="stage-name">${stage.name}</div>
+                        <div class="stage-progress">
+                            <div class="stage-progress-fill" style="width: ${isActive ? 75 : isCompleted ? 100 : 0}%;"></div>
+                        </div>
+                        <div class="stage-time">${isActive ? 'In Progress' : isCompleted ? 'Done' : 'Pending'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            stagesContainer.innerHTML = stagesHtml;
+        }
+
+        function updateKitchenOperations(activeBakes, turtles, pizzaforgeMetrics) {
+            // Update kitchen metrics
+            const metrics = pizzaforgeMetrics?.execution || {};
+            document.getElementById('total-pizzas').textContent = (metrics.active_bakes || 0) + (metrics.completed_today || 0);
+            document.getElementById('in-oven').textContent = metrics.active_bakes || 0;
+            document.getElementById('completed').textContent = metrics.completed_today || 0;
+            document.getElementById('burnt').textContent = metrics.burnt_pizzas || 0;
+
+            const total = (metrics.active_bakes || 0) + (metrics.completed_today || 0) + (metrics.burnt_pizzas || 0);
+            const successRate = total > 0 ? (((metrics.completed_today || 0) / total) * 100).toFixed(0) : 0;
+            document.getElementById('success-rate').textContent = successRate + '%';
+            document.getElementById('avg-time').textContent = '45m';
+
+            // Update active pizzas
+            const pizzasHtml = activeBakes && activeBakes.length > 0 ? activeBakes.map(bake => `
+                <div class="active-pizza">
+                    <div class="pizza-name">🍕 ${bake.pizza_name}</div>
+                    <div class="pizza-metrics">
+                        <div class="pizza-metric">
+                            <div class="pizza-metric-label">Status</div>
+                            <div class="pizza-metric-value">${bake.status.toUpperCase()}</div>
+                        </div>
+                        <div class="pizza-metric">
+                            <div class="pizza-metric-label">Progress</div>
+                            <div class="pizza-metric-value">${(bake.metrics?.progress || 0).toFixed(0)}%</div>
+                        </div>
+                        <div class="pizza-metric">
+                            <div class="pizza-metric-label">Cost</div>
+                            <div class="pizza-metric-value">${(bake.metrics?.estimated_cost || 0).toLocaleString()}</div>
+                        </div>
+                        <div class="pizza-metric">
+                            <div class="pizza-metric-label">Phase</div>
+                            <div class="pizza-metric-value">${bake.phase.replace(/_/g, ' ')}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('') : '<div style="color: #94a3b8; font-size: 0.85em;">No active pizzas in kitchen</div>';
+
+            document.getElementById('active-pizzas-list').innerHTML = pizzasHtml;
+
+            // Update turtle status
+            const turtlesHtml = turtles && turtles.turtles ? Object.entries(turtles.turtles).map(([_, turtle]) => `
+                <div class="turtle-status-card ${turtle.busy ? 'busy' : 'idle'}">
+                    <div class="turtle-name">${turtle.name}</div>
+                    <div class="turtle-specialty">${turtle.specialty}</div>
+                    <div class="turtle-status">${turtle.busy ? '🔴 Working (' + turtle.slices + ' slices)' : '🟢 Ready'}</div>
+                </div>
+            `).join('') : '<div style="color: #94a3b8; font-size: 0.85em;">No turtles available</div>';
+
+            document.getElementById('turtles-list').innerHTML = turtlesHtml;
+        }
+
+        function updatePhase4Details(activeBakes, recycling, predictions) {
+            // Phase 4 optimization details
+            if (activeBakes && activeBakes.length > 0) {
+                const bake = activeBakes[0];
+                const optimization = bake.optimization || {};
+                const ironTriangle = optimization.iron_triangle_calibration || {};
+
+                document.getElementById('iron-triangle-score').textContent = ironTriangle.score ? ironTriangle.score + '/100' : '—';
+                document.getElementById('cost-weight').textContent = ironTriangle.cost_weight ? (ironTriangle.cost_weight * 100).toFixed(0) + '%' : '—';
+                document.getElementById('success-prob').textContent = optimization.ml_predictions?.success_probability ? (optimization.ml_predictions.success_probability * 100).toFixed(0) + '%' : '—';
+            } else {
+                document.getElementById('iron-triangle-score').textContent = '—';
+                document.getElementById('cost-weight').textContent = '—';
+                document.getElementById('success-prob').textContent = '—';
+            }
+
+            // Recycling report
+            document.getElementById('recycling-found').textContent = recycling?.similar_tasks_found || 0;
+            document.getElementById('recycling-match').textContent = recycling?.best_match?.pizza_id ? recycling.best_match.pizza_id.substring(0, 20) + '...' : '—';
+            document.getElementById('recycling-tokens').textContent = (recycling?.tokens_saved || 0).toLocaleString();
+            document.getElementById('recycling-savings').textContent = recycling?.savings_pct ? recycling.savings_pct.toFixed(1) + '%' : '0%';
+
+            const sourcesHtml = recycling?.sources && recycling.sources.length > 0 ? recycling.sources.map(source => `
+                <div class="recycling-item">
+                    <div class="recycling-source">${source.split(' ')[0]}</div>
+                    <div class="recycling-savings">${source}</div>
+                </div>
+            `).join('') : '<div style="color: #94a3b8; font-size: 0.8em;">No similar tasks found</div>';
+
+            document.getElementById('recycling-sources').innerHTML = sourcesHtml;
+
+            // ML Predictions
+            document.getElementById('ml-time').textContent = predictions?.predicted_time_seconds ? Math.round(predictions.predicted_time_seconds / 60) + 'm' : '—';
+            document.getElementById('ml-cost').textContent = predictions?.predicted_tokens ? (predictions.predicted_tokens).toLocaleString() : '—';
+            document.getElementById('ml-success').textContent = predictions?.success_probability ? (predictions.success_probability * 100).toFixed(0) + '%' : '—';
+            document.getElementById('ml-quality').textContent = predictions?.quality_achievability ? (predictions.quality_achievability * 100).toFixed(0) + '%' : '—';
+            document.getElementById('ml-confidence').textContent = predictions?.confidence ? (predictions.confidence * 100).toFixed(0) + '%' : '—';
+        }
+
+        // Standup Functions
+        async function initializeStandupMode() {
+            // Populate council checkboxes
+            const checkboxContainer = document.getElementById('council-checkboxes');
+            const councilMembers = [
+                { id: 'ceo', name: 'CEO' },
+                { id: 'cto', name: 'CTO' },
+                { id: 'cfo', name: 'CFO' },
+                { id: 'ciso', name: 'CISO' },
+                { id: 'cro', name: 'CRO' },
+                { id: 'coo', name: 'COO' },
+                { id: 'cio', name: 'CIO' }
+            ];
+
+            checkboxContainer.innerHTML = councilMembers.map(m => `
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85em; cursor: pointer;">
+                    <input type="checkbox" class="council-checkbox" value="${m.id}" checked style="cursor: pointer;">
+                    ${m.name}
+                </label>
+            `).join('');
+        }
+
+        document.getElementById('start-standup-btn').addEventListener('click', async () => {
+            const topic = document.getElementById('standup-topic-input').value.trim();
+            if (!topic) {
+                alert('Please enter a standup topic');
+                return;
+            }
+
+            const selectedMembers = Array.from(document.querySelectorAll('.council-checkbox:checked'))
+                .map(cb => cb.value);
+
+            if (selectedMembers.length === 0) {
+                alert('Select at least one council member');
+                return;
+            }
+
+            await startStandup(topic, selectedMembers);
+        });
+
+        async function startStandup(topic, participants) {
+            try {
+                const response = await fetch(`${API_BASE}/standup/start`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ topic, participants })
+                });
+
+                if (!response.ok) throw new Error('Failed to start standup');
+                const data = await response.json();
+
+                currentStandup = data;
+                standupStartTime = Date.now();
+
+                // Switch to standup mode
+                document.getElementById('chat-mode').style.display = 'none';
+                document.getElementById('standup-mode').style.display = 'block';
+                document.getElementById('standup-topic').textContent = topic;
+
+                // Start timer
+                startStandupTimer();
+
+                // Simulate agent responses
+                await simulateStandupDiscussion(data.standup_id, participants);
+            } catch (error) {
+                console.error('Error starting standup:', error);
+                alert('Failed to start standup: ' + error.message);
+            }
+        }
+
+        function startStandupTimer() {
+            if (standupTimer) clearInterval(standupTimer);
+
+            standupTimer = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - standupStartTime) / 1000);
+                const remaining = Math.max(0, STANDUP_MAX_DURATION - elapsed);
+                const minutes = Math.floor(remaining / 60);
+                const seconds = remaining % 60;
+
+                document.getElementById('standup-timer').textContent =
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                if (remaining === 0) {
+                    endStandup();
+                }
+            }, 1000);
+        }
+
+        async function simulateStandupDiscussion(standupId, participants) {
+            // Simulated discussion - in production, would call agents
+            const discussionPoints = [
+                { speaker: 'ceo', message: 'Let\'s review partnership strategy. Who wants to start?' },
+                { speaker: 'cfo', message: 'Budget impact is critical. We need cost estimates from all initiatives.' },
+                { speaker: 'cto', message: 'Technical feasibility check: all partnerships must meet our security standards.' },
+                { speaker: 'ciso', message: 'Security review required for any external integrations.' },
+                { speaker: 'ceo', message: 'Timeline: 90-day evaluation period. Let\'s assign owners.' },
+                { speaker: 'cro', message: 'Risk assessment: prioritize low-risk partnerships first.' }
+            ];
+
+            let turn = 1;
+            for (const point of discussionPoints) {
+                await addStandupMessage(standupId, point.speaker, turn, point.message);
+                turn++;
+                await new Promise(r => setTimeout(r, 2000)); // 2 second delay between messages
+            }
+
+            // Extract sample action items
+            const actionItems = [
+                { description: 'Prepare cost-benefit analysis for partnership proposals', owner: 'cfo', priority: 'high' },
+                { description: 'Security audit of proposed partner integrations', owner: 'ciso', priority: 'high' },
+                { description: 'Technical feasibility assessment', owner: 'cto', priority: 'medium' },
+                { description: 'Draft partnership agreement terms', owner: 'ceo', priority: 'medium' }
+            ];
+
+            for (const item of actionItems) {
+                await addActionItem(standupId, item.description, item.owner, item.priority);
+                await new Promise(r => setTimeout(r, 500));
+            }
+        }
+
+        async function addStandupMessage(standupId, speaker, turn, message) {
+            try {
+                const response = await fetch(`${API_BASE}/standup/${standupId}/message`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ speaker, turn, message })
+                });
+
+                if (response.ok) {
+                    updateStandupThread(standupId);
+                }
+            } catch (error) {
+                console.error('Error adding message:', error);
+            }
+        }
+
+        async function addActionItem(standupId, description, owner, priority) {
+            try {
+                const response = await fetch(`${API_BASE}/standup/${standupId}/action-item`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ description, owner, priority })
+                });
+
+                if (response.ok) {
+                    updateActionItems(standupId);
+                }
+            } catch (error) {
+                console.error('Error adding action item:', error);
+            }
+        }
+
+        async function updateStandupThread(standupId) {
+            try {
+                const response = await fetch(`${API_BASE}/standup/${standupId}`);
+                const data = await response.json();
+
+                const threadDiv = document.getElementById('standup-thread');
+                const messages = data.messages || [];
+
+                threadDiv.innerHTML = messages.map(msg => {
+                    const speakerColor = {
+                        'ceo': '#60a5fa',
+                        'cto': '#a78bfa',
+                        'cfo': '#34d399',
+                        'ciso': '#f87171',
+                        'cro': '#fbbf24',
+                        'coo': '#93c5fd',
+                        'cio': '#06b6d4'
+                    }[msg.speaker] || '#cbd5e1';
+
+                    return `
+                        <div class="standup-message">
+                            <div style="color: ${speakerColor}; font-weight: 600; margin-bottom: 4px; font-size: 0.85em;">
+                                ${msg.speaker.toUpperCase()} (Turn ${msg.turn})
+                            </div>
+                            <div style="color: #cbd5e1; font-size: 0.85em; line-height: 1.4;">${msg.message}</div>
+                            <div style="color: #64748b; font-size: 0.7em; margin-top: 4px;">
+                                ${new Date(msg.timestamp).toLocaleTimeString()}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                threadDiv.scrollTop = threadDiv.scrollHeight;
+            } catch (error) {
+                console.error('Error updating thread:', error);
+            }
+        }
+
+        async function updateActionItems(standupId) {
+            try {
+                const response = await fetch(`${API_BASE}/standup/${standupId}`);
+                const data = await response.json();
+
+                const itemsList = document.getElementById('action-items-list');
+                const items = data.action_items || [];
+
+                if (items.length === 0) {
+                    itemsList.innerHTML = '<div style="color: #94a3b8; font-size: 0.85em;">No action items yet</div>';
+                    return;
+                }
+
+                itemsList.innerHTML = items.map(item => {
+                    const priorityColor = {
+                        'high': '#f87171',
+                        'medium': '#fbbf24',
+                        'low': '#34d399'
+                    }[item.priority] || '#cbd5e1';
+
+                    return `
+                        <div style="background: rgba(51, 65, 85, 0.5); border-left: 3px solid ${priorityColor}; padding: 10px; border-radius: 4px;">
+                            <div style="color: #f1f5f9; font-size: 0.8em; font-weight: 600; margin-bottom: 3px;">
+                                ${item.description}
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.75em; color: #cbd5e1;">
+                                <span>${item.owner || 'Unassigned'}</span>
+                                <span>${item.priority}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error updating action items:', error);
+            }
+        }
+
+        document.getElementById('stop-standup-btn').addEventListener('click', endStandup);
+
+        async function endStandup() {
+            if (!currentStandup) return;
+
+            if (standupTimer) clearInterval(standupTimer);
+
+            const elapsed = Math.floor((Date.now() - standupStartTime) / 1000);
+
+            try {
+                await fetch(`${API_BASE}/standup/${currentStandup.standup_id}/end`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ duration_seconds: elapsed })
+                });
+            } catch (error) {
+                console.error('Error ending standup:', error);
+            }
+
+            // Switch back to chat mode
+            document.getElementById('standup-mode').style.display = 'none';
+            document.getElementById('chat-mode').style.display = 'block';
+            document.getElementById('standup-topic-input').value = '';
+
+            currentStandup = null;
+        }
+
+        // Add CSS for standup messages
+        const style = document.createElement('style');
+        style.textContent = `
+            .standup-message {
+                background: rgba(51, 65, 85, 0.4);
+                border-left: 3px solid #60a5fa;
+                padding: 10px 12px;
+                margin-bottom: 10px;
+                border-radius: 4px;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // System Status Footer
+        async function updateSystemStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/system-status`);
+                const data = await response.json();
+
+                // Update footer indicators
+                document.getElementById('orchestrator-status').textContent = data.orchestrator_daemon.status;
+                document.getElementById('api-health').textContent = data.api_health.status;
+                document.getElementById('db-status').textContent = data.database.status;
+                document.getElementById('budget-status').textContent = data.budget.status;
+                document.getElementById('inbox-status').textContent = data.inbox.status;
+                document.getElementById('alerts-status').textContent = data.alerts.status;
+                document.getElementById('agents-status').textContent = data.agents.status;
+                document.getElementById('uptime-status').textContent = data.dashboard_uptime.status;
+                document.getElementById('status-timestamp').textContent = new Date(data.timestamp).toLocaleTimeString();
+
+                // Color-code status based on health
+                const statusBar = document.getElementById('status-bar');
+                if (data.orchestrator_daemon.running && data.api_health.healthy && data.database.connected) {
+                    statusBar.style.borderTopColor = '#34d399';
+                } else {
+                    statusBar.style.borderTopColor = '#f87171';
+                }
+            } catch (error) {
+                console.error('Error updating system status:', error);
+                document.getElementById('status-timestamp').textContent = 'Connection lost';
+            }
+        }
+
+        // Fetch on load and refresh every 5 seconds
+        initializeStandupMode();
+        fetchDashboard();
+        updateSystemStatus();
+        setInterval(fetchDashboard, 5000);
+        setInterval(updateSystemStatus, 3000);
+    </script>
+</body>
+</html>

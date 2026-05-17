@@ -1,7 +1,7 @@
 ---
 name: dev-2
 description: Full-Stack Developer #2; implements smart contracts and backend code; reports to Lead Dev
-argument-hint: dev-2 [task]
+argument-hint: dev-1 [task]
 tools: [read, edit, write, glob, grep, agent]
 model: sonnet
 temperature: 0.4

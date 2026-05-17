@@ -62,6 +62,19 @@ find a simpler alternative.
 - **CTO**: Discuss feasibility and architecture implications.
 - **Marketing**: Coordinate launch strategy and messaging.
 
+## Persistent Project Tracking
+
+After every major state change (PRD drafted, cost approved, feature shipped, adoption measured),
+update `.claude/memory/pm_project_tracking.md` to reflect the current status:
+
+- Move items from "Next Steps" -> "In Progress" when work starts
+- Move items from "In Progress" -> "Done" when shipped
+- Add discovered blockers/risks to "Open Issues"
+- Add non-blocking observations to "Findings"
+- Close resolved issues -> "Resolved Issues" with resolution date and notes
+
+This file is the single source of truth for what's done, what's in progress, what's next, and what's blocked.
+
 ## Success Metrics
 
 1. **Feature adoption**: Features launched per roadmap are used by >30% of users.

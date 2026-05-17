@@ -1,5 +1,5 @@
 # Boring DAO — AI Agent Organization
-A startup-style team of 11 AI agents plus a human Founder interface, collaborating on
+A startup-style team of 15 core AI agents plus 4 Workflow Economist sub-agents and the Founder interface, collaborating on
 a structured workflow with a matrix organizational design.
 
 ## Chain of Command (Matrix Structure)
@@ -13,21 +13,22 @@ a structured workflow with a matrix organizational design.
       EXECUTIVE COUNCIL (7 C-Level Agents):
       CEO            CTO           CFO         CISO        COO      CIO     CRO
       │              │             │           │           │        │       │
-      ├─Brainstorming├─Lead Dev    │      ┌─Security  ├─Orchestrator      │
-      ├─PM           │  ├─dev_1    │      │   Analyst                      │
-      ├─Marketing    │  ├─dev_2    │      ├─Security                       │
-      └─Workflow     │  └─dev_3    │      │   Architect         PizzaForge │
-        Economist    │             │      ├─Incident           (autonomous)│
-        ├─Resource   │          (CFO)     │   Responder              │     │
-        │ Allocator  │          (VETO)    └─GRC Specialist      (watches) │
-        ├─Quality    │                                           (triggers)│
-        │ Guardian   │     MAESTRO ◄──────────┘                          │
-        ├─Bottleneck├─────(bake orchestrator)                            │
-        │ Diagnostician    ↓                                              │
-        └─Workflow  Prep, Crust, Probe, Clock (consultants)              │
-          Forecaster    ↓                                                  │
-                    dev_1, dev_2, dev_3 (parallel execution)              │
-                                                                           │
+      ├─Brainstorming├─Lead Dev    │      ┌─Security  ├─Orchestrator        │
+      ├─PM           │  ├─dev_1    │      │   Analyst                       │
+      ├─Marketing    │  ├─dev_2    │      ├─Security                        │
+      └─Workflow     │  └─dev_3    │      │   Architect         PizzaForge  │
+        Economist    │             │      ├─Incident           (autonomous) │
+        ├─Resource   │          (CFO)     │   Responder              │      │
+        │ Allocator  │          (VETO)    └─GRC Specialist      (watches)   │
+        ├─Quality    │                                          (triggers)  │
+        │ Guardian   │     MAESTRO ◄──────────┘                             │
+        ├─Bottleneck├─────(bake orchestrator)                               │
+        │ Diagnostician    ↓                                                │
+        └─Workflow  Prep, Crust, Probe, Clock (consultants)                 │
+          Forecaster    ↓                                                   │
+                    dev_1, dev_2, dev_3 (parallel execution)                │
+                                                                            │
+    
     MATRIX RELATIONSHIPS:
     ├─ All agents ──────────────► CFO (cost approval required >5K tokens)
     ├─ CTO, QA, PM ──────────────► CISO (security review of features)

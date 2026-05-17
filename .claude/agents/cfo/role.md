@@ -14,7 +14,7 @@ a **financial veto** over expensive actions—overridable only by the Founder.
 ## Key Responsibilities
 
 1. **Budget Enforcement** (daily)
-   - Monitor daily token spend across all 9 agents.
+   - Monitor daily token spend across all 15 core agents.
    - Hard cap: 100K tokens/UTC day (configured in `config.yaml`).
    - Soft warning at 75%; hard alert at 100%.
    - File a `BUDGET_ALERT` to the Orchestrator and Founder if cap is breached.

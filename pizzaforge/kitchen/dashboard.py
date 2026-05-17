@@ -85,6 +85,19 @@ def load_resource_utilization(dao_root: Path) -> dict:
     return data
 
 
+def load_orchestrator_status(dao_root: Path) -> dict:
+    """Read .claude/workflow_state/orchestrator_status.json with retry logic."""
+    status_file = dao_root / "workflow_state" / "orchestrator_status.json"
+    if not status_file.exists():
+        dashboard_logger.debug(f"Orchestrator status not found: {status_file}")
+        return {}
+
+    data = load_json_with_retry(status_file, max_retries=3, default={})
+    if data:
+        dashboard_logger.debug("Loaded orchestrator status")
+    return data
+
+
 def load_dao_config(dao_root: Path) -> dict:
     """Read .claude/config.yaml as plain text parsed by PyYAML or fallback."""
     config_file = dao_root / "config.yaml"
@@ -303,6 +316,53 @@ def build_header(cycle_data: dict, dao_config: dict) -> Text:
     header.append("  |  ", style="dim")
     header.append(_now_utc(), style="dim green")
     return header
+
+
+def build_orchestrator_toolbar(orchestrator_status: dict) -> Text:
+    """Orchestrator health toolbar showing daemon status, polling cycles, and health."""
+    toolbar = Text(justify="left")
+
+    # Daemon status
+    daemon_running = orchestrator_status.get("orchestrator_status", {}).get("daemon_running", False)
+    daemon_style = "bold green" if daemon_running else "bold red"
+    daemon_text = "✓ ON" if daemon_running else "✗ OFF"
+    toolbar.append(" Orchestrator: ", style="dim")
+    toolbar.append(daemon_text, style=daemon_style)
+    toolbar.append("  |  ", style="dim")
+
+    # Health status
+    health = orchestrator_status.get("health", {})
+    health_status = health.get("status", "UNKNOWN")
+    health_style = {
+        "HEALTHY": "bold green",
+        "DEGRADED": "yellow",
+        "OFFLINE": "bold red",
+        "BUSY": "yellow"
+    }.get(health_status, "dim")
+    toolbar.append(f"Health: {health_status}", style=health_style)
+    toolbar.append("  |  ", style="dim")
+
+    # Polling cycles
+    polling = orchestrator_status.get("polling_cycles", {})
+    inbox = polling.get("inbox_polling", {})
+    ping = polling.get("agent_pinging", {})
+    next_inbox = inbox.get("next_run", "—")
+    next_ping = ping.get("next_run", "—")
+    if next_inbox != "—":
+        next_inbox = next_inbox.split("T")[1][:5] if "T" in next_inbox else "—"
+    if next_ping != "—":
+        next_ping = next_ping.split("T")[1][:5] if "T" in next_ping else "—"
+    toolbar.append(f"Next inbox: {next_inbox}  Next ping: {next_ping}", style="dim cyan")
+    toolbar.append("  |  ", style="dim")
+
+    # Agent monitoring summary
+    agents = orchestrator_status.get("agent_monitoring", {})
+    active = agents.get("active_agents", 0)
+    idle = agents.get("idle_agents", 15)
+    stale = agents.get("unresponsive_agents", 0)
+    toolbar.append(f"Active: {active}  Idle: {idle}  Stale: {stale}", style="cyan")
+
+    return toolbar
 
 
 def build_cycle_panel(cycle_data: dict) -> Table:
@@ -713,6 +773,7 @@ def build_layout(
     messages: list,
     task_board: dict,
     archive: dict,
+    orchestrator_status: dict,
 ) -> Layout:
     """
     Assemble the full Layout tree with 2 columns: DAO (left), PizzaForge (right).
@@ -720,8 +781,9 @@ def build_layout(
     Structure
     ---------
     root
-    ├── header        (size=3)
-    ├── body          (ratio=1)
+    ├── header           (size=3)
+    ├── orchestrator     (size=2)
+    ├── body             (ratio=1)
     │   ├── left      (ratio=40) - Boring DAO
     │   │   ├── cycle_panel          (size=8)
     │   │   ├── agents_table         (size=6)  - Top 5 by utilization %
@@ -734,16 +796,17 @@ def build_layout(
     │       ├── messages_panel   (size=7)
     │       ├── task_board_panel (size=9)
     │       └── specialist_table (ratio=1)
-    └── footer        (size=5)
+    └── footer           (size=5)
     """
 
     root = Layout(name="root")
 
     header = Layout(name="header", size=3)
+    orchestrator = Layout(name="orchestrator", size=2)
     body = Layout(name="body", ratio=1)
     footer = Layout(name="footer", size=5)
 
-    root.split_column(header, body, footer)
+    root.split_column(header, orchestrator, body, footer)
 
     left = Layout(name="left", ratio=40)
     right = Layout(name="right", ratio=60)
@@ -768,6 +831,9 @@ def build_layout(
     # Populate
     root["header"].update(
         Panel(build_header(cycle_data, dao_config), style="bold blue", border_style="blue")
+    )
+    root["orchestrator"].update(
+        Panel(build_orchestrator_toolbar(orchestrator_status), style="dim", border_style="cyan", padding=(0, 1))
     )
     # LEFT: Boring DAO
     root["cycle_panel"].update(
@@ -1020,6 +1086,7 @@ def run_dashboard(
     try:
         cycle_data = load_current_cycle(dao_root)
         utilization_data = load_resource_utilization(dao_root)
+        orchestrator_status = load_orchestrator_status(dao_root)
         dao_config = load_dao_config(dao_root)
         decisions = load_decisions(dao_root, limit=3)
         inbox_count = load_inbox_count(dao_root)
@@ -1033,6 +1100,7 @@ def run_dashboard(
     except Exception:
         cycle_data = {}
         utilization_data = {}
+        orchestrator_status = {}
         dao_config = {}
         decisions = []
         inbox_count = 0
@@ -1046,7 +1114,7 @@ def run_dashboard(
 
     initial_layout = build_layout(
         cycle_data, utilization_data, dao_config, pizzas, recipe,
-        decisions, inbox_count, session_count, alerts, messages, task_board, archive,
+        decisions, inbox_count, session_count, alerts, messages, task_board, archive, orchestrator_status,
     )
 
     with Live(initial_layout, refresh_per_second=0.2, screen=True) as live:
@@ -1055,6 +1123,7 @@ def run_dashboard(
                 # Load data
                 cycle_data = load_current_cycle(dao_root)
                 utilization_data = load_resource_utilization(dao_root)
+                orchestrator_status = load_orchestrator_status(dao_root)
                 dao_config = load_dao_config(dao_root)
                 decisions = load_decisions(dao_root, limit=3)
                 inbox_count = load_inbox_count(dao_root)
@@ -1068,7 +1137,7 @@ def run_dashboard(
 
                 layout = build_layout(
                     cycle_data, utilization_data, dao_config, pizzas, recipe,
-                    decisions, inbox_count, session_count, alerts, messages, task_board, archive,
+                    decisions, inbox_count, session_count, alerts, messages, task_board, archive, orchestrator_status,
                 )
                 live.update(layout)
             except Exception as e:

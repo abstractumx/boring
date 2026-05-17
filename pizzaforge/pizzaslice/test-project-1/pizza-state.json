@@ -1,7 +1,7 @@
 {
   "pizza_id": "Pizza+test-pro",
   "project_name": "test-project",
-  "bake_count": 2,
+  "bake_count": 4,
   "pizza_dir": "/Users/ss777/Desktop/template-setup/pizzaforge/pizzaslice/test-project-1",
   "recipe": {
     "ingredient_budget": 50000,
@@ -25,5 +25,7 @@
   "next_bake_assigned": false,
   "bake_history": [],
   "last_updated": "2026-05-17T05:31:59.634369",
-  "messages": []
+  "messages": [],
+  "lifecycle_state": "work_assigned",
+  "bake_start_timestamp": 1779022722.9258518
 }

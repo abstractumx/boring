@@ -45,7 +45,7 @@ organizational structure with executive council, specialized sub-agents, roles, 
 - [`.claude/agents/ceo/`](.claude/agents/ceo/) — Strategy; sets goals with CFO/CISO/CRO constraints; oversees Brainstorming.
 - [`.claude/agents/cto/`](.claude/agents/cto/) — Tech lead; owns architecture, gas optimization; oversees Lead Dev; coordinates with CIO.
 - [`.claude/agents/cfo/`](.claude/agents/cfo/) — Finance; manages budget, cost per task, valuation; **financial veto** over all agents.
-- [`.claude/agents/ciso/`](.claude/agents/ciso/) — Security; threat modeling, incident response, compliance; **security veto**; supervises 4 sub-agents.
+- [`.claude/agents/ciso/`](.claude/agents/ciso/) — Security; threat modeling, incident response, compliance; **security veto**; supervises 4 sub-agents; matrix reporting to CIO (IT security) and CRO (compliance).
 - [`.claude/agents/coo/`](.claude/agents/coo/) — Operations strategy; ensures efficiency; supervises Orchestrator.
 - [`.claude/agents/cio/`](.claude/agents/cio/) — IT infrastructure strategy, digital transformation, resilience; CISO attests to IT security.
 - [`.claude/agents/cro/`](.claude/agents/cro/) — Enterprise risk management, compliance oversight, governance; **risk veto**.

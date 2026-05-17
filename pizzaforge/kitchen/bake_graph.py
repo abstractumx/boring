@@ -24,6 +24,7 @@ from kitchen.agents import (
 from kitchen.utils import score_iron_triangle, format_aar
 from kitchen.hooks import HooksRegistry
 from kitchen.pizza_archive import search_recycled_resources, format_recycled_context
+from kitchen.orchestrator_bridge import send_pizza_status, send_pizza_completed, get_pizza_cancellation
 from pathlib import Path
 
 
@@ -111,7 +112,36 @@ class BakeGraph:
             cycle_id=state.get("cycle_id", "unknown"),
             project_name=self.project_name,
         )
-        return await maestro_node(state, self.router)
+
+        result = await maestro_node(state, self.router)
+
+        # Send PIZZA_STATUS after decomposition
+        send_pizza_status(
+            pizza_id=self.pizza_id,
+            pizza_name=self.project_name,
+            status="decomposed",
+            metrics={
+                "phase": "maestro_decomposition",
+                "progress": {
+                    "slices_assigned": len(state.get("current_subtasks", [])),
+                    "slices_completed": 0,
+                    "slices_in_progress": 0
+                },
+                "active_turtles": [],
+                "idle_turtles": [],
+                "tokens_used": 0,
+                "remaining_tokens": state.get("recipe", {}).get("ingredient_budget", 50000),
+                "estimated_remaining": state.get("recipe", {}).get("ingredient_budget", 50000),
+                "quality_score": 0.0,
+                "quality_target": state.get("recipe", {}).get("quality_target", 0.93),
+                "elapsed_seconds": 0,
+                "estimated_time_remaining": state.get("recipe", {}).get("max_bake_time", 7200),
+                "bottleneck": None,
+                "recommendations": [f"Decomposed into {len(state.get('current_subtasks', []))} slices"]
+            }
+        )
+
+        return result
 
     async def _prep(self, state: KitchenState) -> dict:
         """Prep consultation."""
@@ -182,10 +212,43 @@ class BakeGraph:
 
     async def _spawn_devs(self, state: KitchenState) -> dict:
         """Spawn parallel Dev agents."""
-        return await spawn_devs_node(state, self.router)
+        result = await spawn_devs_node(state, self.router)
+
+        # Send PIZZA_STATUS after Ninja Turtles are assigned
+        dev_assignments = state.get("dev_assignments", {})
+        active_turtles = list(set(dev_assignments.values()))
+        idle_turtles = ["leonardo", "donatello", "raphael", "michelangelo"]
+        idle_turtles = [t for t in idle_turtles if t not in active_turtles]
+
+        send_pizza_status(
+            pizza_id=self.pizza_id,
+            pizza_name=self.project_name,
+            status="baking",
+            metrics={
+                "phase": "spawn_devs",
+                "progress": {
+                    "slices_assigned": len(state.get("current_subtasks", [])),
+                    "slices_completed": 0,
+                    "slices_in_progress": len(active_turtles)
+                },
+                "active_turtles": active_turtles,
+                "idle_turtles": idle_turtles,
+                "tokens_used": 0,
+                "remaining_tokens": state.get("recipe", {}).get("ingredient_budget", 50000),
+                "estimated_remaining": int(state.get("recipe", {}).get("ingredient_budget", 50000) * 0.7),
+                "quality_score": 0.0,
+                "quality_target": state.get("recipe", {}).get("quality_target", 0.93),
+                "elapsed_seconds": 0,
+                "estimated_time_remaining": state.get("recipe", {}).get("max_bake_time", 7200),
+                "bottleneck": None,
+                "recommendations": [f"Assigned {len(active_turtles)} Ninja Turtles to {len(state.get('current_subtasks', []))} slices"]
+            }
+        )
+
+        return result
 
     async def _dev_loop(self, state: KitchenState) -> dict:
-        """Run Dev agents in parallel (up to 3: dev_1, dev_2, dev_3). (P5: Check cancellation)"""
+        """Run Ninja Turtles in parallel (up to 4: Leonardo, Donatello, Raphael, Michelangelo). (P5: Check cancellation)"""
         # Check if pizza was cancelled
         if state.get("lifecycle_state") == "cancelled":
             return {"cancelled": True}
@@ -195,9 +258,17 @@ class BakeGraph:
         slice_results = []
 
         # Run dev loops sequentially (in real system, these run in parallel via asyncio)
-        # Each subtask is assigned to dev_1, dev_2, or dev_3 based on dev_assignments
+        # Each subtask is assigned to leonardo, donatello, raphael, or michelangelo based on dev_assignments
         for subtask in subtasks:
-            agent_name = dev_assignments.get(subtask["id"], "dev")  # Default to "dev" if not assigned
+            # Check for governance veto before processing each slice
+            cancellation = get_pizza_cancellation(self.pizza_id)
+            if cancellation:
+                print(f"🛑 PIZZA_CANCELLED received from {cancellation.get('sender')}: {cancellation.get('detail')}")
+                state["lifecycle_state"] = "cancelled"
+                state["status"] = "burnt"
+                return {"cancelled": True, "reason": cancellation.get("detail")}
+
+            agent_name = dev_assignments.get(subtask["id"], "leonardo")  # Default to "leonardo" if not assigned
             result = await dev_loop_node(
                 state,
                 subtask["id"],
@@ -269,6 +340,31 @@ class BakeGraph:
         }
 
         self.dao_bridge.report_complete(report, state.get("cycle_id", "unknown"))
+
+        # Send PIZZA_COMPLETED to QA Verifier via inbox bridge
+        slice_results = state.get("slice_results", [])
+        send_pizza_completed(
+            pizza_id=self.pizza_id,
+            pizza_name=self.project_name,
+            final_metrics={
+                "tokens_used": state.get("tokens_used", 0),
+                "elapsed_seconds": state.get("elapsed_seconds", 0),
+                "quality_score": state.get("quality_score", 0.0),
+                "slices_completed": len([r for r in slice_results if r.get("success", False)]),
+                "slices_failed": len([r for r in slice_results if not r.get("success", False)]),
+                "git_branch": f"pizza-{self.project_name}",
+                "git_commit": "tbd",
+                "files_changed": sum(len(r.get("files_changed", [])) for r in slice_results),
+                "tests_added": 0,
+                "coverage_increase": "0%",
+                "archive_path": f"pizzaforge/pizza-archive/{self.pizza_id}",
+                "completeness_pct": 100,
+                "reusable_components": [],
+                "approved_budget": state.get("recipe", {}).get("ingredient_budget", 0),
+                "under_budget": max(0, state.get("recipe", {}).get("ingredient_budget", 0) - state.get("tokens_used", 0)),
+                "cost_efficiency": (state.get("recipe", {}).get("ingredient_budget", 1) - state.get("tokens_used", 0)) / state.get("recipe", {}).get("ingredient_budget", 1) if state.get("recipe", {}).get("ingredient_budget", 0) > 0 else 0.0
+            }
+        )
 
         return {"reported": True}
 

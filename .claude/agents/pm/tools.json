@@ -28,6 +28,14 @@
       "file_path": ".claude/memory/decisions.log",
       "capability": "read",
       "frequency": "weekly"
+    },
+    {
+      "name": "write_pm_tracking",
+      "description": "Update PM project tracking file with status changes, issues, findings",
+      "capability": "write",
+      "target_path": ".claude/memory/pm_project_tracking.md",
+      "permissions": "agent-write",
+      "notes": "PM updates this file on every state transition: PRD drafted, CFO approved, dev claimed, shipped"
     }
   ],
   "integrations": [

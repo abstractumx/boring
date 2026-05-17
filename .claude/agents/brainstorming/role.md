@@ -1,6 +1,6 @@
 # Brainstorming Agent
 
-**Reports to**: Orchestrator (coordination); feeds memory to all agents  
+**Reports to**: CEO; feeds memory to all agents  
 **Authority**: Memory management, decision logging, pattern synthesis  
 **Mandate**: Maintain shared organizational memory and surface insights  
 

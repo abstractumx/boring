@@ -1,5 +1,5 @@
 """
-Dev — Autonomous developer agents.
+Ninja Turtles — Autonomous developer agents (Leonardo, Donatello, Raphael, Michelangelo).
 
 Implements full agentic loop: read → plan → apply → test → commit.
 Runs up to 5 iterations per subtask until quality_target is met or max iterations reached.
@@ -39,24 +39,24 @@ Output format (JSON):
 
 async def spawn_devs_node(state: KitchenState, router: ModelRouter) -> dict:
     """
-    Spawn parallel Dev agents for subtasks (max 3 in parallel).
+    Spawn Ninja Turtles (Leonardo, Donatello, Raphael, Michelangelo) for subtasks.
 
-    Distributes subtasks to dev_1, dev_2, dev_3 in round-robin fashion.
-    Runs up to 3 agents in parallel. If >3 subtasks, remaining queue after completion.
+    Distributes subtasks to turtles in round-robin fashion.
+    Runs up to 4 agents in parallel. If >4 subtasks, remaining queue after completion.
 
     Returns:
         Updated state with active_dev_count and dev_assignments for bake_graph.
     """
     subtasks = state.get("current_subtasks", [])
-    dev_agents = ["dev_1", "dev_2", "dev_3"]
+    ninja_turtles = ["leonardo", "donatello", "raphael", "michelangelo"]
 
-    # Assign subtasks to devs in round-robin (max 3 parallel)
+    # Assign subtasks to turtles in round-robin (max 4 parallel)
     dev_assignments = {}
-    for idx, subtask in enumerate(subtasks[:3]):  # First 3 subtasks get parallel devs
-        dev_name = dev_agents[idx % 3]
-        dev_assignments[subtask["id"]] = dev_name
+    for idx, subtask in enumerate(subtasks[:4]):  # First 4 subtasks get parallel turtles
+        turtle_name = ninja_turtles[idx % 4]
+        dev_assignments[subtask["id"]] = turtle_name
 
-    active_count = min(len(subtasks), 3)
+    active_count = min(len(subtasks), 4)
     state["active_dev_count"] = active_count
     state["status"] = "baking"
     state["dev_assignments"] = dev_assignments
@@ -64,7 +64,7 @@ async def spawn_devs_node(state: KitchenState, router: ModelRouter) -> dict:
     return {
         "dev_count": active_count,
         "dev_assignments": dev_assignments,
-        "subtasks_assigned": [st["id"] for st in subtasks[:3]],
+        "subtasks_assigned": [st["id"] for st in subtasks[:4]],
     }
 
 
