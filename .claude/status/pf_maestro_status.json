@@ -1,0 +1,8 @@
+{
+  "agent": "pf_maestro",
+  "status": "IDLE",
+  "current_work": "",
+  "activity": "Waiting (cycle 20)",
+  "timestamp": "2026-05-17T21:04:50.814785+00:00Z",
+  "poll_interval": 60
+}

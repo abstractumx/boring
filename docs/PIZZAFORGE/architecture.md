@@ -28,7 +28,7 @@ Architecture: **LangGraph StateGraph** orchestrating 6 agent types + decision cy
 graph = StateGraph(KitchenState)
 
 # Nodes
-├─ maestro_start ......... Plan & decompose
+├─ maestro_start ........ Plan & decompose
 ├─ prep ................. Prep specialist consultation
 ├─ crust ................ Crust specialist consultation  
 ├─ probe ................ Probe specialist consultation
@@ -43,7 +43,7 @@ graph = StateGraph(KitchenState)
 └─ maestro_perpetual .... Check for next bake
 
 # Edges
-START → maestro_start → prep → crust → probe → clock → maestro_score
+ START → maestro_start → prep → crust → probe → clock → maestro_score
                                                            ↓
                                                     [conditional route]
                                                            ↓
@@ -137,7 +137,6 @@ Active (bake graph running)
 ```
 
 **Transitions table**: `TRANSITIONS[source] → set[valid_targets]`
-
 **Validation**: `transition()` raises ValueError on invalid moves.
 
 ---

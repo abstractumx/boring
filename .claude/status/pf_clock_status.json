@@ -1,0 +1,8 @@
+{
+  "agent": "pf_clock",
+  "status": "IDLE",
+  "current_work": "",
+  "activity": "Waiting (cycle 20)",
+  "timestamp": "2026-05-17T21:04:49.982989+00:00Z",
+  "poll_interval": 60
+}

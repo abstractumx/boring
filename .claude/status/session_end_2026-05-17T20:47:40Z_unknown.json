@@ -1,0 +1,8 @@
+{
+  "event": "SESSION_END",
+  "timestamp": "2026-05-17T20:47:40Z",
+  "session_id": "A2EE49AB-2CD4-416D-BD81-23A45FBA0FC6",
+  "agent_name": "unknown",
+  "status": "clean_stop",
+  "notes": "Agent session completed normally."
+}

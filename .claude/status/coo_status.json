@@ -1,0 +1,8 @@
+{
+  "agent": "coo",
+  "status": "IDLE",
+  "current_work": "",
+  "activity": "Waiting (cycle 20)",
+  "timestamp": "2026-05-17T21:04:48.543166+00:00Z",
+  "poll_interval": 60
+}
