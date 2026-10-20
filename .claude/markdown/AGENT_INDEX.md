@@ -18,6 +18,7 @@ Maintained by: Brainstorming Agent.
 | Review smart contract architecture | CTO | inbox `TASK_REQUEST` | <24 h |
 | Check IT infrastructure feasibility | CIO | inbox `TASK_REQUEST` | <48 h |
 | Assess risk of strategic decision | CRO | inbox `TASK_REQUEST` | <24 h |
+| Legal review (license, contract, privacy, token, claims) | Legal | inbox `LEGAL_REVIEW` | <24 h (holds <4 h) |
 | Get daily team status | Orchestrator | orchestrator_reports/daily_<date>.md | 17:00 UTC |
 | Request financial approval | CFO | inbox `COST_APPROVAL` | <5 min |
 | Get compliance ruling | GRC Specialist → CISO | inbox (escalates) | <24 h |
@@ -44,6 +45,7 @@ Maintained by: Brainstorming Agent.
 | **COO** | `coo/` | Opus (Premium) | Founder | Orchestrator | NO (operational enabler) |
 | **CIO** | `cio/` | Opus (Premium) | Founder | — | NO (IT strategy authority) |
 | **CRO** | `cro/` | Opus (Premium) | Founder | — | YES — Risk veto |
+| **Legal** | `legal/` | Opus (Premium) | Founder (matrix: CRO) | — | LIMITED — Legal hold (4 categories) |
 
 ### Operational Agents
 
@@ -260,6 +262,24 @@ Maintained by: Brainstorming Agent.
 - Regulatory/legal risk escalation
 
 **Veto power**: Can block decisions with unacceptable risk exposure (score >15). Overridable only by Founder.
+
+---
+
+### Legal (Legal Counsel)
+
+**Role**: Licensing/IP, contracts & policies, regulatory interpretation (MiCA, GDPR, EU AI Act, securities, sanctions, DAC8).
+
+**Contact**:
+- Send via inbox `LEGAL_REVIEW` (schemas in `inbox/README.md` → *Legal Messages*)
+- Response time: <24 hours routine, <4 hours for hold decisions and incidents
+
+**Key responsibilities**:
+- Legal review of launches, contracts, campaigns
+- License and provenance clearance in the pizza verification gate
+- Regulatory watch → CRO compliance calendar
+- Draft ToS / Privacy Policy / contributor terms (drafts only)
+
+**Hold power**: `LEGAL_HOLD` only for incompatible/unknown license, IP infringement, sanctions, or unlicensed regulated activity. Overridable only by Founder. Cannot sign or bind the DAO. Output is AI analysis, not legal advice.
 
 ---
 
@@ -483,6 +503,18 @@ Maintained by: Brainstorming Agent.
 
 **Override**: Only Founder can override CRO risk veto.
 
+### Legal Hold (Legal)
+
+**Scope**: 4 categories only: incompatible/unknown license, likely IP infringement, sanctioned party/jurisdiction, regulated activity without licence/exemption.
+
+**Process**:
+1. `LEGAL_REVIEW` arrives (or a rules-first license check flags a dependency)
+2. Legal cites the source (law/clause, jurisdiction) and confidence
+3. Legal sends `LEGAL_CLEARANCE` (optionally with conditions) or `LEGAL_HOLD` with remediation
+4. Material non-blocking findings go to CRO as `LEGAL_OPINION`
+
+**Override**: Only Founder can override a Legal hold.
+
 ---
 
 ## Tools & File Access Matrix
@@ -497,6 +529,7 @@ Maintained by: Brainstorming Agent.
 | COO | orchestrator_reports/, operational data | inbox | TASK_REQUEST | STATUS_PONG, TASK_REQUEST |
 | CIO | ORGANIZATION.md, IT infrastructure docs, CISO attestations | inbox, memory/ | TASK_REQUEST | STATUS_PONG, TASK_REQUEST, IT_STRATEGY |
 | CRO | ORGANIZATION.md, decisions.log, risk assessments, compliance reqs | alerts/, memory/ | TASK_REQUEST | RISK_ALERT, COMPLIANCE_RULING, TASK_REQUEST |
+| Legal | decisions.log, dependency manifests, PRDs, contracts, CISO findings | inbox, alerts/, memory/legal/ | LEGAL_REVIEW, INCIDENT_REPORT, RISK_ASSESSMENT | LEGAL_CLEARANCE, LEGAL_HOLD, LEGAL_OPINION, ESCALATION |
 | Orchestrator | inbox/, tasks/, cost_logs, status/ | inbox, tasks/, status/, orchestrator_reports/ | TASK_CLAIM, STATUS_PING, budget alerts | TASK_CLAIM_CONFIRM, TASK_COMPLETE, STATUS_PONG, task board |
 | Brainstorming | inbox/, decisions.log, context.md, threads/ | decisions.log, context.md, threads/summary | DECISION_LOG_ENTRY, STATUS_PING | thread summaries, STATUS_PONG |
 | Lead Dev | CTO assignments, code specs, test frameworks | cost_logs, tasks/in_progress, threads/ | TASK_REQUEST, TASK_CLAIM_CONFIRM | TASK_PROGRESS_UPDATE, TASK_HANDOFF, TASK_COMPLETE |
@@ -537,6 +570,7 @@ Maintained by: Brainstorming Agent.
 | COST_ESTIMATE_REQUEST | <5 min | CFO |
 | Security review request | <24 h | CISO |
 | Risk assessment request | <24 h | CRO |
+| Legal review request | <24 h (hold decision <4 h) | Legal |
 | Task assignment (push) | <30 min | Orchestrator |
 | Task claim validation | <5 min | Orchestrator |
 | P0/P1 incident escalation | <30 min | CISO / Incident Responder |
@@ -551,7 +585,8 @@ Maintained by: Brainstorming Agent.
 - CFO denies a critical cost estimate
 - CISO blocks a strategic feature on security grounds
 - CRO blocks a decision on risk grounds
-- Conflict between two veto holders (CFO vs. CISO vs. CRO)
+- Conflict between two veto holders (CFO vs. CISO vs. CRO vs. Legal hold)
+- Legal places a `LEGAL_HOLD`, or a matter needs human licensed counsel
 - Agent unresponsive for >90 min
 - Budget cap breached and needs override
 - Major incident or regulatory alert

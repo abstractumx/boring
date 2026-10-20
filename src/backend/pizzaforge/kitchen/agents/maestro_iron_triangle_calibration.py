@@ -6,6 +6,7 @@ Learns what score threshold actually predicts successful bakes.
 """
 
 import json
+from kitchen.paths import ARCHIVE_DIR
 from pathlib import Path
 from typing import Dict, List, Tuple
 from datetime import datetime, timedelta
@@ -182,5 +183,5 @@ def calibrate_iron_triangle(archive_dir: Path) -> Dict[str, float]:
 
 
 if __name__ == "__main__":
-    archive_dir = Path("pizzaforge/pizza-archive")
+    archive_dir = ARCHIVE_DIR
     calibration = calibrate_iron_triangle(archive_dir)

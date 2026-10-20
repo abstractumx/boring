@@ -16,7 +16,7 @@ Submodules:
 __version__ = "0.1.0"
 __author__ = "Boring DAO"
 
-from src.backend.pizzaforge.kitchen.state import KitchenState, RecipeDict, SubTask, create_initial_kitchen_state
+from kitchen.state import KitchenState, RecipeDict, SubTask, create_initial_kitchen_state
 
 __all__ = [
     "KitchenState",

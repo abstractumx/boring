@@ -15,21 +15,21 @@ import typer
 from rich.console import Console
 from rich.table import Table
 from rich import print as rprint
-from src.backend.pizzaforge.kitchen import dashboard as dashboard_module  # NEW
+from kitchen import dashboard as dashboard_module  # NEW
 
-from src.backend.pizzaforge.kitchen.state import create_initial_kitchen_state, KitchenState
-from src.backend.pizzaforge.kitchen.models import ModelRouter
-from src.backend.pizzaforge.kitchen.dao_bridge.bridge import DAOBridge
-from src.backend.pizzaforge.kitchen.bake_graph import BakeGraph
-from src.backend.pizzaforge.kitchen.checkpointer import PizzaForgeCheckpointer
-from src.backend.pizzaforge.kitchen import daemon
-from src.backend.pizzaforge.kitchen.logger import cli_logger
-from src.backend.pizzaforge.kitchen.reliability import (
+from kitchen.state import create_initial_kitchen_state, KitchenState
+from kitchen.models import ModelRouter
+from kitchen.dao_bridge.bridge import DAOBridge
+from kitchen.bake_graph import BakeGraph
+from kitchen.checkpointer import PizzaForgeCheckpointer
+from kitchen import daemon
+from kitchen.logger import cli_logger
+from kitchen.reliability import (
     validate_pizza_name,
     validate_numeric_input,
     RateLimiter,
 )
-from src.backend.pizzaforge.kitchen.pizza_archive import (
+from kitchen.pizza_archive import (
     archive_delivered,
     archive_recycled,
     archive_trashed,
@@ -141,8 +141,10 @@ def confirm_destructive_operation(action: str, target: str) -> bool:
 
 
 # Initialize global helpers
-PIZZAFORGE_DIR = Path(__file__).parent.parent
-PIZZASLICE_DIR = PIZZAFORGE_DIR / "pizzaslice"
+from kitchen.settings import per_bake_token_cap
+from kitchen.paths import DAO_DIR, PIZZAFORGE_DIR, PIZZASLICE_DIR, ensure_runtime_dirs, resolve_pizza_dir
+
+ensure_runtime_dirs()
 ORDER_LOGS_DIR = PIZZAFORGE_DIR / "order-logs"
 KITCHEN_STATE_FILE = PIZZAFORGE_DIR / "kitchen-state.json"
 CHECKPOINTS_DB = PIZZAFORGE_DIR / "oven_checkpoints.db"
@@ -156,14 +158,26 @@ def load_kitchen_state() -> dict:
     """Load active pizza registry."""
     if KITCHEN_STATE_FILE.exists():
         with open(KITCHEN_STATE_FILE, "r") as f:
-            return json.load(f)
+            state = json.load(f)
+        # Stored relative to PIZZAFORGE_DIR; hand callers an absolute path.
+        for info in state.values():
+            if info.get("pizza_dir"):
+                info["pizza_dir"] = str(resolve_pizza_dir(info["pizza_dir"]))
+        return state
     return {}
 
 
 def save_kitchen_state(state: dict) -> None:
     """Save active pizza registry."""
+    stored = {}
+    for name, info in state.items():
+        info = dict(info)
+        pizza_dir = Path(info.get("pizza_dir", ""))
+        if pizza_dir.is_absolute() and pizza_dir.is_relative_to(PIZZAFORGE_DIR):
+            info["pizza_dir"] = str(pizza_dir.relative_to(PIZZAFORGE_DIR))
+        stored[name] = info
     with open(KITCHEN_STATE_FILE, "w") as f:
-        json.dump(state, f, indent=2)
+        json.dump(stored, f, indent=2)
 
 
 @app.command()
@@ -208,7 +222,7 @@ def new(name: str, project_name: Optional[str] = None):
 
     # Create KitchenState
     recipe = {
-        "ingredient_budget": 50000,
+        "ingredient_budget": per_bake_token_cap(),
         "max_bake_time": 3600,
         "quality_target": 0.95,
         "task_scope": "",
@@ -304,7 +318,7 @@ def start(name: str, dry_run: bool = typer.Option(False, "--dry-run")):
             project_name=info["project_name"],
             pizza_dir=str(pizza_dir),
             recipe={
-                "ingredient_budget": 50000,
+                "ingredient_budget": per_bake_token_cap(),
                 "max_bake_time": 3600,
                 "quality_target": 0.95,
                 "task_scope": "Implement feature",
@@ -693,13 +707,13 @@ def dashboard(
     refresh: int = typer.Option(5, "--refresh", help="Data refresh interval in seconds."),
 ):
     """Open the live Boring DAO + PizzaForge monitoring dashboard."""
-    from src.backend.pizzaforge.kitchen import dashboard as dash_module
+    from kitchen import dashboard as dash_module
 
     # Resolve DAO root
     if dao_root:
         dao_path = Path(dao_root)
     else:
-        dao_path = PIZZAFORGE_DIR.parent / ".claude"
+        dao_path = DAO_DIR
 
     if not dao_path.exists():
         console.print(f"[yellow]Warning: DAO root not found at {dao_path}. Showing partial data.[/yellow]")
@@ -792,7 +806,7 @@ def cancel(
 
         # Write cancellation message to inbox
         try:
-            inbox_dir = PIZZAFORGE_DIR.parent / ".claude" / "inbox"
+            inbox_dir = DAO_DIR / "inbox"
             inbox_dir.mkdir(parents=True, exist_ok=True)
             cancel_msg = {
                 "type": "PIZZA_CANCELLED",
@@ -861,7 +875,7 @@ def health():
         status_items.append(("Log Files", f"{len(log_files)} files", "green"))
 
     # Check DAO root
-    dao_root = Path(os.getenv("DAO_ROOT", os.path.expanduser("~/.claude/")))
+    dao_root = Path(os.getenv("DAO_ROOT", str(DAO_DIR)))
     dao_status = "✓ Found" if dao_root.exists() else "✗ Missing"
     dao_color = "green" if dao_root.exists() else "red"
     status_items.append(("DAO Root", dao_status, dao_color))
@@ -909,7 +923,7 @@ def decide(
     """Send a decision to PizzaForge via Economist inbox."""
     import time as time_module
 
-    dao_root = Path(os.getenv("DAO_ROOT", os.path.expanduser("~/.claude/")))
+    dao_root = Path(os.getenv("DAO_ROOT", str(DAO_DIR)))
     inbox_dir = dao_root / "inbox"
     inbox_dir.mkdir(parents=True, exist_ok=True)
 
@@ -949,7 +963,7 @@ def decide(
 @app.command()
 def standup():
     """Generate PM standup report: Boring DAO + PizzaForge status (8h interval)."""
-    dao_root = Path(os.getenv("DAO_ROOT", os.path.expanduser("~/.claude/")))
+    dao_root = Path(os.getenv("DAO_ROOT", str(DAO_DIR)))
 
     # Load current state
     cycle_data = load_current_cycle(dao_root) if hasattr(locals(), 'load_current_cycle') else {}
@@ -1019,13 +1033,13 @@ def standup():
 @app.command()
 def msg(agent: str = typer.Argument(..., help="Agent name or 'all' to broadcast"), message: str = typer.Argument(..., help="Message body")):
     """Send a message to an agent from the dashboard (outside Live view)."""
-    dao_root = Path(os.getenv("DAO_ROOT", os.path.expanduser("~/.claude/")))
+    dao_root = Path(os.getenv("DAO_ROOT", str(DAO_DIR)))
     inbox_dir = dao_root / "inbox"
     inbox_dir.mkdir(parents=True, exist_ok=True)
 
     # Determine recipients
     if agent.lower() == "all":
-        recipients = ["ceo", "cto", "cfo", "ciso", "coo", "cio", "cro"]
+        recipients = ["ceo", "cto", "cfo", "ciso", "coo", "cio", "cro", "legal"]
     else:
         recipients = [agent]
 

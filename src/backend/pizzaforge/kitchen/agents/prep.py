@@ -5,7 +5,7 @@ Tracks tokens used, remaining budget, warns of cost overruns.
 Guides cost dimension of Iron Triangle.
 """
 
-from src.backend.pizzaforge.kitchen.models import ModelRouter
+from kitchen.models import ModelRouter
 
 
 PREP_SYSTEM_PROMPT = """You are Prep, the resource allocator for PizzaForge bakes.

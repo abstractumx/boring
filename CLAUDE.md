@@ -1,6 +1,11 @@
 # CLAUDE.md
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+> **Project status & WIP live in [`PJ-TRACK/TRACKER.md`](PJ-TRACK/TRACKER.md).** At the start of every
+> work session read its §1–§3; at the end, update it following [`PJ-TRACK/README.md`](PJ-TRACK/README.md).
+> Current focus: Beta 1 = PizzaForge factory + rules-first governance (D-012…D-019). The Solana/Anchor
+> sections below describe Beta 2 and are not started yet.
+
 ---
 ## Project Overview
 
@@ -14,7 +19,7 @@ Then, when the product is ready is delivered to BoringDAO. In this way the syste
 
 ## The AI Agent Organization
 The project uses a structured for Boring DAO and PizzaForge
-of **15 AI agents + 1 Founder interface**, all coordinated
+of **16 AI agents + 1 Founder interface**, all coordinated
 through a shared `.claude/` directory with a matrix organizational design
 organizational structure with executive council, specialized sub-agents, roles, authority chains, budgets, security, risk, and decision-making protocols.
 
@@ -22,7 +27,7 @@ organizational structure with executive council, specialized sub-agents, roles, 
 
 **Key files to understand the org**:
 - [`.claude/inbox/README.md`](.claude/inbox/README.md) — Message format and cost-consultation protocol.
-- [`.claude/ORGANIZATION.md`](.claude/ORGANIZATION.md) — Chain of command, agent roles, rules of authority.
+- [`.claude/markdown/ORGANIZATION.md`](.claude/markdown/ORGANIZATION.md) — Chain of command, agent roles, rules of authority.
 - [`.claude/config.yaml`](.claude/config.yaml) — Budget caps, model tiers, cost rates, paths.
 - [`.claude/memory/decisions.log`](.claude/memory/decisions.log) — Full decision history (append-only).
 
@@ -34,6 +39,7 @@ organizational structure with executive council, specialized sub-agents, roles, 
 - [`.claude/agents/coo/`](.claude/agents/coo/) — Operations strategy; and Orchestrator.
 - [`.claude/agents/cio/`](.claude/agents/cio/) — IT infrastructure strategy, digital transformation, resilience; CISO attests to IT security.
 - [`.claude/agents/cro/`](.claude/agents/cro/) — Enterprise risk management, compliance oversight, governance; **risk veto**.
+- [`.claude/agents/legal/`](.claude/agents/legal/) — Legal Counsel: licensing/IP, contracts, regulation (MiCA, GDPR, EU AI Act); **legal hold**; matrix to CRO.
 
 **Operational Agents**:
 - [`.claude/agents/orchestrator/`](.claude/agents/orchestrator/) — Task scheduling & monitoring; enforces CFO/CISO/CRO directives.
@@ -62,7 +68,8 @@ overridden by the Founder.
 **Rule 4**: The **CRO** has **risk veto** over decisions with unacceptable risk exposure. Can escalate regulatory/legal risks directly to Founder.
 **Rule 5**: The **CIO** sets IT infrastructure strategy and oversees digital transformation. CISO attests to the security of CIO's technology implementations.
 **Rule 6**: The **COO** manages operational efficiency via the Orchestrator. Does not override CFO, CISO, or CRO decisions.
-**Rule 7**: The **Orchestrator** enforces CFO budget, CISO security, and CRO risk directives. It does not override the Founder.
+**Rule 7**: The **Orchestrator** enforces CFO budget, CISO security, CRO risk directives and Legal holds. It does not override the Founder.
+**Rule 8**: The **Legal** agent can place a **legal hold** only for clear legal blockers (incompatible/unknown license, IP infringement, sanctions, unlicensed regulated activity). Only the Founder can override it. Legal cannot sign or bind the DAO, and its output is AI analysis, not legal advice.
 
 ### The Cost-Consultation Protocol (mandatory)
 **Any agent estimating an action will exceed 5,000 tokens must**:
@@ -226,7 +233,7 @@ See [`.claude/memory/finance/budget_policy.md`](.claude/memory/finance/budget_po
 
 ---
 ## How to Continue This Project
-1. **Read [`.claude/ORGANIZATION.md`](.claude/ORGANIZATION.md)** to understand the org structure.
+1. **Read [`.claude/markdown/ORGANIZATION.md`](.claude/markdown/ORGANIZATION.md)** to understand the org structure.
 2. **Find your agent's folder** in [`.claude/agents/`](.claude/agents/) and read its `AGENTS.md`, `IDENTITY.md`, `prompt.md` and `role.md`.
 3. **Check [`.claude/memory/decisions.log`](.claude/memory/decisions.log)** for context on what's been decided.
 4. **Review your direct supervisor's expectations** (listed in each agent's file).
@@ -235,7 +242,7 @@ See [`.claude/memory/finance/budget_policy.md`](.claude/memory/finance/budget_po
 ---
 
 ## Questions?
-- **About the org structure?** → Read [`.claude/ORGANIZATION.md`](.claude/ORGANIZATION.md).
+- **About the org structure?** → Read [`.claude/markdown/ORGANIZATION.md`](.claude/markdown/ORGANIZATION.md).
 - **About your agent's role?** → Read [`.claude/agents/<agent_name>/role.md`](.claude/agents/).
 - **About past decisions?** → Read [`.claude/memory/decisions.log`](.claude/memory/decisions.log).
 - **About your daily task?** → Check [`.claude/inbox/`](.claude/inbox/) for incoming messages.

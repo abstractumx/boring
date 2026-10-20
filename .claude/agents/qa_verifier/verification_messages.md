@@ -411,16 +411,20 @@ QA_VERIFIER basic checks (code, tests, cost)
     ↓
     ├─→ vuln-management-pentest (penetration testing)
     ├─→ threat-intelligence-monitoring (dependency CVEs)
-    └─→ security-risk-compliance (risk scoring, compliance)
+    ├─→ security-risk-compliance (risk scoring, compliance)
+    └─→ legal (license + provenance; only if dependencies or third-party code changed)
     ↓
-All CISO agents write findings
+All CISO agents + Legal write findings
     ↓
-CISO_SECURITY_APPROVAL or CISO_SECURITY_REJECTION
+CISO_SECURITY_APPROVAL / REJECTION  +  LEGAL_CLEARANCE / LEGAL_HOLD
     ↓
-QA_VERIFIER sees CISO clearance
+QA_VERIFIER sees CISO and Legal clearance
     ↓
-PIZZA_VERIFIED (if all pass)
+PIZZA_VERIFIED (if all pass) · a LEGAL_HOLD → PIZZA_REJECTED with Legal's remediation
 ```
+
+The license check runs rules-first (DECISION-014): a deterministic allowlist classifies new dependencies,
+and Legal reviews only what is flagged unknown or borderline. Schemas: `.claude/inbox/README.md` → *Legal Messages*.
 
 ### CISO_SECURITY_APPROVAL (From Pentest Agent)
 

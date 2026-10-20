@@ -9,7 +9,7 @@ if [[ ! "$CLAUDE_TOOL_INPUT_FILE_PATH" =~ \.claude/inbox/ ]] || [[ ! "$CLAUDE_TO
 fi
 
 CLAIM_FILE="$CLAUDE_TOOL_INPUT_FILE_PATH"
-BASE_DIR="/Users/ss777/Desktop/template-setup"
+BASE_DIR="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 
 # Check file exists
 if [ ! -f "$CLAIM_FILE" ]; then

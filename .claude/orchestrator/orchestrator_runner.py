@@ -6,7 +6,7 @@ Invoked by scheduler.sh every 5 minutes. Handles:
 - Inbox polling for new tasks
 - Task routing to appropriate agents
 - Agent supervision and status tracking
-- Governance enforcement (CFO budget, CISO security, CRO risk)
+- Governance enforcement (CFO budget, CISO security, CRO risk, Legal hold)
 - Daily report generation
 """
 
@@ -32,6 +32,8 @@ try:
 except ImportError:
     print("⚠️  Database module not available, continuing without DB logging")
     create_task = None
+
+from kitchen.pricing import cost_from_usage
 
 # Initialize client (uses ANTHROPIC_API_KEY env var)
 client = Anthropic()
@@ -88,7 +90,7 @@ def invoke_agents_parallel(agents: List[str], task_type: str, task_data: Dict, m
 
     def invoke_and_track(agent_id):
         start = datetime.now(timezone.utc)
-        response = invoke_agent(agent_id, task_type, task_data, model="claude-sonnet-4-6")
+        response = invoke_agent(agent_id, task_type, task_data, model="claude-sonnet-5-5")
         elapsed = (datetime.now(timezone.utc) - start).total_seconds()
         return agent_id, response, elapsed
 
@@ -103,7 +105,7 @@ def invoke_agents_parallel(agents: List[str], task_type: str, task_data: Dict, m
     return results
 
 
-def invoke_agent(agent_id: str, task_type: str, task_data: Dict, model: str = "claude-opus-4-7") -> Optional[str]:
+def invoke_agent(agent_id: str, task_type: str, task_data: Dict, model: str = "claude-opus-5-5") -> Optional[str]:
     """Invoke an agent to execute a task."""
     start_time = datetime.now(timezone.utc)
     try:
@@ -130,18 +132,18 @@ OUTPUT: Provide detailed analysis, recommendations, or deliverable.
         log(f"  📞 Invoking {agent_id} for task {task_data.get('id', '?')}...")
         response = client.messages.create(
             model=model,
-            max_tokens=2000,
+            max_tokens=16000,
             system=prompt,
             messages=[{"role": "user", "content": context}]
         )
 
-        agent_response = response.content[0].text if response.content else ""
+        agent_response = "".join(b.text for b in response.content if b.type == "text")
         tokens = response.usage.input_tokens + response.usage.output_tokens
         elapsed = (datetime.now(timezone.utc) - start_time).total_seconds()
         log(f"  ✅ {agent_id.upper()} completed ({tokens} tokens, {elapsed:.1f}s)")
 
-        # Log cost
-        cost = log_cost(agent_id, task_data.get('id', 'task'), tokens, model)
+        # Log cost from the real usage fields
+        cost = log_cost(agent_id, task_data.get('id', 'task'), model, response.usage)
 
         # Log to database
         if create_task:
@@ -188,6 +190,7 @@ def run_orchestrator_cycle(inbox_cycle: bool, ping_cycle: bool, daily_report_cyc
             "COST_ESTIMATE_REQUEST": "cfo",
             "SECURITY_REVIEW": "ciso",
             "RISK_ASSESSMENT": "cro",
+            "LEGAL_REVIEW": "legal",
         }
 
         log(f"🎯 Processing {len(inbox_tasks)} tasks from inbox")
@@ -204,14 +207,14 @@ def run_orchestrator_cycle(inbox_cycle: bool, ping_cycle: bool, daily_report_cyc
                 if query:
                     # If receiver is "council", invoke all council members in parallel
                     if receiver == "council":
-                        council_agents = ["ceo", "cto", "cfo", "ciso", "cro", "coo", "cio"]
+                        council_agents = ["ceo", "cto", "cfo", "ciso", "cro", "coo", "cio", "legal"]
                         log(f"  🏛️  Broadcasting to council ({len(council_agents)} agents)...")
 
                         responses = invoke_agents_parallel(
                             council_agents,
                             task_type,
                             task_data=task,
-                            max_workers=7
+                            max_workers=len(council_agents)
                         )
 
                         # Save consolidated responses to war room
@@ -253,7 +256,7 @@ def run_orchestrator_cycle(inbox_cycle: bool, ping_cycle: bool, daily_report_cyc
             elif task_type == "TASK_REQUEST":
                 # Real work task - route to appropriate agent
                 assignee = task.get("assignee", "pm")  # Default to PM
-                response = invoke_agent(assignee, task_type, task, model="claude-opus-4-7")
+                response = invoke_agent(assignee, task_type, task, model="claude-opus-5-5")
 
                 if response:
                     # Save task result
@@ -294,10 +297,10 @@ def run_orchestrator_cycle(inbox_cycle: bool, ping_cycle: bool, daily_report_cyc
                             }, f, indent=2)
                         log(f"  ✅ Council approval completed (all 3 reviewed in parallel)")
 
-            elif task_type in ["COST_ESTIMATE_REQUEST", "SECURITY_REVIEW", "RISK_ASSESSMENT"]:
+            elif task_type in ["COST_ESTIMATE_REQUEST", "SECURITY_REVIEW", "RISK_ASSESSMENT", "LEGAL_REVIEW"]:
                 # Governance tasks
                 agent = task_routing.get(task_type, "orchestrator")
-                response = invoke_agent(agent, task_type, task, model="claude-sonnet-4-6")
+                response = invoke_agent(agent, task_type, task, model="claude-sonnet-5-5")
 
                 if response:
                     # Save governance decision
@@ -350,7 +353,7 @@ If daily_report_cycle is true, write daily report to:
         )
 
         # Log response
-        orchestrator_output = response.content[0].text if response.content else ""
+        orchestrator_output = "".join(b.text for b in response.content if b.type == "text")
         log(f"✅ Orchestrator completed")
         log(f"   Tokens used: {response.usage.input_tokens + response.usage.output_tokens}")
         log(f"   Output length: {len(orchestrator_output)} chars")
@@ -370,32 +373,28 @@ If daily_report_cycle is true, write daily report to:
         return False
 
 
-def log_cost(agent: str, task_id: str, tokens: int, model: str):
-    """Log cost to cost_logs."""
-    today = datetime.now().strftime("%Y-%m-%d")
+def log_cost(agent: str, task_id: str, model: str, usage) -> float:
+    """Log the exact cost of one API call (from response.usage) to cost_logs."""
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     cost_file = COST_LOGS_DIR / f"agent_costs_{today}.json"
     COST_LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Estimate cost (rough: Haiku ~$0.80/M input, $2.40/M output)
-    model_rates = {
-        "claude-haiku-4-5-20251001": {"input": 0.00080, "output": 0.0024},
-        "claude-sonnet-4-6": {"input": 0.003, "output": 0.015},
-        "claude-opus-4-7": {"input": 0.015, "output": 0.075},
-    }
-    rates = model_rates.get(model, {"input": 0.00080, "output": 0.0024})
-
-    # Rough split: assume 70% input, 30% output
-    input_tokens = int(tokens * 0.7)
-    output_tokens = int(tokens * 0.3)
-    cost_usd = (input_tokens * rates["input"] + output_tokens * rates["output"]) / 1_000_000
+    cost_usd = cost_from_usage(model, usage)
+    tokens = usage.input_tokens + usage.output_tokens
 
     entry = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "date": today,
         "agent": agent,
         "task_id": task_id,
+        "model": model,
+        "input_tokens": usage.input_tokens,
+        "output_tokens": usage.output_tokens,
+        "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
+        "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", 0) or 0,
         "actual_tokens": tokens,
         "actual_cost_usd": round(cost_usd, 6),
-        "model": model
+        "cost_usd": round(cost_usd, 6),
     }
 
     # Load existing or create new

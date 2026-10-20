@@ -5,7 +5,7 @@ Predicts bake duration and token cost from current velocity.
 Uses historical data and complexity analysis to forecast timeline.
 """
 
-from src.backend.pizzaforge.kitchen.models import ModelRouter
+from kitchen.models import ModelRouter
 
 
 CLOCK_SYSTEM_PROMPT = """You are Clock, the forecaster for PizzaForge bakes.

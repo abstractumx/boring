@@ -12,8 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Dict, Any
 
-DAO_ROOT = Path(__file__).parent.parent.parent / ".claude"
-INBOX_DIR = DAO_ROOT / "inbox"
+from kitchen.paths import DAO_DIR as DAO_ROOT, INBOX_DIR
 
 def get_pizza_requests(maestro_id: str = "maestro") -> list:
     """Read all pending PIZZA_REQUEST messages from inbox."""
@@ -39,7 +38,7 @@ def get_pizza_requests(maestro_id: str = "maestro") -> list:
     return requests
 
 def get_pizza_cancellation(pizza_id: str) -> Optional[dict]:
-    """Check if a pizza has been cancelled by governance (CFO, CISO, or CRO veto)."""
+    """Check if a pizza has been cancelled by governance (CFO, CISO, or CRO veto, or Legal hold)."""
     if not INBOX_DIR.exists():
         return None
 

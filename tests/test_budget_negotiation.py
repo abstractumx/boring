@@ -12,10 +12,11 @@ Verify:
 import json
 import tempfile
 from pathlib import Path
-from src.backend.pizzaforge.kitchen.agents.maestro_budget_negotiation import (
+
+from kitchen.agents.maestro_budget_negotiation import (
     calculate_cost_spread,
-    send_cost_estimate_request,
     escalate_to_founder,
+    send_cost_estimate_request,
 )
 
 
@@ -27,15 +28,16 @@ def test_cost_spread_calculation():
     spread = calculate_cost_spread(approved_budget=50000, estimated_cost=75000)
     assert spread["spread_tokens"] == 25000
     assert abs(spread["spread_pct"] - 50.0) < 0.1
-    assert abs(spread["cost_spread_usd"] - 75.00) < 0.01
-    print("✓ 50% overage: +25,000 tokens (+$75.00)")
+    # Sonnet 5.5 estimate: 25K tokens = 17.5K in x $2/M + 7.5K out x $10/M = $0.11
+    assert abs(spread["cost_spread_usd"] - 0.11) < 0.01
+    print("✓ 50% overage: +25,000 tokens (+$0.11)")
 
     # Test 2: 100% overage
     spread = calculate_cost_spread(approved_budget=50000, estimated_cost=100000)
     assert spread["spread_tokens"] == 50000
     assert abs(spread["spread_pct"] - 100.0) < 0.1
-    assert abs(spread["cost_spread_usd"] - 150.00) < 0.01
-    print("✓ 100% overage: +50,000 tokens (+$150.00)")
+    assert abs(spread["cost_spread_usd"] - 0.22) < 0.01
+    print("✓ 100% overage: +50,000 tokens (+$0.22)")
 
     # Test 3: No overage (within budget)
     spread = calculate_cost_spread(approved_budget=50000, estimated_cost=40000)
@@ -43,12 +45,12 @@ def test_cost_spread_calculation():
     assert abs(spread["spread_pct"] - (-20.0)) < 0.1
     print("✓ Within budget: -10,000 tokens (-20%)")
 
-    # Test 4: Custom model rate (cheaper model)
+    # Test 4: Cheaper model (Haiku 4.5: $1/M in, $5/M out)
     spread = calculate_cost_spread(
-        approved_budget=50000, estimated_cost=75000, model_rate=0.001
+        approved_budget=50000, estimated_cost=75000, model="claude-haiku-4-5-20251001"
     )
-    assert abs(spread["cost_spread_usd"] - 25.00) < 0.01  # 25K * $0.001
-    print("✓ Custom rate ($0.001): +25,000 tokens (+$25.00)")
+    assert abs(spread["cost_spread_usd"] - 0.055) < 0.01
+    print("✓ Haiku: +25,000 tokens (+$0.06)")
 
 
 def test_cost_estimate_request_format():
@@ -59,10 +61,7 @@ def test_cost_estimate_request_format():
         inbox = Path(tmpdir) / "inbox"
         inbox.mkdir()
 
-        # Create request
-        import sys
-        original_inbox = sys.modules.get("maestro_budget_negotiation")
-
+        # Create request (conftest redirects the module's INBOX_DIR to a temp dir)
         send_cost_estimate_request(
             pizza_id="pizza-test-001",
             pizza_name="test-feature",
@@ -73,8 +72,6 @@ def test_cost_estimate_request_format():
         )
 
         # Find generated file
-        import os
-        import src.backend.pizzaforge.kitchen.agents.maestro_budget_negotiation as bn
 
         # Read the request (would be in inbox)
         files = list(Path(".").glob(".claude/inbox/*cost_request*.json"))
@@ -118,11 +115,11 @@ def test_founder_escalation_format():
         assert escalation["type"] == "FOUNDER_ESCALATION"
         assert escalation["receiver"] == "founder"
         assert escalation["category"] == "budget_override_needed"
-        assert escalation["cost_analysis"]["spread"] == "+75,000 tokens (+150.0%, +$225.00)"
+        assert escalation["cost_analysis"]["spread"] == "+75,000 tokens (+150.0%, +$0.33)"
         print("✓ Escalation format valid")
         print(f"  Reason: {escalation['cfo_denial_reason']}")
         print(f"  Spread: {escalation['cost_analysis']['spread']}")
-        print(f"  Cost analysis:")
+        print("  Cost analysis:")
         for key, value in escalation["cost_analysis"].items():
             print(f"    {key}: {value}")
 
@@ -146,8 +143,8 @@ def test_budget_spread_edge_cases():
     spread = calculate_cost_spread(approved_budget=1000000, estimated_cost=1500000)
     assert spread["spread_tokens"] == 500000
     assert spread["spread_pct"] == 50.0
-    assert abs(spread["cost_spread_usd"] - 1500.00) < 0.01
-    print("✓ Large budgets: +500,000 tokens (+$1,500.00)")
+    assert abs(spread["cost_spread_usd"] - 2.20) < 0.01
+    print("✓ Large budgets: +500,000 tokens (+$2.20)")
 
 
 if __name__ == "__main__":

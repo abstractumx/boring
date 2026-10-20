@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "boring-pizzaforge"
+version = "0.1.0"
+description = "BoringDAO governance + PizzaForge multi-agent coding factory"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.104",
+    "langgraph>=0.6,<0.7",
+    "langchain-core>=0.3,<0.4",
+    "langchain-anthropic>=0.3,<0.4",
+    "langchain-openai>=0.3,<0.4",  # still imported by ModelRouter; OpenAI is out of scope for Beta 1
+    "typer>=0.12",
+    "rich>=13.7",
+    "pydantic>=2",
+    "gitpython>=3.1",
+    "httpx>=0.25",
+    "python-dotenv>=1.0",
+    "aiofiles>=23.2",
+    "pyyaml>=6",
+    "flask>=3",
+    "flask-cors>=4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5"]
+
+[project.scripts]
+chef = "kitchen.main:app"
+
+[tool.setuptools]
+package-dir = { "kitchen" = "src/backend/pizzaforge/kitchen", "bridge" = "src/backend/bridge" }
+packages = ["kitchen", "kitchen.agents", "kitchen.models", "kitchen.dao_bridge", "bridge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = [".claude/orchestrator"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

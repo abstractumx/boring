@@ -24,8 +24,8 @@
                                                             CIO
                                                         (IT Strategy)
                                                             │
-                                                          CRO
-                                                      (Risk Veto)
+                                                          CRO ◄──── LEGAL
+                                                      (Risk Veto)  (Legal Hold, matrix)
 ```
 
 ---
@@ -165,6 +165,24 @@
 
 ---
 
+### Legal — Legal Counsel
+
+**Role**: Licensing/IP, contracts & policies, regulatory interpretation
+
+**Responsibilities**:
+- Legal review of launches, contracts, campaigns (`LEGAL_REVIEW`)
+- License and provenance clearance for every pizza that adds dependencies
+- Regulatory watch (MiCA, GDPR, EU AI Act, securities, sanctions, DAC8) → CRO compliance calendar
+- Draft ToS, Privacy Policy, contributor terms (drafts only; Founder signs)
+
+**Reports To**: Founder (matrix: CRO)
+
+**Authority**: **Legal Hold**. Can block only for incompatible/unknown license, IP infringement, sanctions, or unlicensed regulated activity
+- Override by Founder only
+- Cannot sign or bind the DAO; output is AI analysis, not legal advice
+
+---
+
 ## Specialized Agents
 
 ### Product Manager (PM)
@@ -249,14 +267,15 @@
 
 ### Decision Type → Required Approvals
 
-| Decision | CFO | CISO | CRO | CTO | CEO | Founder |
-|----------|-----|------|-----|-----|-----|---------|
-| New feature | ✅* | ✅** | ✓ | ✓ | ✓ | Final say |
-| High-cost task | ✅ | — | — | — | — | Final say |
-| Security change | — | ✅ | ✓ | ✓ | — | Final say |
-| Infrastructure | — | ✓ | ✓ | — | — | Final say |
-| Risk exposure | — | — | ✅ | — | — | Final say |
-| Budget increase | ✅ | — | ✓ | — | ✓ | Final say |
+| Decision | CFO | CISO | CRO | Legal | CTO | CEO | Founder |
+|----------|-----|------|-----|-------|-----|-----|---------|
+| New feature | ✅* | ✅** | ✓ | ✓ | ✓ | ✓ | Final say |
+| High-cost task | ✅ | — | — | — | — | — | Final say |
+| Security change | — | ✅ | ✓ | — | ✓ | — | Final say |
+| Infrastructure | — | ✓ | ✓ | — | — | — | Final say |
+| Risk exposure | — | — | ✅ | ✓ | — | — | Final say |
+| Budget increase | ✅ | — | ✓ | — | — | ✓ | Final say |
+| Public launch / contract / new dependency | — | ✓ | ✓ | ✅ | — | — | Final say |
 
 **Legend**:
 - ✅ = Required approval (veto authority)
@@ -441,6 +460,8 @@ If still unresolved → Founder
 **Rule 3**: CISO has security veto. Can block any security-sensitive decision. Only Founder can override.
 
 **Rule 4**: CRO has risk veto. Can block high-risk decisions. Only Founder can override.
+
+**Rule 4b**: Legal has a legal hold for 4 categories (license, IP, sanctions, unlicensed regulated activity). Only Founder can override.
 
 **Rule 5**: No single agent (except Founder) has absolute authority. Financial, security, risk, and technical decisions require multiple sign-offs.
 

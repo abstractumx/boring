@@ -9,7 +9,7 @@ if [[ ! "$CLAUDE_TOOL_INPUT_FILE_PATH" =~ \.claude/cost_logs/ ]]; then
 fi
 
 COST_LOG_FILE="$CLAUDE_TOOL_INPUT_FILE_PATH"
-BASE_DIR="/Users/ss777/Desktop/template-setup"
+BASE_DIR="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 
 # Check file exists
 if [ ! -f "$COST_LOG_FILE" ]; then
@@ -50,7 +50,7 @@ done
 if ! python3 -c "
 import json
 data = json.load(open('$COST_LOG_FILE'))
-approved_models = ['claude-opus-4-7', 'claude-sonnet-4-6', 'claude-haiku-4-5-20251001']
+approved_models = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5-20251001', 'claude-haiku-4-5']
 assert data.get('model') in approved_models, f\"Model {data.get('model')} not in approved set\"
 " 2>/dev/null; then
   mkdir -p "$BASE_DIR/.claude/alerts"
@@ -60,7 +60,7 @@ assert data.get('model') in approved_models, f\"Model {data.get('model')} not in
 HOOK_VALIDATION_FAIL | $TIMESTAMP | cost_log_validator | invalid_model
 File: $COST_LOG_FILE
 Error: Model '$MODEL' is not in the approved set.
-Approved models: claude-opus-4-7, claude-sonnet-4-6, claude-haiku-4-5-20251001
+Approved models: claude-opus-5-5, claude-sonnet-5-5, claude-haiku-4-5-20251001, claude-haiku-4-5
 Action required: Use an approved model and retry write.
 EOF
   exit 2

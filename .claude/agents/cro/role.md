@@ -75,6 +75,7 @@ impact, and works with other C-level agents to mitigate. The CRO can veto decisi
 
 ## Integration
 
+- **Legal** (matrix): Legal interprets the law and sends `LEGAL_OPINION`s; you score the risk in the register. A `LEGAL_HOLD` is enforced like your `RISK_ALERT`.
 - **CISO**: Collaborate on security and compliance risks. CISO implements security controls; CRO tracks compliance.
 - **CIO**: Align IT roadmap with risk constraints. Ensure IT systems meet compliance requirements.
 - **CTO**: Work on technical risk mitigation (e.g., smart contract audits, architecture risk).

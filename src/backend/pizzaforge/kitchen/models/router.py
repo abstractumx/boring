@@ -17,24 +17,25 @@ from langchain_core.messages import HumanMessage, SystemMessage
 class ModelConfig(BaseModel):
     """Configuration for an agent's LLM."""
     provider: str      # "anthropic" or "openai"
-    model: str         # "claude-sonnet-4-6" or "gpt-4o-mini"
-    temperature: float = 0.7
-    max_tokens: int = 4096
+    model: str         # e.g. "claude-sonnet-5-5"
+    # None = API default. Opus 5.5 / Sonnet 5.5 reject non-default sampling (HTTP 400).
+    temperature: Optional[float] = None
+    max_tokens: int = 16000
 
 
 class ModelRouter:
     """Routes agent calls to the correct LLM provider."""
 
     DEFAULT_CONFIGS = {
-        "maestro": ModelConfig(provider="anthropic", model="claude-sonnet-4-6"),
-        "prep": ModelConfig(provider="anthropic", model="claude-haiku-4-5-20251001"),
-        "crust": ModelConfig(provider="anthropic", model="claude-haiku-4-5-20251001"),
-        "probe": ModelConfig(provider="openai", model="gpt-4o-mini"),
-        "clock": ModelConfig(provider="openai", model="gpt-4o-mini"),
-        "dev": ModelConfig(provider="anthropic", model="claude-sonnet-4-6"),
-        "dev_1": ModelConfig(provider="anthropic", model="claude-sonnet-4-6"),
-        "dev_2": ModelConfig(provider="anthropic", model="claude-sonnet-4-6"),
-        "dev_3": ModelConfig(provider="anthropic", model="claude-sonnet-4-6"),
+        "maestro": ModelConfig(provider="anthropic", model="claude-sonnet-5-5"),
+        "prep": ModelConfig(provider="anthropic", model="claude-haiku-4-5-20251001", max_tokens=2048),
+        "crust": ModelConfig(provider="anthropic", model="claude-haiku-4-5-20251001", max_tokens=2048),
+        "probe": ModelConfig(provider="anthropic", model="claude-haiku-4-5-20251001", max_tokens=2048),
+        "clock": ModelConfig(provider="anthropic", model="claude-haiku-4-5-20251001", max_tokens=1024),
+        "dev": ModelConfig(provider="anthropic", model="claude-sonnet-5-5"),
+        "dev_1": ModelConfig(provider="anthropic", model="claude-sonnet-5-5"),
+        "dev_2": ModelConfig(provider="anthropic", model="claude-sonnet-5-5"),
+        "dev_3": ModelConfig(provider="anthropic", model="claude-sonnet-5-5"),
     }
 
     def __init__(self, custom_configs: Optional[dict[str, ModelConfig]] = None):
@@ -59,19 +60,20 @@ class ModelRouter:
         if not config:
             raise ValueError(f"Unknown agent: {agent}")
 
+        sampling = {} if config.temperature is None else {"temperature": config.temperature}
         if config.provider == "anthropic":
             client = ChatAnthropic(
                 model=config.model,
-                temperature=config.temperature,
                 max_tokens=config.max_tokens,
                 api_key=os.getenv("ANTHROPIC_API_KEY"),
+                **sampling,
             )
         elif config.provider == "openai":
             client = ChatOpenAI(
                 model=config.model,
-                temperature=config.temperature,
                 max_tokens=config.max_tokens,
                 api_key=os.getenv("OPENAI_API_KEY"),
+                **sampling,
             )
         else:
             raise ValueError(f"Unknown provider: {config.provider}")
@@ -110,7 +112,14 @@ class ModelRouter:
 
         response = await client.ainvoke(messages)
 
-        return response.content
+        # With thinking on (default for Sonnet/Opus 5.5) content is a list of blocks.
+        if isinstance(response.content, str):
+            return response.content
+        return "".join(
+            block.get("text", "")
+            for block in response.content
+            if isinstance(block, dict) and block.get("type") == "text"
+        )
 
     def get_config(self, agent: str) -> ModelConfig:
         """Get the config for a specific agent."""

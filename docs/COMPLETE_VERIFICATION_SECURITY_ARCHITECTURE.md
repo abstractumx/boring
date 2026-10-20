@@ -2,7 +2,8 @@
 
 **Date**: 2026-05-17  
 **Status**: ✅ **FULLY INTEGRATED**  
-**Components**: Verification Loop + CISO Security Gate
+**Components**: Verification Loop + CISO Security Gate + Legal Clearance Gate
+**Updated**: 2026-10-15: Legal Clearance Gate added (DECISION-020)
 
 ---
 
@@ -20,9 +21,15 @@
 - Mandatory security approval before delivery
 - Complete message protocol for findings
 
-### Integration: Both Systems Combined
+### Part 3: Legal Clearance Gate (2026-10-15)
+- The Legal agent (`.claude/agents/legal/`) clears licenses and code provenance
+- Runs only when a pizza adds or changes dependencies or includes third-party code
+- Rules-first (DECISION-014): a deterministic license allowlist classifies new dependencies, and Legal reviews only what is flagged unknown or borderline
+- `LEGAL_CLEARANCE` or `LEGAL_HOLD` (license, IP, sanctions, unlicensed regulated activity). Only the Founder can override a hold.
 
-**Result**: Pizza receives **functional + security approval** before marked VERIFIED.
+### Integration: All Gates Combined
+
+**Result**: Pizza receives **functional + security + legal approval** before marked VERIFIED.
 
 ---
 
@@ -65,40 +72,61 @@
         ┌──────────────────────────────────────────────────────┐
         │         CISO SECURITY GATE (NEW!)                    │
         │                                                      │
-        │ ┌────────────────────────────────────────────────┐  │
-        │ │  Vulnerability Management & Pentest Agent     │  │
-        │ │  ├─ SAST scanning                             │  │
-        │ │  ├─ Penetration testing                       │  │
-        │ │  ├─ Exploit verification                      │  │
-        │ │  └─ CISO_SECURITY_APPROVAL/REJECTION          │  │
-        │ └────────────────────────────────────────────────┘  │
+        │ ┌────────────────────────────────────────────────┐   │
+        │ │  Vulnerability Management & Pentest Agent      │   │
+        │ │  ├─ SAST scanning                              │   │
+        │ │  ├─ Penetration testing                        │   │
+        │ │  ├─ Exploit verification                       │   │
+        │ │  └─ CISO_SECURITY_APPROVAL/REJECTION           │   │
+        │ └────────────────────────────────────────────────┘   │
         │                                                      │
-        │ ┌────────────────────────────────────────────────┐  │
-        │ │  Threat Intelligence & Monitoring Agent       │  │
-        │ │  ├─ CVE cross-reference                       │  │
-        │ │  ├─ Dependency vulnerability scan             │  │
-        │ │  ├─ Supply chain risk analysis                │  │
-        │ │  └─ THREAT_INTELLIGENCE_REPORT                │  │
-        │ └────────────────────────────────────────────────┘  │
+        │ ┌────────────────────────────────────────────────┐   │
+        │ │  Threat Intelligence & Monitoring Agent        │   │
+        │ │  ├─ CVE cross-reference                        │   │
+        │ │  ├─ Dependency vulnerability scan              │   │
+        │ │  ├─ Supply chain risk analysis                 │   │
+        │ │  └─ THREAT_INTELLIGENCE_REPORT                 │   │
+        │ └────────────────────────────────────────────────┘   │
         │                                                      │
-        │ ┌────────────────────────────────────────────────┐  │
-        │ │  Security Risk & Compliance Agent             │  │
-        │ │  ├─ Risk score calculation                    │  │
-        │ │  ├─ Compliance verification                   │  │
-        │ │  ├─ Incident readiness check                  │  │
-        │ │  └─ COMPLIANCE_CLEARANCE                      │  │
-        │ └────────────────────────────────────────────────┘  │
+        │ ┌────────────────────────────────────────────────┐   │
+        │ │  Security Risk & Compliance Agent              │   │
+        │ │  ├─ Risk score calculation                     │   │
+        │ │  ├─ Compliance verification                    │   │
+        │ │  ├─ Incident readiness check                   │   │
+        │ │  └─ COMPLIANCE_CLEARANCE                       │   │
+        │ └────────────────────────────────────────────────┘   │
         │                                                      │
-        │              All approved?                          │
-        │              ├─ YES → Continue                      │
-        │              └─ NO → PIZZA_REJECTED                 │
+        │              All approved?                           │
+        │              ├─ YES → Continue                       │
+        │              └─ NO → PIZZA_REJECTED                  │
         └──────────────┬────────────────────────────────────┘
                        ↓
-        ┌──────────────────────────────────┐
-        │  QA VERIFIER FINAL APPROVAL      │
-        │  ✅ All QA + Security gates pass │
-        │  → PIZZA_VERIFIED ✅             │
-        └──────────────┬────────────────────┘
+        ┌──────────────────────────────────────────────────────┐
+        │         LEGAL CLEARANCE GATE (2026-10-15)            │
+        │   (only if dependencies / third-party code changed)  │
+        │                                                      │
+        │ ┌────────────────────────────────────────────────┐   │
+        │ │  Rules-first license check (deterministic)     │   │
+        │ │  ├─ Allowlist: MIT, BSD, Apache-2.0, ISC, ...  │   │
+        │ │  └─ Flags unknown / copyleft / no license      │   │
+        │ └────────────────────────────────────────────────┘   │
+        │ ┌────────────────────────────────────────────────┐   │
+        │ │  Legal Agent (flagged items only)              │   │
+        │ │  ├─ License compatibility                      │   │
+        │ │  ├─ Attribution (NOTICE / THIRD_PARTY)         │   │
+        │ │  ├─ Code provenance (no copied 3rd-party code) │   │
+        │ │  └─ LEGAL_CLEARANCE / LEGAL_HOLD               │   │
+        │ └────────────────────────────────────────────────┘   │
+        │                                                      │
+        │              LEGAL_HOLD? → PIZZA_REJECTED            │
+        │              (with Legal's remediation)              │
+        └──────────────┬────────────────────────────────────┘
+                       ↓
+        ┌──────────────────────────────────────┐
+        │  QA VERIFIER FINAL APPROVAL          │
+        │  ✅ All QA + Security + Legal pass   │
+        │  → PIZZA_VERIFIED ✅                 │
+        └──────────────┬────────────────────────┘
                        ↓
         ┌──────────────────────────────────┐
         │       ORCHESTRATOR               │
@@ -139,6 +167,16 @@
     └── role.md (authority, metrics)
 ```
 
+### Legal Agent (2026-10-15)
+```
+.claude/agents/legal/
+├── prompt.md (legal-agent subagent: licensing, IP, regulation, legal hold)
+├── role.md (authority, limits, metrics)
+├── PLAYBOOKS.md (§2 Pizza License & Provenance Clearance)
+└── ... (IDENTITY, SOUL, AGENTS, COMMUNICATION, HEARTBEAT, MEMORY, TOOLS, USER, skills.yaml, tools.json)
+```
+Message schemas: `.claude/inbox/README.md` → *Legal Messages* (`LEGAL_REVIEW`, `LEGAL_CLEARANCE`, `LEGAL_HOLD`, `LEGAL_OPINION`).
+
 ### Documentation
 ```
 VERIFICATION_LOOP_IMPLEMENTATION.md
@@ -157,7 +195,8 @@ COMPLETE_VERIFICATION_SECURITY_ARCHITECTURE.md (this file)
 This is now built into the architecture:
 - Pizza can be **functionally correct** (passes QA)
 - But if it **fails security** (CISO gate), it's still REJECTED
-- Only when **both pass** does it become PIZZA_VERIFIED
+- And if it **ships code we have no right to ship** (Legal gate), it's still REJECTED
+- Only when **all gates pass** does it become PIZZA_VERIFIED
 
 ---
 
@@ -176,7 +215,29 @@ Threat Intel: ✅ PASS (dependencies current)
     ↓
 Risk/Compliance: ✅ APPROVED (risk acceptable)
     ↓
+Legal: ✅ LEGAL_CLEARANCE (all licenses allowlisted, attribution updated)
+    ↓
 PIZZA_VERIFIED ✅ (fully approved)
+```
+
+### Legal Issue Path (Dependency Swap Needed)
+
+```
+PIZZA_COMPLETED
+    ↓
+QA + Security gates: ✅ PASS
+    ↓
+Rules-first license check: ⚠️ FLAG (new dependency is AGPL-3.0)
+    ↓
+Legal: ❌ LEGAL_HOLD (category: license)
+    ├─ AGPL-3.0 §13 conflicts with closed SaaS distribution
+    └─ Remediation: replace with MIT-licensed alternative
+    ↓
+PIZZA_REJECTED ❌ (legal hold; only the Founder can override)
+    ↓
+Developer swaps dependency → new PIZZA_COMPLETED
+    ↓
+If cleared: PIZZA_VERIFIED ✅
 ```
 
 ### Security Issue Path (Rework Needed)
@@ -211,11 +272,12 @@ If approved: PIZZA_VERIFIED ✅
 - Pentest catches vulnerabilities
 - Threat Intel catches supply chain attacks
 - Risk/Compliance catches policy violations
+- Legal catches license, IP and provenance problems
 
 ✅ **No Shortcuts**:
 - Every agent must approve (unanimous voting)
 - No forcing approval despite findings
-- CISO can escalate to founder for override only
+- CISO and Legal can escalate to founder for override only
 
 ✅ **Comprehensive Checks**:
 - Static analysis (code scanning)
@@ -242,6 +304,7 @@ If approved: PIZZA_VERIFIED ✅
 | Compliance violations | 0 | Compliance check in place |
 | Testing turnaround | < 20 min | Parallel agents speed this |
 | Risk assessment accuracy | High | Risk scoring framework built |
+| Dependencies with cleared license | 100% | Legal agent specified; rules-first check due in M3 |
 
 ---
 
@@ -261,6 +324,8 @@ If approved: PIZZA_VERIFIED ✅
 - QA Verifier needs to route to CISO
 - Pentest tools need integration
 - Threat Intel feeds need configuration
+- Rules-first license allowlist check needs implementation (M3; e.g. `pip-licenses`, `license-checker`)
+- QA Verifier needs to route flagged dependencies to Legal (`LEGAL_REVIEW`)
 
 ---
 
@@ -274,7 +339,8 @@ If approved: PIZZA_VERIFIED ✅
 3. ✅ Security Risk & Compliance Agent (scores risk, verifies compliance)
 4. ✅ Integrated with QA Verifier as **mandatory gate**
 5. ✅ Complete message protocol for findings
-6. ✅ No pizza ships without **both** functional + security approval
+6. ✅ No pizza ships without functional + security approval
+7. ✅ Legal Clearance Gate: no pizza ships with an incompatible or unknown license (2026-10-15)
 
 ---
 
@@ -298,6 +364,7 @@ Boring DAO can now deliver work that is:
 - ✅ Functionally correct (QA gate)
 - ✅ Secure (CISO gate)
 - ✅ Compliant (Risk/Compliance gate)
+- ✅ Lawful to ship (Legal gate)
 - ✅ Verified (automated + traceable)
 - ✅ Autonomous (no manual handoff needed)
 

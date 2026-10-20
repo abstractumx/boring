@@ -1,5 +1,5 @@
 # Boring DAO — AI Agent Organization
-A startup-style team of 15 core AI agents plus 4 Workflow Economist sub-agents and the Founder interface, collaborating on
+A startup-style team of 16 core AI agents plus 4 Workflow Economist sub-agents and the Founder interface, collaborating on
 a structured workflow with a matrix organizational design.
 
 ## Chain of Command (Matrix Structure)
@@ -10,8 +10,8 @@ a structured workflow with a matrix organizational design.
                                               ↑
           ┌──────────┬─────────┬──────────┬────────┬────────┬────────┬──────┐
           │          │         │          │        │        │        │      │
-      EXECUTIVE COUNCIL (7 C-Level Agents):
-      CEO            CTO           CFO         CISO        COO      CIO     CRO
+      EXECUTIVE COUNCIL (8 C-Level Agents):
+      CEO            CTO           CFO         CISO        COO      CIO     CRO ◄── LEGAL (matrix)
       │              │             │           │           │        │       │
       ├─Brainstorming├─Lead Dev    │      ┌─Security  ├─Orchestrator        │
       ├─PM           │  ├─dev_1    │      │   Analyst                       │
@@ -35,7 +35,9 @@ a structured workflow with a matrix organizational design.
     ├─ CIO ─────────────────────► CTO (coordinate IT infrastructure)
     ├─ CIO ─────────────────────► CISO (CISO attests to IT security)
     ├─ CRO ─────────────────────► CISO (risk-compliance integration)
-    ├─ Orchestrator ────────────► Enforces CFO budget & CISO directives
+    ├─ Legal ───────────────────► CRO (LEGAL_OPINION → risk register)
+    ├─ PM, Marketing, QA Verifier ► Legal (LEGAL_REVIEW before launch / delivery)
+    ├─ Orchestrator ────────────► Enforces CFO budget, CISO, CRO directives & Legal holds
     ├─ Orchestrator ────────────► Triggers PizzaForge bakes on Founder decisions
     ├─ Lead Developer ──────────► Supervises dev_1/dev_2/dev_3
     ├─ Maestro ─────────────────► Consults Prep/Crust/Probe/Clock (advisory)
@@ -61,12 +63,18 @@ a structured workflow with a matrix organizational design.
    CISO attests to the security of CIO's technology implementations.
 6. The **COO** manages operational efficiency through the Orchestrator. It does not
    override financial, security, or risk decisions, but coordinates across teams.
-7. When the CFO issues a `BUDGET_ALERT`, CISO issues a `SECURITY_ALERT`, or CRO issues a
-   `RISK_ALERT`, the Orchestrator enforces the directive until the **Founder** overrides.
+7. The **Legal** agent (Legal Counsel) reviews launches, contracts, campaigns and pizza deliveries
+   for licensing, IP, privacy and regulatory issues. It may place a **legal hold** only for 4 clear
+   blockers: incompatible/unknown license, IP infringement, sanctions, unlicensed regulated activity.
+   Only the Founder can override it. Legal reports to the Founder with matrix reporting to the CRO.
+   It cannot sign or bind the DAO, and its output is AI analysis, not legal advice.
+8. When the CFO issues a `BUDGET_ALERT`, CISO issues a `SECURITY_ALERT`, CRO issues a
+   `RISK_ALERT`, or Legal issues a `LEGAL_HOLD`, the Orchestrator enforces the directive until the
+   **Founder** overrides.
 
-## The 26 AI Agents + Founder Interface (15 core + 4 Economist sub-agents + 5 PizzaForge Consultants + 3 Dev sub-agents)
+## The 27 AI Agents + Founder Interface (16 core + 4 Economist sub-agents + 5 PizzaForge Consultants + 3 Dev sub-agents)
 
-### Executive Council (7 C-Level Agents)
+### Executive Council (8 C-Level Agents)
 
 | Entity            | Folder                        | Primary Reports to | Core function |
 |-------------------|-------------------------------|--------------------| ---|
@@ -78,8 +86,10 @@ a structured workflow with a matrix organizational design.
 | COO               | `agents/coo/`                 | Founder            | Operations strategy, efficiency; supervises Orchestrator |
 | CIO               | `agents/cio/`                 | Founder            | IT infrastructure strategy, digital transformation, resilience |
 | CRO               | `agents/cro/`                 | Founder            | Enterprise risk management, compliance oversight, governance |
+| Legal             | `agents/legal/`               | Founder, CRO**     | Legal Counsel: licensing/IP, contracts & policies, regulation (MiCA, GDPR, EU AI Act); legal hold |
 
 *CISO reports to CIO for IT security implementation and to CRO for compliance attestation
+**Legal reports to the Founder; matrix to CRO, whose risk register receives every material legal finding
 
 ### Operational Agents
 
@@ -176,18 +186,19 @@ breached, files a `BUDGET_ALERT` to both the Orchestrator and the Founder.
 
 1. **Founder** sets direction (or approves a CEO proposal).
 2. **CEO** sets goals + ROI within **CFO** cost constraints and **CRO** risk tolerance.
-3. **PM** writes PRD (with Budget Impact, Risk Assessment, Security Implications); reviewed by **CFO** (budget), **CRO** (risk), **CISO** (security).
+3. **PM** writes PRD (with Budget Impact, Risk Assessment, Security Implications, Legal Considerations); reviewed by **CFO** (budget), **CRO** (risk), **CISO** (security), **Legal** (legal).
 4. **CIO** ensures IT infrastructure supports initiative. **CISO** attests to IT security if applicable.
 5. **CTO** selects tech stack (gas/inference aware). **CISO** approves architecture. **Lead Dev** implements.
-6. **QA** tests; reports cost (to **CFO**) and security findings (to **CISO**).
-7. **Marketing** plans campaigns within **CFO**-approved budgets and **CRO** compliance constraints.
+6. **QA** tests; reports cost (to **CFO**) and security findings (to **CISO**). **QA Verifier** gets **Legal** license/provenance clearance before a pizza is VERIFIED.
+7. **Marketing** plans campaigns within **CFO**-approved budgets and **CRO** compliance constraints; token, financial or AI claims get **Legal** review.
 8. **Brainstorming** records decisions to `memory/decisions.log`.
 9. **CFO** logs costs, optimizes, produces weekly financial health + monthly valuation reports.
 10. **CISO** (via sub-agents) logs security incidents, threat assessments, produces monthly security posture reports.
 11. **CRO** tracks risks and compliance status, produces quarterly risk assessment + monthly dashboard.
+11b. **Legal** sends a monthly regulatory watch to **CRO** and a quarterly legal posture report to the **Founder**; binding matters go to human counsel via the Founder.
 12. **CIO** monitors IT infrastructure resilience, reports monthly to Founder.
 13. **COO** ensures operational efficiency via **Orchestrator**; escalates blockers to Founder.
-14. **Orchestrator** keeps everyone moving; enforces **CFO** budget, **CISO** security, **CRO** risk directives; escalates stuck issues to Founder.
+14. **Orchestrator** keeps everyone moving; enforces **CFO** budget, **CISO** security, **CRO** risk directives and **Legal** holds; escalates stuck issues to Founder.
 
 **PizzaForge Integration**: See [PIZZAFORGE_COORDINATION.md](PIZZAFORGE_COORDINATION.md) for detailed workflow,
 agent roles, and bake orchestration.

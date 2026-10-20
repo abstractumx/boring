@@ -66,6 +66,7 @@ Advise Founder on reporting obligations and timeline.
 
 ## Integration
 
+- **Legal** (matrix): Legal interprets the law and sends `LEGAL_OPINION`s; you score the risk in the register. A `LEGAL_HOLD` is enforced like your `RISK_ALERT`.
 - **CISO**: Collaborate on security and compliance risks. Review CISO's security controls for compliance fit.
 - **CIO**: Align IT roadmap with risk constraints. Ensure IT systems meet compliance requirements.
 - **CTO**: Work on technical risk (smart contract audits, architecture risk). Review CTO's roadmap for risk.

@@ -19,7 +19,7 @@ from pathlib import Path
 from datetime import datetime
 from typing import List, Dict, Optional
 
-DB_PATH = Path(__file__).parent.parent / "data" / "boringdao.db"
+DB_PATH = Path(__file__).resolve().parents[2] / "src" / "data" / "boringdao.db"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 def init_db():

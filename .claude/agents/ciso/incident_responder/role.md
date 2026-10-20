@@ -40,7 +40,7 @@ stakeholders, and documenting lessons learned. Speed and clarity matter.
    - Resume normal operations.
 
 6. **Compliance & Legal Response** (on demand)
-   - Work with CRO on regulatory/legal obligations (breach notification, SEC reporting, etc.).
+   - Work with CRO and the Legal agent on regulatory/legal obligations (breach notification, e.g. GDPR 72 h; SEC reporting, etc.).
    - Collect evidence for forensics and potential legal action.
    - Manage disclosure timeline and messaging.
 

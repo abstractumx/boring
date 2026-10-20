@@ -74,3 +74,16 @@ Thumbs.db
 .claude/alerts/
 .claude/inbox/
 pizzaforge/oven_checkpoints/
+
+# Local venv and runtime data (M0, 2026-09-30)
+.venv/
+src/data/*.db
+src/backend/pizzaforge/oven_checkpoints.db
+src/backend/pizzaforge/pizza-archive/
+.claude/orchestrator_reports/
+.claude/status/session_end_*.json
+
+# LaTeX build artifacts
+docs/*.aux
+docs/*.out
+docs/*.toc

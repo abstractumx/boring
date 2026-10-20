@@ -8,9 +8,9 @@ Runs up to 5 iterations per subtask until quality_target is met or max iteration
 import json
 import asyncio
 from typing import Optional
-from src.backend.pizzaforge.kitchen.state import KitchenState, SliceResult
-from src.backend.pizzaforge.kitchen.models import ModelRouter
-from src.backend.pizzaforge.kitchen.tools import read_files, apply_file_changes, git_commit, run_tests
+from kitchen.state import KitchenState, SliceResult
+from kitchen.models import ModelRouter
+from kitchen.tools import read_files, apply_file_changes, git_commit, run_tests
 
 
 DEV_SYSTEM_PROMPT = """You are a Dev agent in PizzaForge, an autonomous coding system.

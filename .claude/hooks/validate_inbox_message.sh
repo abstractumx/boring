@@ -9,7 +9,7 @@ if [[ ! "$CLAUDE_TOOL_INPUT_FILE_PATH" =~ \.claude/inbox/ ]]; then
 fi
 
 INBOX_FILE="$CLAUDE_TOOL_INPUT_FILE_PATH"
-BASE_DIR="/Users/ss777/Desktop/template-setup"
+BASE_DIR="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 
 # Check file exists
 if [ ! -f "$INBOX_FILE" ]; then

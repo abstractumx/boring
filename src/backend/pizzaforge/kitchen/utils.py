@@ -4,7 +4,7 @@ Utils — Iron Triangle scoring and After Bake Report (AAR) formatting.
 
 from datetime import datetime
 from typing import Optional
-from src.backend.pizzaforge.kitchen.state import KitchenState, SliceResult
+from kitchen.state import KitchenState, SliceResult
 
 
 def score_iron_triangle(

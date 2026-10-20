@@ -5,7 +5,7 @@ Ensures quality doesn't drop below threshold. Reviews testing strategy,
 code quality metrics. Prevents rushing to meet deadlines at expense of quality.
 """
 
-from src.backend.pizzaforge.kitchen.models import ModelRouter
+from kitchen.models import ModelRouter
 
 
 CRUST_SYSTEM_PROMPT = """You are Crust, the quality guardian for PizzaForge bakes.

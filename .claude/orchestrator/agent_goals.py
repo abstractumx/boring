@@ -254,6 +254,31 @@ DEFAULT_AGENT_GOALS = {
             "Risk mitigation effectiveness %",
             "Zero compliance violations"
         ]
+    },
+    "legal": {
+        "objectives": [
+            "Lawful delivery: licensing, IP and regulatory clearance",
+            "Contracts, policies and entity structure",
+            "Regulatory interpretation for CRO compliance calendar"
+        ],
+        "continuous_work": [
+            "Review LEGAL_REVIEW requests (launches, contracts, campaigns)",
+            "Clear dependency licenses and code provenance per pizza",
+            "Monthly regulatory watch to CRO",
+            "Escalate binding matters to Founder"
+        ],
+        "decision_authority": [
+            "Legal hold on 4 blocker categories (license, IP, sanctions, unlicensed regulated activity)",
+            "Require legal review before launches and contracts",
+            "Escalation authority to Founder",
+            "Cannot sign, file or bind the DAO"
+        ],
+        "success_metrics": [
+            "100% releases and contracts legally cleared",
+            "100% dependencies with cleared license",
+            "Zero post-release legal surprises",
+            "Routine review < 24h, hold decision < 4h"
+        ]
     }
 }
 
@@ -265,6 +290,6 @@ def get_agent_goals(agent_id: str) -> AgentGoals:
 
 if __name__ == "__main__":
     # Print goals for all agents
-    for agent_id in ["ceo", "cto", "cfo", "ciso", "cro"]:
+    for agent_id in ["ceo", "cto", "cfo", "ciso", "cro", "legal"]:
         goals = get_agent_goals(agent_id)
         print(goals)

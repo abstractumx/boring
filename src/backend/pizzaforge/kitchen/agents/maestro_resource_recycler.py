@@ -11,6 +11,7 @@ Reduces token cost by 15-40% on repeat features.
 """
 
 import json
+from kitchen.paths import ARCHIVE_DIR
 from pathlib import Path
 from typing import List, Dict, Optional, Tuple
 from datetime import datetime
@@ -248,7 +249,7 @@ if __name__ == "__main__":
         }
     }
 
-    archive_dir = Path("pizzaforge/pizza-archive")
+    archive_dir = ARCHIVE_DIR
     result = maestro_search_and_recycle(test_state, archive_dir)
 
     print(f"\n✓ Recycling result: {result}")

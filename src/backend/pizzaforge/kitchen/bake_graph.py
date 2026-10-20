@@ -8,10 +8,10 @@ import asyncio
 from typing import Literal
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import Send
-from src.backend.pizzaforge.kitchen.state import KitchenState, create_initial_kitchen_state
-from src.backend.pizzaforge.kitchen.models import ModelRouter
-from src.backend.pizzaforge.kitchen.dao_bridge.bridge import DAOBridge
-from src.backend.pizzaforge.kitchen.agents import (
+from kitchen.state import KitchenState, create_initial_kitchen_state
+from kitchen.models import ModelRouter
+from kitchen.dao_bridge.bridge import DAOBridge
+from kitchen.agents import (
     maestro_node,
     prep_node,
     crust_node,
@@ -21,11 +21,12 @@ from src.backend.pizzaforge.kitchen.agents import (
     spawn_devs_node,
     merge_work_node,
 )
-from src.backend.pizzaforge.kitchen.utils import score_iron_triangle, format_aar
-from src.backend.pizzaforge.kitchen.hooks import HooksRegistry
-from src.backend.pizzaforge.kitchen.pizza_archive import search_recycled_resources, format_recycled_context
-from src.backend.bridge.bridge import send_pizza_status, send_pizza_completed, get_pizza_cancellation
+from kitchen.utils import score_iron_triangle, format_aar
+from kitchen.hooks import HooksRegistry
+from kitchen.pizza_archive import search_recycled_resources, format_recycled_context
+from bridge.bridge import send_pizza_status, send_pizza_completed, get_pizza_cancellation
 from pathlib import Path
+from kitchen.paths import PIZZAFORGE_DIR, ARCHIVE_DIR
 
 
 class BakeGraph:
@@ -101,7 +102,7 @@ class BakeGraph:
 
         # Inject recycled resources context before baking
         project_objective = state.get("recipe", {}).get("project_objective", "")
-        pizzaforge_dir = Path(state["pizza_dir"]).parent.parent
+        pizzaforge_dir = PIZZAFORGE_DIR
         matches = search_recycled_resources(project_objective, pizzaforge_dir)
         if matches:
             state["recycled_context"] = format_recycled_context(matches)
@@ -323,7 +324,7 @@ class BakeGraph:
 
     async def _dao_report(self, state: KitchenState) -> dict:
         """Report bake completion back to Economist."""
-        from src.backend.pizzaforge.kitchen.dao_bridge.bridge import BakeReport
+        from kitchen.dao_bridge.bridge import BakeReport
 
         report: BakeReport = {
             "pizza_id": self.pizza_id,
@@ -357,7 +358,7 @@ class BakeGraph:
                 "files_changed": sum(len(r.get("files_changed", [])) for r in slice_results),
                 "tests_added": 0,
                 "coverage_increase": "0%",
-                "archive_path": f"pizzaforge/pizza-archive/{self.pizza_id}",
+                "archive_path": str(ARCHIVE_DIR / self.pizza_id),
                 "completeness_pct": 100,
                 "reusable_components": [],
                 "approved_budget": state.get("recipe", {}).get("ingredient_budget", 0),
@@ -374,7 +375,7 @@ class BakeGraph:
         This node runs AFTER dao_report and BEFORE the conditional route, ensuring that
         status is correctly set to "done" on the happy path (so PIZZA_COMPLETED is sent).
         """
-        from src.backend.pizzaforge.kitchen.pizza_lifecycle import LifecycleState
+        from kitchen.pizza_lifecycle import LifecycleState
 
         slice_results = state.get("slice_results", [])
 

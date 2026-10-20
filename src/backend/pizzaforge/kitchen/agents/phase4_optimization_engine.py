@@ -11,18 +11,19 @@ Produces optimized bake plan with cost savings and success probability.
 """
 
 import json
+from kitchen.paths import ARCHIVE_DIR
 from pathlib import Path
 from typing import Dict, List, Optional
 from datetime import datetime
 
-from src.backend.pizzaforge.kitchen.agents.maestro_iron_triangle_calibration import calibrate_iron_triangle
-from src.backend.pizzaforge.kitchen.agents.ninja_turtle_assignment_optimizer import (
+from kitchen.agents.maestro_iron_triangle_calibration import calibrate_iron_triangle
+from kitchen.agents.ninja_turtle_assignment_optimizer import (
     assign_turtles_to_slices,
     estimate_parallel_time,
     print_assignment_report,
 )
-from src.backend.pizzaforge.kitchen.agents.maestro_resource_recycler import maestro_search_and_recycle
-from src.backend.pizzaforge.kitchen.agents.maestro_bake_predictor import maestro_predict, generate_prediction_report
+from kitchen.agents.maestro_resource_recycler import maestro_search_and_recycle
+from kitchen.agents.maestro_bake_predictor import maestro_predict, generate_prediction_report
 
 
 def run_phase4_optimization(
@@ -195,7 +196,7 @@ if __name__ == "__main__":
         ],
     }
 
-    archive_dir = Path("pizzaforge/pizza-archive")
+    archive_dir = ARCHIVE_DIR
     result = run_phase4_optimization(test_state, archive_dir)
 
     print(f"\n✓ Optimization complete!")

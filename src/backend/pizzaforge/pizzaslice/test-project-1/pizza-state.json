@@ -2,7 +2,7 @@
   "pizza_id": "Pizza+test-pro",
   "project_name": "test-project",
   "bake_count": 4,
-  "pizza_dir": "/Users/ss777/Desktop/template-setup/pizzaforge/pizzaslice/test-project-1",
+  "pizza_dir": "pizzaslice/test-project-1",
   "recipe": {
     "ingredient_budget": 50000,
     "max_bake_time": 3600,

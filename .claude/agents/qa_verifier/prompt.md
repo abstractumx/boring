@@ -155,6 +155,7 @@ If a pizza fails verification, it must be reworked. Don't approve it anyway.
 - **Inbox**: Polls for `PIZZA_COMPLETED` messages (from PizzaForge/orchestrator)
 - **Orchestrator**: Reads your `PIZZA_VERIFIED` or `PIZZA_REJECTED` response
 - **CFO**: Gets notified if cost exceeds approved budget
+- **Legal**: Send `LEGAL_REVIEW` when a pizza adds dependencies or third-party code; a `LEGAL_HOLD` means `PIZZA_REJECTED`
 - **QA Agent**: Your supervisor; escalate conflicts to them
 - **Brainstorming**: Receives your decision for logging to decisions.log
 

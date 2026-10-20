@@ -1,0 +1,46 @@
+"""Shared pytest fixtures. No test may call a real LLM or touch the real .claude/ runtime dirs."""
+
+import json
+
+import pytest
+
+
+class FakeRouter:
+    """Drop-in for kitchen.models.ModelRouter: returns canned replies per agent, records calls."""
+
+    def __init__(self, replies: dict | None = None):
+        self.replies = replies or {}
+        self.calls: list[tuple[str, str, str]] = []
+
+    async def call(self, agent: str, system: str, user_message: str, dry_run: bool = False) -> str:
+        self.calls.append((agent, system, user_message))
+        reply = self.replies.get(agent, "")
+        return reply if isinstance(reply, str) else json.dumps(reply)
+
+
+@pytest.fixture
+def fake_router():
+    return FakeRouter
+
+
+@pytest.fixture(autouse=True)
+def _no_real_api_keys(monkeypatch):
+    """Guarantee tests can't spend money: any real client gets a bogus key."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-not-a-real-key")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _isolate_dao_dirs(monkeypatch, tmp_path):
+    """Redirect every module-level inbox/alerts path to a temp dir (never write the real bus)."""
+    inbox, alerts = tmp_path / "inbox", tmp_path / "alerts"
+    inbox.mkdir()
+    alerts.mkdir()
+    import bridge.bridge as inbox_bridge
+    from kitchen.agents import maestro_budget_negotiation as budget
+    monkeypatch.setattr(inbox_bridge, "INBOX_DIR", inbox)
+    monkeypatch.setattr(budget, "INBOX_DIR", inbox)
+    monkeypatch.setattr(budget, "ALERTS_DIR", alerts)
+    for var, value in (("DAO_INBOX_DIR", inbox), ("DAO_ALERTS_DIR", alerts)):
+        monkeypatch.setenv(var, str(value))
+    return inbox, alerts

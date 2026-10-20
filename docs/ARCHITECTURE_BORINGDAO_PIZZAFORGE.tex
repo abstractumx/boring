@@ -1,0 +1,1673 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usepackage{tikzlings}
+\usetikzlibrary{positioning,arrows.meta,trees,shapes,calc,shadows,decorations.pathreplacing}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+% Define colors
+\definecolor{boringdao}{RGB}{41,128,185}
+\definecolor{pizzaforge}{RGB}{230,126,34}
+\definecolor{accent1}{RGB}{46,204,113}
+\definecolor{accent2}{RGB}{155,89,182}
+\definecolor{accent3}{RGB}{231,76,60}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{BoringDAO \& PizzaForge Architecture}
+\lhead{Engineering Documentation}
+\cfoot{Page \thepage{} of \pageref{LastPage}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=boringdao,
+    filecolor=boringdao,
+    urlcolor=boringdao,
+    pdftitle={BoringDAO and PizzaForge Architecture},
+    pdfauthor={BoringDAO Engineering},
+    pdfsubject={System Architecture and Organization}
+}
+
+\title{\huge BoringDAO and PizzaForge \\ System Architecture and Organization}
+\author{BoringDAO Engineering Documentation}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This document describes the complete architecture of the BoringDAO + PizzaForge system: a two-layer, agent-driven software engineering platform. BoringDAO is the governance and decision-making layer (15+ AI agents organized in a matrix structure with executive oversight and budgetary controls), while PizzaForge is the execution layer (a parallelized coding factory using LangGraph and multi-agent orchestration). The two systems are connected via an asynchronous JSON message bridge with governance enforcement, enabling autonomous development cycles from decision to verified delivery.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+\section{Executive Summary}
+
+BoringDAO and PizzaForge are two complementary systems working in tandem:
+
+\begin{itemize}
+    \item \textbf{BoringDAO} is a governance and decision-making organization composed of 15+ AI agents arranged in a matrix hierarchy (Founder → Executive Council of 7 C-level agents → operational agents → sub-agent layers). It manages strategy, budgets, security, risk, and project prioritization. The organization enforces strict financial oversight (100K token/day budget cap with mandatory cost approval for actions exceeding 5,000 tokens), security veto authority, and risk management.
+
+    \item \textbf{PizzaForge} is an autonomous software development factory built on LangGraph, staffed by 6+ specialist agents (Maestro, Prep, Crust, Probe, Clock, and parallel Dev agents) plus quality/security gates. It accepts development requests, parallelizes work across multiple concurrent developers, and delivers tested, verified code back to BoringDAO.
+
+    \item \textbf{The Bridge} is an asynchronous JSON message protocol (inbox-based, polled every 5 minutes) that connects the two systems. BoringDAO issues `DAO_DECISION` messages with project scope and budget/time/quality targets (``recipes''). The Orchestrator daemon reads these, creates isolated development environments (git worktrees called ``pizzas''), and instructs PizzaForge to bake (execute the development cycle). Throughout the bake, governance enforcement daemons (CFO, CISO, CRO) monitor spending, security, and timeline compliance. Upon completion, QA Verifier and CISO Security Gate perform verification and security scanning (three security sub-agents must unanimously approve). Results are reported back to BoringDAO, and completed code is archived in a git-first system (delivered/recycled/trashed branches).
+\end{itemize}
+
+The design prioritizes \emph{throughput}, \emph{control}, and \emph{safety}: parallelization of dev work, strict governance oversight at every stage, and multi-gate verification before code leaves PizzaForge.
+
+\newpage
+
+% ============================================================================
+\section{BoringDAO Architecture}
+
+\subsection{Overview and Organizational Structure}
+
+BoringDAO is a 15+ agent organization with a matrix hierarchy, human oversight (the Founder), and strict authority chains. The organization is structured in layers:
+
+\begin{enumerate}
+    \item \textbf{The Founder} (human, ultimate authority and decision-maker)
+    \item \textbf{Executive Council} (7 C-level agents, report to Founder, executive functions)
+    \item \textbf{Operational Agents} (report to executive council, conduct day-to-day work)
+    \item \textbf{Sub-agent Layers} (specialized roles under executive agents)
+\end{enumerate}
+
+\subsection{Organizational Hierarchy - Option 1: Functional Grouping}
+
+The organization is best understood through three functional domains, each led by executives:
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95,
+    box/.style={draw, thick, rounded corners, minimum width=2.8cm, minimum height=0.7cm, text centered, font=\small\bfseries},
+    title/.style={draw=none, font=\large\bfseries},
+    item/.style={draw, thick, minimum width=2.5cm, minimum height=0.6cm, text centered, font=\small},
+    ->,>=Latex,
+    very thick
+]
+
+% FOUNDER
+\node [title, accent3] (founder_title) at (5, 10) {FOUNDER: Sebastiano};
+\node [box, fill=accent3!40, very thick, minimum width=3.5cm] (founder) at (5, 9) {Ultimate Authority \& Override};
+
+% THREE DOMAINS
+\node [title, boringdao] (gov_title) at (1.5, 8) {GOVERNANCE};
+\node [title, pizzaforge] (exec_title) at (5, 8) {OPERATIONS};
+\node [title, accent1] (exec_title2) at (8.5, 8) {EXECUTION};
+
+% GOVERNANCE DOMAIN
+\node [box, fill=boringdao!30] (ceo) at (0.5, 6.5) {CEO};
+\node [item, fill=boringdao!15] (brainstorm) at (0.5, 5.5) {Brainstorming};
+\node [item, fill=boringdao!15] (pm) at (0.5, 4.7) {PM};
+\node [item, fill=boringdao!15] (marketing) at (0.5, 3.9) {Marketing};
+
+\node [box, fill=boringdao!30] (cto) at (2.5, 6.5) {CTO};
+\node [item, fill=boringdao!15] (lead_dev) at (2.5, 5.5) {Lead Dev};
+\node [item, fill=boringdao!15, font=\tiny] (dev1) at (1.8, 4.5) {dev\_1};
+\node [item, fill=boringdao!15, font=\tiny] (dev2) at (2.5, 4.5) {dev\_2};
+\node [item, fill=boringdao!15, font=\tiny] (dev3) at (3.2, 4.5) {dev\_3};
+
+% OPERATIONS DOMAIN
+\node [box, fill=pizzaforge!30] (cfo) at (5, 6.5) {CFO};
+\node [item, fill=pizzaforge!15] (budget) at (5, 5.5) {Budget Enforcement};
+
+\node [box, fill=pizzaforge!30] (coo) at (5, 3.9) {COO};
+\node [item, fill=pizzaforge!15] (orch) at (5, 3) {Orchestrator};
+
+\node [box, fill=pizzaforge!30] (cio) at (5, 1.8) {CIO};
+\node [item, fill=pizzaforge!15] (it) at (5, 0.8) {IT Strategy};
+
+% EXECUTION DOMAIN
+\node [box, fill=accent1!30] (ciso) at (7.5, 6.5) {CISO};
+\node [item, fill=accent1!15, font=\tiny] (sec_ana) at (6.5, 5.5) {Security Analyst};
+\node [item, fill=accent1!15, font=\tiny] (sec_arch) at (7.5, 5.5) {Security Architect};
+\node [item, fill=accent1!15, font=\tiny] (inc_resp) at (8.5, 5.5) {Incident Responder};
+\node [item, fill=accent1!15, font=\tiny] (grc) at (9.5, 5.5) {GRC Specialist};
+
+\node [box, fill=accent1!30] (cro) at (9.5, 6.5) {CRO};
+\node [item, fill=accent1!15] (risk) at (9.5, 5.5) {Risk \& Compliance};
+
+\node [box, fill=accent1!30] (weco) at (7.5, 3.9) {Workflow Economist};
+\node [item, fill=accent1!15, font=\tiny] (res_alloc) at (6.5, 3) {Resource Allocator};
+\node [item, fill=accent1!15, font=\tiny] (qual_guard) at (7.5, 3) {Quality Guardian};
+\node [item, fill=accent1!15, font=\tiny] (bottleneck) at (8.5, 3) {Bottleneck Diag.};
+\node [item, fill=accent1!15, font=\tiny] (forecast) at (9.5, 3) {Forecaster};
+
+% Connections
+\draw (founder) -- (ceo);
+\draw (founder) -- (cto);
+\draw (founder) -- (cfo);
+\draw (founder) -- (ciso);
+\draw (founder) -- (cro);
+\draw (founder) -- (coo);
+\draw (founder) -- (cio);
+
+% Legend
+\node [font=\tiny, text width=10cm, text centered] at (5, -0.5) {
+    \textbf{View:} Functional grouping shows HOW the organization is structured by role and responsibility.
+};
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{Key Insight:} Three functional pillars report directly to Founder: \textbf{Governance} (strategy \& oversight), \textbf{Operations} (efficiency \& execution), \textbf{Execution} (delivery \& security).
+
+\newpage
+
+\subsection{Organizational Hierarchy - Option 2: Layered Matrix View}
+
+Understanding the organization by layers shows clear hierarchical levels and spans of control:
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9,
+    level1/.style={draw=boringdao, very thick, fill=boringdao!20, minimum width=12cm, minimum height=1cm, text centered},
+    level2/.style={draw=accent1, thick, fill=accent1!20, minimum width=12cm, minimum height=1.2cm, text centered},
+    level3/.style={draw=accent2, thick, fill=accent2!20, minimum width=12cm, minimum height=1.5cm, text centered},
+    exec_box/.style={draw, thick, rounded corners, fill=white, minimum width=1.8cm, text centered, font=\small\bfseries},
+    agent_box/.style={draw, thick, fill=white, minimum width=1.6cm, text centered, font=\tiny},
+    ->,>=Latex,
+    very thick
+]
+
+% LAYER 1: FOUNDER
+\node [level1] (l1) at (6, 9) {\Large \textbf{LAYER 1: FOUNDER} (Ultimate Authority)};
+
+% LAYER 2: EXECUTIVE COUNCIL (7 C-Level)
+\node [level2] (l2_title) at (6, 7.5) {\large \textbf{LAYER 2: EXECUTIVE COUNCIL} (7 C-Level Executives)};
+\node [exec_box] (e_ceo) at (1, 6.8) {CEO};
+\node [exec_box] (e_cto) at (2.2, 6.8) {CTO};
+\node [exec_box] (e_cfo) at (3.4, 6.8) {CFO};
+\node [exec_box] (e_ciso) at (4.6, 6.8) {CISO};
+\node [exec_box] (e_cro) at (5.8, 6.8) {CRO};
+\node [exec_box] (e_coo) at (7, 6.8) {COO};
+\node [exec_box] (e_cio) at (8.2, 6.8) {CIO};
+
+% Authority labels
+\node [font=\tiny, text width=1.6cm, text centered] at (3.4, 6.2) {\textcolor{accent3}{\textbf{Financial Veto}}};
+\node [font=\tiny, text width=1.6cm, text centered] at (4.6, 6.2) {\textcolor{accent3}{\textbf{Security Veto}}};
+\node [font=\tiny, text width=1.6cm, text centered] at (5.8, 6.2) {\textcolor{accent3}{\textbf{Risk Veto}}};
+
+% LAYER 3: OPERATIONAL AGENTS
+\node [level3] (l3_title) at (6, 4.5) {\large \textbf{LAYER 3: OPERATIONAL AGENTS} (15+ Agents)};
+
+\node [agent_box] at (0.5, 3.5) {Brainstorming};
+\node [agent_box] at (1, 3) {PM};
+\node [agent_box] at (1.5, 3.5) {Marketing};
+\node [agent_box] at (2, 3) {Workflow Econ.};
+
+\node [agent_box] at (3, 3.5) {Lead Dev};
+\node [agent_box] at (3.5, 3) {dev\_1-3};
+
+\node [agent_box] at (4.5, 3.5) {Budget Enf.};
+
+\node [agent_box] at (5.5, 3.5) {Sec. Analyst};
+\node [agent_box] at (6, 3) {Sec. Arch.};
+\node [agent_box] at (6.5, 3.5) {Inc. Resp.};
+\node [agent_box] at (7, 3) {GRC Spec.};
+
+\node [agent_box] at (7.8, 3.5) {Orchestrator};
+
+\node [agent_box] at (8.5, 3.5) {IT Strategy};
+
+\node [agent_box] at (9.3, 3.5) {Risk \& Compl.};
+
+\node [agent_box] at (9.8, 3) {4 Sub-agents};
+
+% Arrows showing reporting
+\draw (e_ceo) -- (0.5, 3.8);
+\draw (e_cto) -- (3.2, 3.8);
+\draw (e_cfo) -- (4.5, 3.8);
+\draw (e_ciso) -- (6.2, 3.8);
+\draw (e_cro) -- (9.3, 3.8);
+\draw (e_coo) -- (7.8, 3.8);
+\draw (e_cio) -- (8.5, 3.8);
+
+% Legend
+\node [font=\tiny, text width=10cm, text centered] at (6, 1) {
+    \textbf{View:} Layered matrix shows hierarchical levels. Layer 1 (Founder) → Layer 2 (7 Executives with veto authority) → Layer 3 (15+ operational agents).
+};
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{Key Insight:} Clear separation of layers: \textbf{Authority} (Founder) → \textbf{Governance} (Executive Council with vetoes) → \textbf{Execution} (Operational Agents). Maximum span of control: 7 executives per layer.
+
+\newpage
+
+\subsection{Organizational Hierarchy - Option 3: Radial Hub Diagram}
+
+The organization radiates from the Founder, showing distributed authority and clear agent domains:
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95,
+    founder_node/.style={draw=accent3, very thick, fill=accent3!30, circle, minimum size=1.5cm, text centered, font=\bfseries},
+    exec_node/.style={draw=boringdao, thick, fill=boringdao!20, circle, minimum size=1.2cm, text centered, font=\small\bfseries},
+    ops_node/.style={draw=accent1, thick, fill=accent1!15, rectangle, minimum width=1.4cm, minimum height=0.5cm, text centered, font=\tiny},
+    sub_node/.style={draw=accent2, thick, fill=accent2!10, rectangle, minimum width=1.2cm, minimum height=0.4cm, text centered, font=\tiny},
+    ->,>=Latex,
+    very thick
+]
+
+% FOUNDER (CENTER)
+\node [founder_node] (founder) at (6, 6) {FOUNDER};
+
+% 7 EXECUTIVES (RADIATING)
+\node [exec_node] (ceo) at (2, 9) {CEO};
+\node [exec_node] (cto) at (1, 6.5) {CTO};
+\node [exec_node] (cfo) at (2, 3) {CFO};
+\node [exec_node] (ciso) at (6, 2) {CISO};
+\node [exec_node] (cro) at (10, 3) {CRO};
+\node [exec_node] (coo) at (11, 6.5) {COO};
+\node [exec_node] (cio) at (10, 9) {CIO};
+
+% CONNECTIONS: Founder to Executives
+\draw (founder) -- (ceo);
+\draw (founder) -- (cto);
+\draw (founder) -- (cfo);
+\draw (founder) -- (ciso);
+\draw (founder) -- (cro);
+\draw (founder) -- (coo);
+\draw (founder) -- (cio);
+
+% OPERATIONAL AGENTS under each executive
+
+% CEO branch
+\node [ops_node] (brainstorm) at (0.8, 10.5) {Brainstorming};
+\node [ops_node] (pm) at (2, 10.8) {PM};
+\node [ops_node] (marketing) at (3.2, 10.5) {Marketing};
+\node [ops_node] (weco) at (2, 9.8) {Workflow Econ.};
+\node [sub_node] (res_alloc) at (0.8, 9) {Res. Alloc.};
+\node [sub_node] (qual_gua) at (1.8, 9) {Qual. Guard.};
+\node [sub_node] (bottl) at (2.8, 9) {Bottleneck};
+\node [sub_node] (forec) at (3.8, 9) {Forecaster};
+\draw (ceo) -- (brainstorm);
+\draw (ceo) -- (pm);
+\draw (ceo) -- (marketing);
+\draw (ceo) -- (weco);
+\draw (weco) -- (res_alloc);
+\draw (weco) -- (qual_gua);
+\draw (weco) -- (bottl);
+\draw (weco) -- (forec);
+
+% CTO branch
+\node [ops_node] (lead_dev) at (0.5, 7.5) {Lead Dev};
+\node [sub_node] (dev1) at (-0.3, 6.3) {dev\_1};
+\node [sub_node] (dev2) at (0.5, 6.3) {dev\_2};
+\node [sub_node] (dev3) at (1.3, 6.3) {dev\_3};
+\draw (cto) -- (lead_dev);
+\draw (lead_dev) -- (dev1);
+\draw (lead_dev) -- (dev2);
+\draw (lead_dev) -- (dev3);
+
+% CFO branch
+\node [ops_node] (budget) at (0.8, 1.5) {Budget Enf.};
+\draw (cfo) -- (budget);
+
+% CISO branch
+\node [ops_node] (sec_ana) at (4.5, 0.8) {Sec. Analyst};
+\node [ops_node] (sec_arc) at (6, 0.5) {Sec. Architect};
+\node [ops_node] (inc_res) at (7.5, 0.8) {Incident Resp.};
+\node [ops_node] (grc_spec) at (9, 1.2) {GRC Specialist};
+\draw (ciso) -- (sec_ana);
+\draw (ciso) -- (sec_arc);
+\draw (ciso) -- (inc_res);
+\draw (ciso) -- (grc_spec);
+
+% CRO branch
+\node [ops_node] (risk) at (10.8, 1.5) {Risk \& Compl.};
+\draw (cro) -- (risk);
+
+% COO branch
+\node [ops_node] (orch) at (11.5, 7.5) {Orchestrator};
+\draw (coo) -- (orch);
+
+% CIO branch
+\node [ops_node] (it_strat) at (10.8, 10.5) {IT Strategy};
+\draw (cio) -- (it_strat);
+
+% Legend
+\node [font=\tiny, text width=10cm, text centered] at (6, -1) {
+    \textbf{View:} Radial hub shows Founder at center with 7 executives radiating outward, each with their operational agents. Clear domains and authority distribution.
+};
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{Key Insight:} Founder is the hub, 7 executives radiate equally from center (no hierarchy among them), each has domain agents. Visual balance shows distributed authority without hidden layers.
+
+\subsection{Executive Council and Authority}
+
+\begin{longtable}{|l|l|l|l|}
+\hline
+\textbf{Role} & \textbf{Reports To} & \textbf{Core Responsibility} & \textbf{Authority/Veto} \\
+\hline
+\endhead
+CEO & Founder & Strategy, goal-setting, team oversight & Approves PM/Marketing priorities \\
+\hline
+CTO & Founder & Technical architecture, tech stack, gas optimization & Oversees Lead Dev \\
+\hline
+CFO & Founder & Budget management, financial oversight & \textbf{Financial veto} ($>$5K tokens) \\
+\hline
+CISO & CIO, CRO (matrix) & Security policy, threat modeling, incident response & \textbf{Security veto} (architecture, deployment) \\
+\hline
+COO & Founder & Operational efficiency, Orchestrator supervision & Ensures workflow efficiency \\
+\hline
+CIO & Founder & IT infrastructure strategy, digital transformation & Oversees CISO (IT security) \\
+\hline
+CRO & Founder & Enterprise risk management, compliance, governance & \textbf{Risk veto} (high-risk decisions) \\
+\hline
+Orchestrator & COO & Task scheduling, message routing, governance enforcement & Enforces CFO/CISO/CRO directives \\
+\hline
+Lead Dev & CTO & Smart contract implementation, gas cost reporting & Supervises dev\_1, dev\_2, dev\_3 \\
+\hline
+PM & CEO (matrix CFO, CISO) & Product requirements, feature specs, roadmap & Coordinates with finance/security \\
+\hline
+Marketing & CEO (matrix CFO) & Campaigns, awareness, adoption & Works within CFO-approved budgets \\
+\hline
+QA & CTO (matrix CISO) & Testing, security verification, quality gates & Reports findings to CISO \\
+\hline
+Brainstorming & CEO & Memory keeper, decision log curator & Records decisions for future reference \\
+\hline
+Workflow Economist & CEO (matrix CFO) & Iron Triangle optimization (Cost/Time/Done) & Negotiates resource allocation \\
+\hline
+\end{longtable}
+
+\subsection{Rules of Authority}
+
+BoringDAO operates under a strict set of authority rules to ensure governance and prevent conflicts:
+
+\begin{enumerate}
+    \item \textbf{Founder Override:} The Founder (Sebastiano) has ultimate authority and can override any decision made by any agent. Escalations and milestones go to the Founder for final approval.
+
+    \item \textbf{CFO Financial Veto:} The CFO has financial veto over any action estimated to exceed 5,000 tokens. This veto can only be overridden by the Founder. The CFO enforces a daily token budget of 100,000 tokens across the entire organization.
+
+    \item \textbf{CISO Security Veto:} The CISO has security veto authority over technical decisions and system architecture. The CISO reports to both the CIO (IT security) and CRO (compliance oversight). This veto can only be overridden by the Founder.
+
+    \item \textbf{CRO Risk Veto:} The CRO has risk veto authority over decisions with unacceptable regulatory, legal, or enterprise risk exposure. The CRO can escalate critical risks directly to the Founder.
+
+    \item \textbf{Legal Hold:} The Legal agent (Legal Counsel, matrix to the CRO) reviews launches, contracts, campaigns and pizza deliveries for licensing, IP, privacy and regulatory issues. It may place a legal hold only for an incompatible or unknown license, likely IP infringement, a sanctioned party or jurisdiction, or an unlicensed regulated activity. Only the Founder can override a legal hold. Legal cannot sign or bind the DAO, and its output is AI analysis, not legal advice.
+
+    \item \textbf{CIO Infrastructure Strategy:} The CIO sets IT infrastructure strategy and oversees digital transformation. The CISO attests to the security of all CIO implementations.
+
+    \item \textbf{COO Operational Efficiency:} The COO manages day-to-day operational efficiency via the Orchestrator but does not override CFO, CISO, or CRO decisions.
+
+    \item \textbf{Orchestrator Enforcement:} The Orchestrator enforces all CFO budget alerts, CISO security alerts, and CRO risk alerts. These enforcement directives remain active until the Founder issues an override.
+\end{enumerate}
+
+\subsection{Cost-Consultation Protocol}
+
+Any action estimated to exceed 5,000 tokens triggers a mandatory cost-approval workflow:
+
+\begin{enumerate}
+    \item \textbf{Estimation:} An agent (typically a developer or task planner) estimates the token cost of a proposed action.
+    \item \textbf{Request:} If estimated cost $>$ 5,000 tokens, the agent writes a `COST_ESTIMATE_REQUEST` message to the CFO via the inbox.
+    \item \textbf{CFO Review:} The CFO responds within 5 minutes with either:
+    \begin{itemize}
+        \item `COST_APPROVAL`: Approved cost; agent proceeds.
+        \item `COST_DENIAL`: Denied; CFO suggests cheaper alternative (e.g., switch to cheaper model, reduce scope, parallelize differently).
+    \end{itemize}
+    \item \textbf{Agent Decision:} Agent either proceeds (if approved), applies the CFO's suggested alternative, or escalates to the Founder via alerts if they believe the cost is justified.
+\end{enumerate}
+
+This protocol is \emph{blocking}: agents must wait for CFO response before proceeding with high-cost actions.
+
+\subsection{Budget Model and Resource Allocation}
+
+\begin{itemize}
+    \item \textbf{Daily Token Cap:} 100,000 tokens per UTC day, org-wide. When 75\% of the cap is reached, the CFO issues a warning advisory. At 100\%, the CFO issues a `BUDGET_ALERT` and pauses non-critical work.
+
+    \item \textbf{Model Tiers:} The organization uses tiered models to optimize costs:
+    \begin{itemize}
+        \item \textbf{Claude Opus:} Premium model for architecture decisions, security reviews, financial modeling, and strategic planning. ~10 tokens per inference.
+        \item \textbf{Claude Sonnet:} Standard model for feature development, PRD writing, testing, and campaigns. ~5 tokens per inference.
+        \item \textbf{Claude Haiku:} Economy model for status pings, routine summaries, logging, and lightweight tasks. ~1 token per inference.
+    \end{itemize}
+
+    \item \textbf{Blockchain Gas Costs:} Smart contract deployments incur Solana network gas costs (estimated at ~0.01 USD per small transaction, approximately 99.99\% cheaper than Ethereum).
+
+    \item \textbf{Reporting Cadence:}
+    \begin{itemize}
+        \item Daily orchestrator status reports to Founder
+        \item Weekly financial health reports from CFO
+        \item Monthly valuation reports
+    \end{itemize}
+\end{itemize}
+
+\subsection{Decision-Making Framework}
+\label{sec:decision_framework}
+
+BoringDAO uses a structured, matrix-based decision-making framework that distributes authority while maintaining strict governance controls:
+
+\subsubsection*{Decision-Making Swimlane Process}
+
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.95,
+    every node/.style={font=\small},
+    process/.style={draw=boringdao, thick, fill=boringdao!10, minimum width=1.3cm, minimum height=0.6cm, text centered},
+    decision/.style={draw=accent1, thick, fill=accent1!10, diamond, aspect=2, minimum width=1.2cm},
+    gate/.style={draw=accent3, thick, fill=accent3!20, minimum width=1.3cm, minimum height=0.6cm, text centered},
+    outcome_yes/.style={draw=accent1, thick, fill=accent1!30, minimum width=1cm, minimum height=0.5cm, text centered},
+    outcome_no/.style={draw=accent3, thick, fill=accent3!30, minimum width=1cm, minimum height=0.5cm, text centered},
+    escalate/.style={draw=accent2, thick, fill=accent2!20, minimum width=1.3cm, minimum height=0.6cm, text centered},
+    swimlane/.style={draw=black, thick, fill=none},
+    ->,>=Latex,
+    very thick,
+    node distance=0.8cm
+]
+
+% Swimlane backgrounds
+\draw [swimlane, dashed, boringdao] (0, 9) rectangle (10, 10.5) node [pos=.05, above left, font=\large\bfseries, boringdao] {FOUNDER};
+\draw [swimlane, dashed, boringdao!60] (0, 5.5) rectangle (10, 8) node [pos=.05, above left, font=\large\bfseries, boringdao!60] {EXECUTIVE COUNCIL};
+\draw [swimlane, dashed, accent1!60] (0, 1.5) rectangle (10, 5) node [pos=.05, above left, font=\large\bfseries, accent1!60] {OPERATIONAL AGENTS};
+
+% OPERATIONAL LEVEL
+\node [process] (init) at (1, 3.5) {Decision\\Initiation};
+\node [decision] (high_cost) at (2.5, 3.5) {Cost\\>5K?};
+
+% COUNCIL LEVEL
+\node [gate] (cost_gate) at (3.5, 6.5) {CFO\\Approval};
+\node [gate] (sec_gate) at (5.5, 6.5) {CISO\\Review};
+\node [gate] (risk_gate) at (7.5, 6.5) {CRO\\Assessment};
+
+\node [decision] (approval) at (6, 7.8) {All\\Gates\\Pass?};
+
+% FOUNDER LEVEL
+\node [outcome_yes] (proceed) at (4, 9.5) {✓ Proceed};
+\node [escalate] (founder_escalate) at (8, 9.5) {↑ Escalate};
+\node [outcome_no] (override) at (9, 9) {Override\\Veto};
+
+% Connectors - OPERATIONAL to COUNCIL
+\draw (init) -- (high_cost);
+\draw [bend right] (high_cost) -| node [midway, right, font=\small] {Yes} (cost_gate);
+\draw (high_cost.south) -| node [near start, below, font=\small] {No} (sec_gate);
+\draw (sec_gate) -- (risk_gate);
+
+% COUNCIL to FOUNDER
+\draw (cost_gate.north) -| (approval);
+\draw (sec_gate.north) -- (approval);
+\draw (risk_gate.north) -| (approval);
+
+\draw (approval.north) -- (approval |- 8.5, 9.5);
+\draw (approval |- 8.5, 9.5) +(-2, 0) node [font=\small] {Pass} -| (proceed);
+\draw (approval |- 8.5, 9.5) +(2, 0) node [font=\small] {Block} -| (founder_escalate);
+
+% Override arrow
+\draw [bend left=60] (founder_escalate) to (override) node [midway, above, font=\small] {Can Override};
+
+% Feedback loops
+\draw [bend right=40, dashed] (founder_escalate.south) to node [midway, right, font=\tiny] {Escalation} (7.5, 6.5);
+\draw [bend left=40, dashed, accent1] (proceed.south) to node [midway, left, font=\tiny] {Execute} (5.5, 5);
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{Swimlane Process Legend:}
+\begin{itemize}
+    \item \textbf{Founder swimlane (top):} Final authority; can approve, reject, or override any veto.
+    \item \textbf{Council swimlane (middle):} Three veto gates (CFO cost, CISO security, CRO risk) run in parallel; all must pass for approval.
+    \item \textbf{Operations swimlane (bottom):} Initiates decisions; executes approved decisions; escalates blocked decisions.
+    \item \textbf{Solid arrows:} Normal flow (approval path).
+    \item \textbf{Dashed arrows:} Feedback/escalation (blocked decisions go back up to Founder).
+\end{itemize}
+
+\textbf{Key Decision Principles:}
+
+\begin{itemize}
+    \item \textbf{Distributed Authority:} The 7 C-level executives each have specific domain authority (CEO=strategy, CTO=technical, CFO=cost, CISO=security, CRO=risk, COO=operations, CIO=infrastructure).
+
+    \item \textbf{Veto Authority:} Three executives have explicit veto power that blocks decisions:
+    \begin{itemize}
+        \item \textbf{CFO Veto:} Any action estimated >5,000 tokens requires approval. Denial is final unless Founder overrides.
+        \item \textbf{CISO Veto:} Technical decisions, architecture, and deployments with security concerns can be vetoed. Escalates to Founder if CFO denies further appeal.
+        \item \textbf{CRO Veto:} Decisions with high regulatory, legal, or enterprise risk can be vetoed and escalated directly to Founder.
+    \end{itemize}
+
+    \item \textbf{Founder Override:} The Founder (human, ultimate authority) can override any veto from the executive council, serving as the final arbiter on blocked decisions.
+
+    \item \textbf{Preventive Cost Control:} The CFO approval happens \emph{before} spending (not after), enabling guidance rather than audit.
+\end{itemize}
+
+\subsection{Task Prioritization and Workload Management}
+\label{sec:task_prioritization}
+
+BoringDAO manages work through a \textbf{hybrid pull-push Kanban model} combined with \textbf{multi-dimensional prioritization}:
+
+\subsubsection*{Task Board State Model}
+
+Work items flow through four states:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{|l|X|l|}
+\hline
+\textbf{State} & \textbf{Characteristics} & \textbf{Trigger} \\
+\hline
+\textbf{backlog/} & Unclaimed, ready-to-work tasks. Push-assigned by supervisors or pull-claimed by idle agents. & Task created or supervisor writes `TASK\_REQUEST` \\
+\hline
+\textbf{in\_progress/} & Actively being worked. Task moved atomically when agent claims via `TASK\_CLAIM`. & Agent sends `TASK\_CLAIM`, Orchestrator confirms \\
+\hline
+\textbf{review/} & Awaiting peer or supervisor approval before completion. Quality gate. & Submitter moves task; approval required \\
+\hline
+\textbf{done/} & Completed, archived, deliverables linked. Terminal state for that cycle. & Supervisor/lead approves, task archived \\
+\hline
+\end{tabularx}
+\end{center}
+
+\subsubsection*{Multi-Dimensional Prioritization}
+
+Tasks are prioritized using a two-tier system:
+
+\textbf{Tier 1: Priority Level (P0--P3)}
+\begin{itemize}
+    \item \textbf{P0 (Critical):} Blocks other work or on critical path. Immediate execution.
+    \item \textbf{P1 (High):} Needed for next milestone. Preferred assignment.
+    \item \textbf{P2 (Normal):} Planned feature work. Backlog assignment.
+    \item \textbf{P3 (Low):} Nice-to-have or future. Only assigned if capacity available.
+\end{itemize}
+
+\textbf{Tier 2: Iron Triangle Scoring}
+
+When multiple tasks compete for resources, the \textbf{Workflow Economist} uses an Iron Triangle scoring formula:
+
+\begin{center}
+\begin{math}
+\text{Iron Triangle Score} = (\text{Cost Score} \times 0.33) + (\text{Time Score} \times 0.33) + (\text{Done Score} \times 0.34)
+\end{math}
+\end{center}
+
+Where:
+\begin{itemize}
+    \item \textbf{Cost Score:} $(1 - \frac{\text{tokens\_est.}}{\text{budget}}) \times 100$
+    \item \textbf{Time Score:} $(1 - \frac{\text{deadline\_days}}{\text{max\_days}}) \times 100$
+    \item \textbf{Done Score:} $\frac{\text{complexity}}{\text{capacity}} \times \text{quality} \times 100$
+\end{itemize}
+
+\textbf{Decision Thresholds:}
+\begin{itemize}
+    \item \textbf{85--100:} Accept immediately (excellent tradeoff).
+    \item \textbf{75--84:} Accept (good tradeoff, proceed).
+    \item \textbf{65--74:} Negotiate (revisit with sub-agents, try to improve).
+    \item \textbf{50--64:} Reject (insufficient benefit).
+    \item \textbf{<50:} Reject (likely harmful).
+\end{itemize}
+
+\textbf{Quality Constraint (Non-Negotiable):} Any task or proposal must maintain quality $\geq 0.90$. If quality would drop below this threshold, the proposal is auto-rejected and escalated to the Founder.
+
+\subsubsection*{Workflow Economist Negotiation Protocol}
+
+When task prioritization is unclear or multiple tasks compete, the \textbf{Workflow Economist} runs a structured 3-phase negotiation:
+
+\begin{enumerate}
+    \item \textbf{Phase 1: Consultation (5 min max)}
+    \begin{itemize}
+        \item Economist consults specialist sub-agents (Resource Allocator, Quality Guardian, Bottleneck Diagnostician, Workflow Forecaster).
+        \item Each specialist scores the task on their dimension.
+        \item Specialst reports include confidence scores and constraints.
+    \end{itemize}
+
+    \item \textbf{Phase 2: Proposal \& Counter (3 rounds max, 15 min total)}
+    \begin{itemize}
+        \item Economist proposes a tradeoff (e.g., "Increase cost 15\% to reduce time 40\%").
+        \item Specialists counter-propose alternative tradeoffs.
+        \item Both options are scored on Iron Triangle.
+        \item Convergence criterion: proposals within 5 points = sufficient alignment.
+    \end{itemize}
+
+    \item \textbf{Phase 3: Final Decision}
+    \begin{itemize}
+        \item Best Iron Triangle score wins.
+        \item Tiebreaker: Lowest cost option (conservative resource use).
+        \item Decision logged to `workflow\_state/cycles/CYCLE-N.json`.
+        \item Broadcast via `ECONOMIST\_TRADEOFF\_DECISION` message to all agents.
+    \end{itemize}
+\end{enumerate}
+
+If no acceptable tradeoff is found (e.g., task impossible within all constraints), the Economist writes an `ECONOMIST\_ESCALATION` message to alerts/, and the Founder makes the final decision.
+
+\newpage
+
+% ============================================================================
+\section{PizzaForge Architecture}
+
+\subsection{Overview: The Coding Factory}
+
+PizzaForge is an autonomous, multi-agent software development factory. It is built on LangGraph (a directed acyclic graph orchestration framework) and implements a ``cooking'' metaphor for software development: a ``pizza'' is a coding task, a ``bake'' is one autonomous development cycle, ``slices'' are dev sub-tasks, and the ``kitchen'' is the orchestration engine.
+
+The goal of PizzaForge is \emph{throughput and quality}: execute development tasks in parallel, with multiple developers working simultaneously on isolated branches, guided by specialist consultants and gated by QA and security verification.
+
+\subsection{Kitchen Brigade: Agent Roles}
+
+PizzaForge is organized like a professional kitchen brigade, each role mapped to a software development function:
+
+\begin{longtable}{|l|l|l|l|}
+\hline
+\textbf{Role} & \textbf{Agent} & \textbf{Function} & \textbf{Model} \\
+\hline
+\endhead
+Head Chef & Maestro & Decomposes pizza into slices, plans bake, scores Iron Triangle, orchestrates devs & Opus/Sonnet \\
+\hline
+Prep Cook & Prep & Estimates budget, scope, dependencies, resource requirements & Sonnet/Haiku \\
+\hline
+Pastry Chef & Crust & Architecture review, code quality standards, design patterns & Sonnet \\
+\hline
+Quality Taster & Probe & Test strategy, bottleneck detection, quality assurance planning & Sonnet/Haiku \\
+\hline
+Time Keeper & Clock & Time forecasting, deadline feasibility, schedule optimization & Haiku \\
+\hline
+Line Cooks & dev\_1, dev\_2, dev\_3 & Implementation (code, tests, commits) in isolated git worktrees & Sonnet \\
+\hline
+Inspector & QA Verifier & Unit/integration testing, coverage verification ($\geq 80\%$), clean commits & Sonnet \\
+\hline
+Health Inspector & CISO Security Gate & SAST (Snyk, Bandit), pentest, threat intel, risk scoring, compliance check & varies \\
+\hline
+\end{longtable}
+
+\subsection{The BakeGraph: LangGraph State Machine}
+
+PizzaForge uses a LangGraph `StateGraph` to orchestrate the development cycle. The BakeGraph has 14 nodes and conditional routing:
+
+\begin{center}
+\begin{tikzpicture}[
+    every node/.style={draw, thick, minimum width=2cm, minimum height=0.6cm, text centered, font=\small},
+    node distance=1.5cm,
+    ->,>=Latex,
+    thick
+]
+
+% Define node positions
+\node (start) [draw=none] {START};
+\node (maestro_start) [fill=boringdao!30, below of=start] {maestro\_start};
+\node (prep) [fill=accent1!30, below of=maestro_start, xshift=-3cm] {prep};
+\node (crust) [fill=accent1!30, below of=maestro_start, xshift=-1cm] {crust};
+\node (probe) [fill=accent1!30, below of=maestro_start, xshift=1cm] {probe};
+\node (clock) [fill=accent1!30, below of=maestro_start, xshift=3cm] {clock};
+\node (maestro_score) [fill=boringdao!30, below of=crust, yshift=-1.5cm] {maestro\_score};
+\node (spawn_devs) [fill=pizzaforge!30, below of=maestro_score] {spawn\_devs};
+\node (dev_loop) [fill=pizzaforge!30, below of=spawn_devs] {dev\_loop\\ (parallel)};
+\node (merge) [fill=pizzaforge!30, below of=dev_loop] {merge\_work};
+\node (aar) [fill=accent1!30, below of=merge] {aar};
+\node (dao_report) [fill=boringdao!30, below of=aar] {dao\_report};
+\node (finalize) [fill=boringdao!30, below of=dao_report] {finalize\_bake};
+\node (maestro_perpetual) [fill=boringdao!30, below of=finalize] {maestro\_perpetual};
+\node (end) [draw=none, below of=maestro_perpetual] {END};
+
+% Edges: START to maestro_start
+\draw (start) -- (maestro_start);
+
+% Edges: maestro_start to consultants (parallel)
+\draw (maestro_start) -- (prep);
+\draw (maestro_start) -- (crust);
+\draw (maestro_start) -- (probe);
+\draw (maestro_start) -- (clock);
+
+% Edges: consultants converge to maestro_score
+\draw (prep) -- (maestro_score);
+\draw (crust) -- (maestro_score);
+\draw (probe) -- (maestro_score);
+\draw (clock) -- (maestro_score);
+
+% Conditional: maestro_score can route to spawn_devs or back (retry/abort)
+\draw (maestro_score) -- (spawn_devs);
+
+% Sequential path through dev_loop, merge, aar, dao_report, finalize
+\draw (spawn_devs) -- (dev_loop);
+\draw (dev_loop) -- (merge);
+\draw (merge) -- (aar);
+\draw (aar) -- (dao_report);
+\draw (dao_report) -- (finalize);
+
+% Conditional: finalize can route to maestro_perpetual or end
+\draw (finalize) -- (maestro_perpetual);
+\draw (maestro_perpetual) -- (end);
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{Node Descriptions:}
+
+\begin{itemize}
+    \item \textbf{maestro\_start:} Initializes the bake. Searches the recycled-pizza archive for reusable components. Loads the pizza recipe (budget, max time, quality target).
+
+    \item \textbf{prep, crust, probe, clock:} Four specialist consultants run in parallel, each producing a `SpecialistReport`:
+    \begin{itemize}
+        \item Prep: Budget estimation, scope risk assessment, dependency analysis.
+        \item Crust: Architecture recommendations, code quality standards, design patterns.
+        \item Probe: Test strategy, risk hotspots, quality forecast.
+        \item Clock: Time forecast, feasibility check, bottleneck prediction.
+    \end{itemize}
+
+    \item \textbf{maestro\_score:} Aggregates specialist reports and scores the ``Iron Triangle'': Cost Score, Time Score, Done Score (see \S\ref{sec:irontriangle}). Decides proceed/abort based on $\geq 60/100$ threshold. Can also trigger a retry loop if confidence is too low.
+
+    \item \textbf{spawn\_devs:} Decomposes the pizza into 1-3 subtasks (``slices''). Assigns each slice to an available dev agent (dev\_1, dev\_2, dev\_3) in separate git worktrees.
+
+    \item \textbf{dev\_loop:} Each dev agent runs a read-plan-write-test-commit loop, up to 5 iterations per slice. Agents work in isolation on separate git branches. Can call Maestro for help if stuck.
+
+    \item \textbf{merge\_work:} Combines dev branches into a single coherent branch. Resolves merge conflicts, ensures clean git history.
+
+    \item \textbf{aar:} Generates an ``After-Bake Report'' (markdown) with metrics: tokens used, time elapsed, lines of code, test coverage, quality score.
+
+    \item \textbf{dao\_report:} Sends a `BakeReport` message back to BoringDAO Orchestrator with actual vs. forecast metrics.
+
+    \item \textbf{finalize\_bake:} Sets the pizza's lifecycle state (e.g., `work_done` or `error`). Prepares for verification or retry.
+
+    \item \textbf{maestro\_perpetual:} (Optional) If configured for continuous baking, loops back to maestro\_start for the next pizza. Otherwise, ends the bake.
+\end{itemize}
+
+\subsection{Pizza Lifecycle}
+
+A pizza progresses through the following states (13 total):
+
+\begin{center}
+\begin{tikzpicture}[
+    every node/.style={draw, thick, minimum width=1.8cm, minimum height=0.6cm, text centered, font=\small},
+    node distance=1.8cm,
+    ->,>=Latex,
+    thick
+]
+
+\node (spawned) [fill=accent1!30] {Spawned};
+\node (created) [fill=accent1!30, right of=spawned] {Created};
+\node (assigned) [fill=accent1!30, right of=created] {Assigned};
+\node (active) [fill=pizzaforge!30, right of=assigned] {Active};
+
+% From Active, multiple branches
+\node (paused) [fill=accent2!20, above of=active] {Paused};
+\node (suspended) [fill=accent2!20, right of=paused] {Suspended};
+\node (error) [fill=accent3!20, right of=suspended] {Error};
+\node (work_done) [fill=accent1!30, below of=active] {Work Done};
+\node (timeout) [fill=accent3!20, right of=work_done] {Timeout};
+\node (retry) [fill=accent2!20, right of=timeout] {Retry};
+
+\node (completed) [fill=accent1!30, right of=active, yshift=-3cm] {Completed};
+\node (archived) [fill=accent1!30, right of=completed] {Archived};
+
+% Main path
+\draw (spawned) -- (created) -- (assigned) -- (active);
+
+% Branches from Active
+\draw (active) -- (paused);
+\draw (active) -- (suspended);
+\draw (active) -- (error);
+\draw (active) -- (work_done);
+
+% Error recovery
+\draw (error) -- (retry);
+\draw (retry) -- (active);
+
+% Timeout
+\draw (work_done) -- (timeout);
+\draw (timeout) -- (retry);
+
+% Completion path
+\draw (work_done) -- (completed);
+\draw (completed) -- (archived);
+
+% Also from Paused/Suspended back to Active
+\draw [bend left=40] (paused) to (active);
+\draw [bend left=40] (suspended) to (active);
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{State Descriptions:}
+\begin{itemize}
+    \item \textbf{Spawned:} Pizza request received from BoringDAO; worktree not yet created.
+    \item \textbf{Created:} Git worktree created; pizza registered in `kitchen-state.json`.
+    \item \textbf{Assigned:} Work assigned to dev agents; development about to start.
+    \item \textbf{Active:} BakeGraph is executing; consultants and devs are working.
+    \item \textbf{Paused/Suspended:} Governance enforcement (CFO/CISO/CRO) has paused the bake but not cancelled it.
+    \item \textbf{Error:} Dev loop encountered an error; eligible for retry (max 3 retries, 5-min backoff).
+    \item \textbf{Work Done:} BakeGraph completed; awaiting verification.
+    \item \textbf{Timeout:} Elapsed time $\geq$ max\_bake\_time; escalation or retry.
+    \item \textbf{Completed:} BakeGraph and QA/Security verification passed.
+    \item \textbf{Archived:} Pizza moved to delivered/recycled/trashed branch; worktree cleaned up; terminal state (immutable).
+\end{itemize}
+
+\subsection{Git-First Archive System}
+
+Upon completion or cancellation, pizzas are archived in a git-first archive system. Active pizzas live in git branches named `pizza/<pizza-name>` with corresponding worktrees in `pizzaslice/<pizza-name>/`. Completed pizzas are renamed and relocated:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{|l|X|l|}
+\hline
+\textbf{Category} & \textbf{Git Branch} & \textbf{Retention} \\
+\hline
+Delivered & `delivered/<pizza-name>` & Permanent; production-ready code \\
+\hline
+Recycled & `recycled/<pizza-name>` & Permanent; partial work (30-70\% done), components reusable by future pizzas \\
+\hline
+Trashed & `trash/<pizza-name>` & Permanent; cancelled or failed code; audit trail only \\
+\hline
+\end{tabularx}
+\end{center}
+
+The `pizza-index.json` file maintains a catalog of all pizzas (active and archived) with metadata: ID, project, bake history, quality score, final status, and reusability tags.
+
+\subsection{Iron Triangle Scoring}
+\label{sec:irontriangle}
+
+Maestro uses a ``Iron Triangle'' scoring system to evaluate feasibility of a pizza bake and gate progression through the BakeGraph. Three dimensions are scored (each 0--100):
+
+\begin{align}
+\text{Cost Score} &= (1 - \tfrac{\text{tokens\_used}}{\text{budget}}) \times 100 \\
+\text{Time Score} &= (1 - \tfrac{\text{elapsed}}{\text{max\_time}}) \times 100 \\
+\text{Done Score} &= \tfrac{\text{completed\_slices}}{\text{total\_slices}} \times 100 \times \text{quality\_score}
+\end{align}
+
+The overall \textbf{Iron Triangle Score} is the average:
+
+\[
+\text{Iron Triangle} = \frac{\text{Cost Score} + \text{Time Score} + \text{Done Score}}{3}
+\]
+
+\textbf{Gate:} Pizza proceeds if Iron Triangle $\geq 60/100$. If $< 60/100$, Maestro can:
+\begin{itemize}
+    \item Request CFO approval for additional budget (if Cost Score is the bottleneck).
+    \item Request CRO approval for time extension (if Time Score is the bottleneck).
+    \item Assign additional dev agents (if Done Score is the bottleneck).
+\end{itemize}
+
+A \textbf{quality threshold} of $\geq 0.90$ is also enforced: if code quality falls below 0.90, further dev work is paused and code must be refactored.
+
+\newpage
+
+% ============================================================================
+\section{The Bridge: BoringDAO and PizzaForge Interaction}
+
+\subsection{Three-Layer Architecture}
+
+The BoringDAO and PizzaForge systems are connected via a three-layer architecture:
+
+\begin{center}
+\begin{tikzpicture}[
+    layer/.style={draw, thick, minimum width=8cm, minimum height=1.8cm, text centered},
+    exec/.style={draw, thick, minimum width=1.5cm, minimum height=0.6cm, text centered, font=\small},
+    node distance=0.3cm,
+    ->,>=Latex,
+    very thick
+]
+
+% Layer 1: BoringDAO Governance
+\node [layer, fill=boringdao!20] (layer1) {
+    \textbf{Layer 1: BoringDAO Governance} \\
+    Founder $\to$ Executive Council (CEO, CTO, CFO, CISO, CRO, COO, CIO) $\to$ Operational Agents
+};
+
+% Connection 1
+\node [below of=layer1, node distance=1.8cm] (conn1) {};
+\draw [<->, very thick, double] (layer1.south) -- (conn1) node [midway, right] {JSON Messages};
+
+% Layer 2: Orchestrator
+\node [layer, fill=accent2!20, below of=layer1, node distance=3cm] (layer2) {
+    \textbf{Layer 2: Orchestrator Daemon} \\
+    Task Scheduling, Message Routing, Governance Enforcement (CFO/CISO/CRO)
+};
+
+% Connection 2
+\node [below of=layer2, node distance=1.8cm] (conn2) {};
+\draw [<->, very thick, double] (layer2.south) -- (conn2) node [midway, right] {BakeGraph API};
+
+% Layer 3: PizzaForge Execution
+\node [layer, fill=pizzaforge!20, below of=layer2, node distance=3cm] (layer3) {
+    \textbf{Layer 3: PizzaForge Execution Engine} \\
+    LangGraph BakeGraph (Maestro, Consultants, Dev Agents, QA Verifier, CISO Security Gate)
+};
+
+\end{tikzpicture}
+\end{center}
+
+\subsection{Message Protocol}
+
+Communication between layers is asynchronous, JSON-based, and poll-driven (5-minute polling intervals). The Orchestrator acts as a message broker, reading from BoringDAO and writing to PizzaForge, and vice versa.
+
+\begin{longtable}{|l|l|l|l|}
+\hline
+\textbf{Message Type} & \textbf{From} & \textbf{To} & \textbf{Payload} \\
+\hline
+\endhead
+
+`DAO\_DECISION` & BoringDAO & Orchestrator & project\_name, description, budget (tokens), max\_time, quality\_target \\
+\hline
+
+`PIZZA\_REQUEST` & Orchestrator & PizzaForge & pizza\_id, project\_name, recipe (budget, max\_time, quality\_target), scope \\
+\hline
+
+`PIZZA\_STATUS` & Maestro & Orchestrator & pizza\_id, status, active\_devs, tokens\_used, elapsed\_time, bottleneck \\
+\hline
+
+`PIZZA\_COMPLETED` & Maestro & QA Verifier & pizza\_id, branch, metrics (tokens, time, coverage), git\_commit \\
+\hline
+
+`PIZZA\_VERIFIED` & CISO Security Gate & Orchestrator & pizza\_id, approval (unanimous), security\_findings, quality\_score \\
+\hline
+
+`PIZZA\_REJECTED` & CISO Security Gate & Orchestrator & pizza\_id, rejection\_reason, required\_fixes, re\_bake\_allowed \\
+\hline
+
+`PIZZA\_CANCELLED` & Orchestrator & PizzaForge & pizza\_id, reason (budget exceeded, timeout, security veto) \\
+\hline
+
+`PIZZA\_ALERT` & CFO/CISO/CRO & Orchestrator & pizza\_id, alert\_type (budget, security, risk), action (pause, retry, escalate) \\
+\hline
+
+`BakeReport` & Maestro & Orchestrator & pizza\_id, actual\_tokens, actual\_time, lines\_of\_code, quality\_score, lessons\_learned \\
+\hline
+
+\end{longtable}
+
+\subsection{End-to-End Development Cycle}
+
+The full development cycle from decision to deployment consists of 13 steps:
+
+\begin{enumerate}
+    \item \textbf{Decision:} BoringDAO's Founder or CEO approves a development initiative. The decision is written to `.claude/inbox/DAO_DECISION.json` with project name, scope, budget (tokens), max execution time, and quality target.
+
+    \item \textbf{Orchestrator Pickup:} The Orchestrator daemon (polling every 5 minutes) detects the `DAO_DECISION` message. It creates a new pizza (allocates an ID, creates a git worktree in `pizzaslice/<pizza-name>/`), and registers the pizza in `kitchen-state.json`.
+
+    \item \textbf{PizzaForge Invocation:} The Orchestrator writes a `PIZZA_REQUEST` message to PizzaForge, triggering the BakeGraph execution with the recipe (budget/time/quality targets).
+
+    \item \textbf{Maestro Planning:} Maestro searches the recycled-pizza archive (`pizza-index.json`) for reusable components. If found, Maestro injects recycled context (code snippets, design patterns, tested functions).
+
+    \item \textbf{Specialist Consultation (Parallel):} Four specialists (Prep, Crust, Probe, Clock) run concurrently, each producing a report:
+    \begin{itemize}
+        \item Prep: Budget breakdown, scope risks, estimated token count.
+        \item Crust: Architecture recommendations, quality standards, patterns.
+        \item Probe: Test strategy, bottleneck hotspots, QA checklist.
+        \item Clock: Time forecast, deadline feasibility, critical path.
+    \end{itemize}
+
+    \item \textbf{Iron Triangle Scoring:} Maestro aggregates specialist reports and scores the Iron Triangle (Cost/Time/Done). If score $\geq 60/100$ and quality forecast $\geq 0.90$, proceeds to dev. Otherwise, requests CFO/CRO/COO approval for adjustments (e.g., increase budget, extend deadline, add dev agents).
+
+    \item \textbf{Developer Assignment:} Maestro decomposes the pizza into 1-3 slices (subtasks), assigns each to an available dev agent (dev\_1, dev\_2, dev\_3), and notifies the dev loop to start.
+
+    \item \textbf{Parallel Development (up to 5 iterations/dev):} Each dev agent runs independently in an isolated git worktree:
+    \begin{enumerate}
+        \item \textbf{Read:} Examine spec, read existing code, understand requirements.
+        \item \textbf{Plan:} Outline implementation steps.
+        \item \textbf{Write:} Generate code, write tests, update documentation.
+        \item \textbf{Test:} Run unit tests, check coverage ($\geq 80\%$), validate spec compliance.
+        \item \textbf{Commit:} Push to git branch, request Maestro review if satisfied; if stuck, ask Maestro for help (re-planning, refactoring, or escalation).
+    \end{enumerate}
+
+    \item \textbf{Merge:} After all devs complete their slices, merge work orchestrates combining all branches into a single coherent codebase. Conflicts are resolved, git history is cleaned up.
+
+    \item \textbf{After-Bake Report (AAR):} Maestro generates a markdown report with metrics: actual tokens used, elapsed time, lines of code, test coverage, quality score, and lessons learned. Report is written to `order-logs/<pizza_id>_bake_<n>.md`.
+
+    \item \textbf{DAO Report:} Maestro sends a `BakeReport` message back to the Orchestrator with actual vs. forecast metrics. The Orchestrator propagates this to BoringDAO for accounting and learning.
+
+    \item \textbf{QA Verification (Serial):} The Orchestrator routes the completed pizza to QA Verifier. QA runs:
+    \begin{itemize}
+        \item Unit/integration test suite (must pass 100\%).
+        \item Coverage check ($\geq 80\%$).
+        \item Code quality scan (linting, type checking).
+        \item Git validation (clean commit messages, no merge commits, lineage correct).
+    \end{itemize}
+    If all checks pass, QA sends `PIZZA_COMPLETED` to CISO Security Gate. If any check fails, QA sends feedback to Maestro for re-baking (go to step 1 with updated scope).
+
+    \item \textbf{CISO Security Gate (Unanimous):} Three CISO sub-agents review the code in parallel:
+    \begin{enumerate}
+        \item \textbf{Vulnerability Management \& Pentest Agent:} SAST scanning (Snyk, Bandit), dynamic testing (OWASP ZAP), penetration testing.
+        \item \textbf{Threat Intelligence \& Monitoring Agent:} CVE/dependency scanning, supply-chain risk assessment, threat modeling validation.
+        \item \textbf{Security Risk \& Compliance Agent:} Risk scoring, compliance verification (OWASP Top 10, data protection, etc.).
+    \end{enumerate}
+    All three must unanimously approve. If any sub-agent finds critical issues, the pizza is rejected with a `PIZZA_REJECTED` message (list required fixes, allow re-bake). If all approve, CISO sends `PIZZA_VERIFIED` to Orchestrator.
+
+    \item \textbf{Archive:} Upon `PIZZA_VERIFIED`, the Orchestrator finalizes the bake: renames the git branch from `pizza/<name>` to `delivered/<name>`, removes the worktree, updates `pizza-index.json`, and removes the pizza from `kitchen-state.json`. The pizza is now archived, immutable, and ready for deployment to production.
+
+\end{enumerate}
+
+\subsection{Governance Enforcement}
+
+Throughout the bake, three governance enforcement daemons (CFO, CISO, CRO) monitor active pizzas every 5 minutes and can issue `PIZZA_ALERT` or `PIZZA_CANCELLED` directives if thresholds are exceeded:
+
+\begin{longtable}{|l|l|l|l|}
+\hline
+\textbf{Daemon} & \textbf{Monitored Metric} & \textbf{Warning} & \textbf{Cancel} \\
+\hline
+\endhead
+
+CFO Budget & Tokens used / budget & 75\% & 90\% (or forecast exceeds approved+10\%) \\
+\hline
+
+CISO Security & Approved security gate, sensitive file touch & If unapproved & If missing pre-bake security approval \\
+\hline
+
+CRO Risk/Time & Elapsed / max\_time, quality score & 85\% or quality $< 0.90$ & 100\% or quality $< 0.80$; escalate to Founder \\
+\hline
+
+\end{longtable}
+
+When a threshold is breached:
+\begin{itemize}
+    \item \textbf{Warning:} Daemon writes a `PIZZA_ALERT` message. Orchestrator notifies Maestro (can request CFO approval for budget bump, CRO for time extension, etc.). Bake continues.
+    \item \textbf{Cancel:} Daemon writes `PIZZA_CANCELLED`. Orchestrator halts the bake immediately. Pizza moves to `Suspended` state; eligible for retry with Founder approval or escalation.
+\end{itemize}
+
+\subsection{Escalation Paths and Decision Gates}
+
+BoringDAO implements five critical decision gates, each with a defined escalation path to handle blocked or impossible scenarios:
+
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.9,
+    every node/.style={font=\small},
+    gate_entry/.style={draw=boringdao, thick, fill=boringdao!20, minimum width=1.1cm, minimum height=0.5cm, text centered},
+    gate_check/.style={draw=accent1, thick, fill=accent1!10, diamond, aspect=1.8, minimum width=0.9cm},
+    outcome_pass/.style={draw=accent1, thick, fill=accent1!30, circle, minimum size=0.6cm, text centered, font=\tiny\bfseries},
+    outcome_warn/.style={draw=orange, thick, fill=orange!30, circle, minimum size=0.6cm, text centered, font=\tiny\bfseries},
+    outcome_fail/.style={draw=accent3, thick, fill=accent3!30, circle, minimum size=0.6cm, text centered, font=\tiny\bfseries},
+    founder_decision/.style={draw=accent2, very thick, fill=accent2!30, rounded rectangle, minimum width=2cm, minimum height=0.8cm, text centered},
+    escalate_arrow/.style={->, >=Latex, very thick, accent2},
+    ->,>=Latex,
+    very thick,
+    node distance=0.5cm
+]
+
+% TOP ROW: Five Gate Entry Points (Triggers)
+\node [gate_entry] (g1_entry) at (1, 11) {Gate 1\\Cost >5K};
+\node [gate_entry] (g2_entry) at (3, 11) {Gate 2\\Security};
+\node [gate_entry] (g3_entry) at (5, 11) {Gate 3\\Risk/SLA};
+\node [gate_entry] (g4_entry) at (7, 11) {Gate 4\\Impossible};
+\node [gate_entry] (g5_entry) at (9, 11) {Gate 5\\Bottleneck};
+
+% SECOND ROW: Gate Logic (Check/Evaluate)
+\node [gate_check] (g1_check) at (1, 9.5) {Check\\Budget};
+\node [gate_check] (g2_check) at (3, 9.5) {Check\\Security};
+\node [gate_check] (g3_check) at (5, 9.5) {Check\\SLA};
+\node [gate_check] (g4_check) at (7, 9.5) {Check\\Feasible?};
+\node [gate_check] (g5_check) at (9, 9.5) {Check\\Time};
+
+% THIRD ROW: Gate Outcomes (Pass, Warn, Fail)
+\node [outcome_pass] (g1_pass) at (0.3, 8) {✓};
+\node [outcome_warn] (g1_warn) at (1, 8) {⚠};
+\node [outcome_fail] (g1_fail) at (1.7, 8) {✗};
+
+\node [outcome_pass] (g2_pass) at (2.3, 8) {✓};
+\node [outcome_warn] (g2_warn) at (3, 8) {⚠};
+\node [outcome_fail] (g2_fail) at (3.7, 8) {✗};
+
+\node [outcome_pass] (g3_pass) at (4.3, 8) {✓};
+\node [outcome_warn] (g3_warn) at (5, 8) {⚠};
+\node [outcome_fail] (g3_fail) at (5.7, 8) {✗};
+
+\node [outcome_pass] (g4_pass) at (6.3, 8) {✓};
+\node [outcome_warn] (g4_warn) at (7, 8) {⚠};
+\node [outcome_fail] (g4_fail) at (7.7, 8) {✗};
+
+\node [outcome_pass] (g5_pass) at (8.3, 8) {✓};
+\node [outcome_warn] (g5_warn) at (9, 8) {⚠};
+\node [outcome_fail] (g5_fail) at (9.7, 8) {✗};
+
+% Labels for outcomes
+\node [font=\tiny] at (1, 7.5) {\small Pass};
+\node [font=\tiny, orange] at (1, 7.2) {Alert};
+\node [font=\tiny, accent3] at (1, 6.9) {Block};
+
+% CONVERGENCE: All success paths go to approval, all failures to escalation
+\node (pass_convergence) at (5, 6.5) {All Gates Pass};
+\node (fail_convergence) at (5, 5.5) {Any Gate Blocked};
+
+% Draw convergence lines (simplified - show main flows)
+\draw (g1_pass) -- (pass_convergence);
+\draw (g2_pass) -- (pass_convergence);
+\draw (g3_pass) -- (pass_convergence);
+\draw (g4_pass) -- (pass_convergence);
+\draw (g5_pass) -- (pass_convergence);
+
+\draw [accent3] (g1_fail) -- (fail_convergence);
+\draw [accent3] (g2_fail) -- (fail_convergence);
+\draw [accent3] (g3_fail) -- (fail_convergence);
+\draw [accent3] (g4_fail) -- (fail_convergence);
+\draw [accent3] (g5_fail) -- (fail_convergence);
+
+% BOTTOM: Founder Decision
+\node [founder_decision] (founder_approve) at (2.5, 4) {✓ APPROVED\\Proceed};
+\node [founder_decision] (founder_escalate) at (7.5, 4) {⇧ ESCALATE\\Founder Review};
+
+\draw (pass_convergence) -- (founder_approve);
+\draw (fail_convergence) -- (founder_escalate);
+
+% FOUNDER DECISION OUTCOMES
+\node [gate_entry, accent2] (decision_approve) at (2.5, 2.5) {Override\\Approved};
+\node [gate_entry, accent2] (decision_reject) at (7.5, 2.5) {Override\\Rejected};
+
+\draw (founder_approve) -- (decision_approve) node [midway, right, font=\tiny] {Founder};
+\draw (founder_escalate) -- (decision_reject) node [midway, right, font=\tiny] {Founder};
+
+% Bottom indicator
+\node [font=\small, text width=8cm, text centered] at (5, 1) {
+    \textbf{Decision Flow:} All gates must pass OR Founder must explicitly override \\
+    \textbf{Escalation:} Any blocked gate → Founder review (veto power remains)
+};
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{Gate Escalation Flow Legend:}
+\begin{itemize}
+    \item \textbf{Tier 1 (Top):} Five gate entry points represent different triggers (cost, security, risk, feasibility, responsiveness).
+    \item \textbf{Tier 2:} Each gate's check/evaluation logic (CFO budget analysis, CISO security scan, etc.).
+    \item \textbf{Tier 3:} Three outcomes per gate: \textcolor{accent1}{✓ Pass} (green), \textcolor{orange}{⚠ Alert} (yellow), \textcolor{accent3}{✗ Block} (red).
+    \item \textbf{Convergence:} All passing gates lead to approval; any blocked gate triggers escalation to Founder.
+    \item \textbf{Founder Decision:} Ultimate authority; can approve despite blocks or reject despite passes.
+\end{itemize}
+
+\subsubsection*{Gate 1: CFO Cost Approval}
+
+\textbf{Trigger:} Action estimated >5,000 tokens.
+\begin{enumerate}
+    \item Agent sends `COST_ESTIMATE_REQUEST` to CFO with breakdown: approved budget, estimated cost, spread (difference), USD impact.
+    \item CFO approves (if budget available) or denies (if tight).
+    \item If denied and task is critical:  Escalate to Founder with full cost spread analysis.
+    \item Founder can approve (override CFO), defer task, or reduce scope.
+\end{enumerate}
+
+\subsubsection*{Gate 2: CISO Security Review}
+
+\textbf{Trigger:} Code/architecture changes or PRD submission.
+\begin{enumerate}
+    \item PM writes PRD → CISO reviews before execution.
+    \item During bake: CISO monitors `PIZZA_STATUS` for sensitive file changes (`.log`, `.secret`, credentials, private keys, tokens, passwords).
+    \item If violation detected:  `PIZZA_ALERT` (warning) or `PIZZA_CANCELLED` (critical).
+    \item If persistent: Escalate to Founder with security incident report.
+\end{enumerate}
+
+\subsubsection*{Gate 3: CRO Risk and SLA Enforcement}
+
+\textbf{Trigger:} Time/quality thresholds during bake.
+\begin{enumerate}
+    \item CRO monitors bake SLA: 85%+ time elapsed → `PIZZA_ALERT`.
+    \item If time exceeded (100%+) or quality <0.80 → `PIZZA_CANCELLED`.
+    \item Escalate to Founder with risk assessment and mitigation options.
+\end{enumerate}
+
+\subsubsection*{Gate 4: Workflow Economist Iron Triangle Impossible}
+
+\textbf{Trigger:} All negotiation rounds fail; task constraints unsatisfiable.
+
+Example: ``Time target 2h impossible within cost constraint 80K; would require 150K tokens.''
+\begin{enumerate}
+    \item Economist writes `ECONOMIST_ESCALATION` to alerts/.
+    \item Founder decision required: (A) Increase budget, (B) Relax deadline, (C) Reduce scope.
+    \item Founder override enables re-negotiation or task deferral.
+\end{enumerate}
+
+\subsubsection*{Gate 5: Operational Bottleneck (90+ min unresponsive)}
+
+\textbf{Trigger:} Agent unresponsive or blocked for >90 minutes.
+\begin{enumerate}
+    \item Orchestrator escalates to Founder.
+    \item Founder can: override/reassign/halt work.
+\end{enumerate}
+
+\subsection{Decision to Bake Integration}
+
+The Orchestrator daemon serves as the autonomous bridge, running a continuous 10-second polling loop that transforms BoringDAO decisions into PizzaForge executions:
+
+\subsubsection*{Orchestrator Watch Daemon Lifecycle}
+
+\begin{center}
+\begin{tikzpicture}[
+    every node/.style={draw, thick, minimum width=2.5cm, minimum height=0.7cm, text centered, font=\small},
+    node distance=1.8cm,
+    ->,>=Latex,
+    thick
+]
+
+\node (poll) [fill=boringdao!30] {Poll inbox\\(10 sec cycle)};
+\node (detect) [fill=boringdao!30, right of=poll] {Detect\\DAO\_DECISION};
+\node (create) [fill=pizzaforge!30, right of=detect] {Auto-create\\Pizza};
+\node (invoke) [fill=pizzaforge!30, right of=create] {Invoke\\BakeGraph};
+\node (monitor) [fill=accent1!30, below of=invoke] {Monitor\\(5 min cycle)};
+\node (report) [fill=boringdao!30, below of=detect] {Auto-report\\to Founder};
+\node (check) [fill=pizzaforge!30, below of=create] {Check\\next\_bake?};
+
+\draw (poll) -- (detect) -- (create) -- (invoke) -- (monitor);
+\draw (monitor) -- (report);
+\draw (monitor) -- (check);
+\draw [bend left=30] (check) to (poll) node [midway, below] {perpetual};
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{Watch Daemon Steps:}
+
+\begin{enumerate}
+    \item \textbf{Poll (every 10 sec):} Read `.claude/inbox/` for new `DAO_DECISION` messages.
+
+    \item \textbf{Detect:} For each decision, extract: project\_name, description, budget (tokens), max\_time, quality\_target.
+
+    \item \textbf{Auto-Create Pizza:}
+    \begin{itemize}
+        \item Allocate pizza ID (e.g., `pizza-002`)
+        \item Create git worktree: `pizzaslice/<pizza-name>/`
+        \item Register in `kitchen-state.json` with metadata
+    \end{itemize}
+
+    \item \textbf{Invoke BakeGraph:} Write `PIZZA_REQUEST` to PizzaForge with recipe (budget, max\_time, quality\_target).
+
+    \item \textbf{Monitor (5-min cycle):}
+    \begin{itemize}
+        \item CFO budget enforcement: tokens\_used vs. budget
+        \item CISO security monitoring: approval status + sensitive files
+        \item CRO SLA enforcement: elapsed\_time vs. max\_time + quality\_score
+        \item Each daemon can issue `PIZZA_ALERT` (warning) or `PIZZA_CANCELLED` (veto)
+    \end{itemize}
+
+    \item \textbf{Auto-Report:} Upon completion, Orchestrator receives `BakeReport` from Maestro, propagates to Founder.
+
+    \item \textbf{Check next\_bake:} If `next_bake_assigned=True` in `kitchen-state.json`, loop back to poll (perpetual flow). Otherwise, wait for new decision.
+\end{enumerate}
+
+\subsubsection*{Cost Spread Analysis}
+
+When CFO denies a cost-estimate request, the Orchestrator escalates with a detailed spread breakdown:
+
+\begin{verbatim}
+Approved (BoringDAO):    50,000 tokens  ($150.00)
+Estimated (Maestro):     75,000 tokens  ($225.00)
+────────────────────────────────────────────────
+Spread:               +25,000 tokens  (+50.0%, +$75.00)
+\end{verbatim}
+
+This transparency enables the Founder to make informed override decisions.
+
+\newpage
+
+% ============================================================================
+\section{Agent Organization Summary}
+
+\begin{longtable}{|l|l|l|l|}
+\hline
+\textbf{Agent} & \textbf{System} & \textbf{Role} & \textbf{Reports To} \\
+\hline
+\endhead
+
+Founder & Both & Human decision-maker, ultimate authority & — \\
+\hline
+CEO & BoringDAO & Strategy, goal-setting, team leadership & Founder \\
+\hline
+CTO & BoringDAO & Technical architecture, tech stack, gas optimization & Founder \\
+\hline
+CFO & BoringDAO & Budget management, financial oversight, veto authority & Founder \\
+\hline
+CISO & BoringDAO & Security policy, threat modeling, incident response, veto authority & CIO, CRO \\
+\hline
+COO & BoringDAO & Operational efficiency, workflow management & Founder \\
+\hline
+CIO & BoringDAO & IT infrastructure strategy, digital transformation & Founder \\
+\hline
+CRO & BoringDAO & Enterprise risk, compliance, governance, veto authority & Founder \\
+\hline
+Orchestrator & BoringDAO/PizzaForge & Message broker, task scheduling, governance enforcement & COO \\
+\hline
+Lead Developer & BoringDAO & Smart contract implementation, gas cost reporting & CTO \\
+\hline
+dev\_1, dev\_2, dev\_3 & BoringDAO & Feature implementation, testing & Lead Developer \\
+\hline
+PM & BoringDAO & Product requirements, feature specs, roadmap & CEO \\
+\hline
+Marketing & BoringDAO & Campaigns, awareness, adoption & CEO \\
+\hline
+QA & BoringDAO & Quality assurance, testing, verification reporting & CTO \\
+\hline
+Brainstorming & BoringDAO & Memory curation, decision logging & CEO \\
+\hline
+Workflow Economist & BoringDAO & Iron Triangle optimization, resource negotiation & CEO \\
+\hline
+Resource Allocator & BoringDAO & Resource distribution optimization & Workflow Economist \\
+\hline
+Quality Guardian & BoringDAO & Quality metrics monitoring, optimization & Workflow Economist \\
+\hline
+Bottleneck Diagnostician & BoringDAO & Workflow bottleneck analysis and mitigation & Workflow Economist \\
+\hline
+Workflow Forecaster & BoringDAO & Workflow outcome prediction and trend analysis & Workflow Economist \\
+\hline
+Security Analyst & BoringDAO & Vulnerability assessment, threat analysis, code review & CISO \\
+\hline
+Security Architect & BoringDAO & Threat modeling, secure design patterns & CISO \\
+\hline
+Incident Responder & BoringDAO & Incident detection, triage, response coordination & CISO \\
+\hline
+GRC Specialist & BoringDAO & Governance, compliance, audit coordination & CISO \\
+\hline
+Maestro & PizzaForge & Bake orchestration, slice decomposition, Iron Triangle scoring & Orchestrator \\
+\hline
+Prep & PizzaForge & Budget estimation, scope analysis, resource planning & Maestro \\
+\hline
+Crust & PizzaForge & Architecture review, code quality, design standards & Maestro \\
+\hline
+Probe & PizzaForge & Test strategy, bottleneck detection, QA planning & Maestro \\
+\hline
+Clock & PizzaForge & Time forecasting, deadline feasibility, schedule optimization & Maestro \\
+\hline
+QA Verifier & PizzaForge & Integration testing, coverage validation, security pre-gate & CISO (via Orchestrator) \\
+\hline
+\end{longtable}
+
+\newpage
+
+% ============================================================================
+\section{Technical Implementation Details}
+
+\subsection{Directory Structure}
+
+\begin{verbatim}
+BoringDAO/
+├── .claude/
+│   ├── agents/                      # Per-agent role definitions
+│   │   ├── ceo/, cto/, cfo/, ...
+│   │   └── ciso/{security_analyst,security_architect,...}
+│   ├── orchestrator/                # Orchestrator daemons & governance
+│   │   ├── daemon.py
+│   │   ├── cfo_budget_enforcement.py
+│   │   ├── ciso_security_enforcement.py
+│   │   ├── cro_risk_enforcement.py
+│   │   └── founder_dashboard_server.py
+│   ├── inbox/                       # Message bus (JSON files)
+│   ├── memory/                      # Decision log, financial records
+│   ├── config.yaml                  # Budget caps, model tiers, paths
+│   └── markdown/
+│       ├── ORGANIZATION.md
+│       └── PIZZAFORGE_COORDINATION.md
+│
+├── docs/
+│   ├── PIZZAFORGE/
+│   │   ├── README.md
+│   │   ├── architecture.md
+│   │   └── archive.md
+│   ├── BORINGDAO/
+│   │   └── organization.md
+│   └── COMPLETE_VERIFICATION_SECURITY_ARCHITECTURE.md
+│
+├── src/
+│   ├── backend/pizzaforge/
+│   │   ├── kitchen/
+│   │   │   ├── bake_graph.py        # LangGraph StateGraph definition
+│   │   │   ├── state.py             # BakeGraph state schema
+│   │   │   ├── agents/
+│   │   │   │   ├── maestro.py
+│   │   │   │   ├── prep.py
+│   │   │   │   ├── crust.py
+│   │   │   │   ├── probe.py
+│   │   │   │   ├── clock.py
+│   │   │   │   └── dev.py
+│   │   │   ├── dao_bridge/
+│   │   │   │   └── bridge.py        # BoringDAO ↔ PizzaForge bridge
+│   │   │   └── dashboard.py
+│   │   ├── pizzaslice/              # Active git worktrees per pizza
+│   │   │   ├── auth-module/
+│   │   │   ├── api-endpoints/
+│   │   │   └── ...
+│   │   ├── kitchen-state.json       # Active pizza registry
+│   │   ├── pizza-index.json         # Pizza catalog (delivered/recycled/trash)
+│   │   └── order-logs/              # After-Bake Reports
+│   │
+│   └── frontend/
+│       └── src/pages/
+│           ├── PizzaforgePage.tsx   # PizzaForge dashboard UI
+│           ├── DashboardPage.tsx    # BoringDAO dashboard UI
+│           └── ...
+\end{verbatim}
+
+\subsection{Key Configuration Files}
+
+\textbf{`.claude/config.yaml`}: Defines budget caps, model tiers, token costs, workflow parameters:
+\begin{verbatim}
+budget:
+  daily_token_cap: 100000
+  cost_estimate_threshold: 5000
+  soft_warn_percent: 75
+  hard_alert_percent: 90
+
+models:
+  premium: claude-opus-4-7
+  standard: claude-sonnet-4-6
+  economy: claude-haiku-4-5-20251001
+
+workflow_economist:
+  cycle_interval: 3600
+  max_negotiation_rounds: 3
+  iron_triangle_weights: {cost: 0.33, time: 0.33, done: 0.34}
+  min_quality_threshold: 0.90
+  consultation_sla: 300
+\end{verbatim}
+
+\textbf{`pizza-index.json`}: Catalog of all pizzas (delivered, recycled, trashed):
+\begin{verbatim}
+{
+  "pizzas": [
+    {
+      "id": "pizza-001",
+      "name": "auth-module",
+      "status": "delivered",
+      "bake_count": 2,
+      "final_quality": 0.94,
+      "tokens_used": 4200,
+      "time_elapsed": 3600,
+      "reusable_components": ["auth_handler", "token_validator"]
+    },
+    ...
+  ]
+}
+\end{verbatim}
+
+\textbf{`kitchen-state.json`}: Registry of active pizzas (in bake or in queue):
+\begin{verbatim}
+{
+  "active_pizzas": [
+    {
+      "id": "pizza-002",
+      "name": "payment-system",
+      "status": "active",
+      "bake_number": 1,
+      "created_at": "2026-05-15T10:30:00Z",
+      "recipe": {budget: 6000, max_time: 7200, quality_target: 0.92},
+      "specialist_reports": {...},
+      "active_devs": ["dev_1", "dev_2"],
+      "tokens_used": 3500,
+      "quality_score": 0.91
+    }
+  ]
+}
+\end{verbatim}
+
+\subsection{Message Examples}
+
+\textbf{DAO\_DECISION (from Founder/CEO to Orchestrator):}
+\begin{verbatim}
+{
+  "type": "DAO_DECISION",
+  "timestamp": "2026-05-15T10:00:00Z",
+  "sender": "ceo",
+  "receiver": "orchestrator",
+  "project_name": "payment-system",
+  "description": "Implement Solana payment processor with webhook support",
+  "recipe": {
+    "budget_tokens": 6000,
+    "max_bake_time": 7200,
+    "quality_target": 0.92
+  },
+  "scope": ["payment_handler", "webhook_processor", "test_suite"],
+  "priority": "high"
+}
+\end{verbatim}
+
+\textbf{PIZZA\_REQUEST (from Orchestrator to PizzaForge):}
+\begin{verbatim}
+{
+  "type": "PIZZA_REQUEST",
+  "pizza_id": "pizza-002",
+  "project_name": "payment-system",
+  "recipe": {
+    "ingredient_budget": 6000,
+    "max_bake_time": 7200,
+    "quality_target": 0.92
+  },
+  "scope": ["payment_handler", "webhook_processor", "test_suite"],
+  "recycled_context": []
+}
+\end{verbatim}
+
+\textbf{PIZZA\_VERIFIED (from CISO Security Gate to Orchestrator):}
+\begin{verbatim}
+{
+  "type": "PIZZA_VERIFIED",
+  "pizza_id": "pizza-002",
+  "status": "approved",
+  "unanimous_approval": true,
+  "security_findings": [],
+  "quality_score": 0.93,
+  "timestamp": "2026-05-15T11:45:00Z"
+}
+\end{verbatim}
+
+\newpage
+
+% ============================================================================
+\section*{Appendix: Terminology Glossary}
+
+\begin{longtable}{|l|X|}
+\hline
+\textbf{Term} & \textbf{Definition} \\
+\hline
+\endhead
+
+Pizza & A coding task or feature request. The unit of work in PizzaForge. \\
+\hline
+Bake & One autonomous development cycle for a pizza (from Maestro planning through code merge and after-bake reporting). \\
+\hline
+Slice / Subtask & A unit of work within a pizza, assigned to one dev agent. A pizza typically decomposes into 1--3 slices. \\
+\hline
+Pizzaslice & The isolated git worktree directory (`pizzaslice/<pizza-name>/`) where a single pizza's development happens. \\
+\hline
+Recipe & The Iron Triangle configuration for a pizza bake: budget (tokens), max execution time, and quality target. \\
+\hline
+Kitchen & The PizzaForge orchestration engine (LangGraph BakeGraph, agents, state management). \\
+\hline
+Order-Log & An After-Bake Report (markdown) documenting a pizza's metrics (tokens, time, coverage, quality) after baking. \\
+\hline
+Chef & The human Founder; ultimate decision-maker in the BoringDAO organization. \\
+\hline
+Iron Triangle & The Cost/Time/Done scoring framework used by Maestro to evaluate bake feasibility and progress. \\
+\hline
+Governance Enforcement & The three parallel daemons (CFO, CISO, CRO) that monitor active pizzas and issue veto/cancellation directives if thresholds are exceeded. \\
+\hline
+Recycled Component & Partial or complete code from a previous pizza (stored in the recycled/ git branch) that can be reused in future pizzas. \\
+\hline
+Delivered & A pizza that has passed QA Verification and CISO Security Gate; production-ready code archived in the `delivered/` git branch. \\
+\hline
+Trashed & A pizza that was cancelled (due to budget overrun, security veto, or CRO risk veto); archived in the `trash/` git branch for audit trail. \\
+\hline
+Maestro & The head agent in PizzaForge; orchestrates the full BakeGraph and acts as fallback helper for dev agents. \\
+\hline
+Specialist / Consultant & One of four agents (Prep, Crust, Probe, Clock) that provide advisory reports during the bake planning phase. \\
+\hline
+Dev Agent & One of three parallel agents (dev\_1, dev\_2, dev\_3) that implement code in isolated git worktrees during the dev loop. \\
+\hline
+QA Verifier & The agent responsible for running tests, checking coverage, and validating clean git commits before the CISO Security Gate. \\
+\hline
+CISO Security Gate & Three specialized agents (Vulnerability Management, Threat Intelligence, Security Risk \& Compliance) that perform security scanning and risk scoring before a pizza can be delivered. \\
+\hline
+Unanimous Approval & All three CISO sub-agents must unanimously approve a pizza for delivery; any rejection blocks the pizza and requires fixes + re-bake. \\
+\hline
+Orchestrator & The daemon process that bridges BoringDAO governance and PizzaForge execution; routes messages, schedules tasks, enforces governance directives. \\
+\hline
+Inbox & The asynchronous message bus (`.claude/inbox/`) used for inter-agent communication. Messages are JSON files, polled every 5 minutes. \\
+\hline
+Cost-Consultation Protocol & Mandatory approval workflow: any action estimated $>$ 5,000 tokens requires CFO `COST_APPROVAL` before proceeding. \\
+\hline
+Financial Veto & Authority granted to the CFO to deny or pause any action exceeding the daily token budget or cost-estimate threshold. \\
+\hline
+Security Veto & Authority granted to the CISO to deny or pause any technical decision or deployment deemed insecure. \\
+\hline
+Risk Veto & Authority granted to the CRO to deny or pause any decision with unacceptable regulatory, legal, or enterprise risk. \\
+\hline
+Founder Override & The Founder can override any veto or decision made by any agent. \\
+\hline
+Matrix Organization & A two-axis hierarchy where agents report to both a primary supervisor (line authority) and sometimes a secondary authority (veto/oversight), enabling distributed decision-making while maintaining governance. \\
+\hline
+Decision Framework & The structured process by which decisions flow from Founder → Executive Council → Operational Agents, with veto authority checks at each gate. \\
+\hline
+Escalation Path & A defined route for decisions/tasks to reach the Founder when blocked by a lower-authority veto or when an impossible scenario is detected. \\
+\hline
+Kanban Board & A pull/push hybrid task management system with four states: backlog, in\_progress, review, done. Tasks either pushed by supervisors or pulled by idle agents. \\
+\hline
+Priority Level (P0--P3) & Task urgency ranking: P0=critical/blocking, P1=high/milestone, P2=normal/planned, P3=low/future. Used as first-tier prioritization. \\
+\hline
+Iron Triangle Score & A weighted average (Cost 0.33, Time 0.33, Done 0.34) used to evaluate task feasibility and resource allocation decisions. Range 0--100. \\
+\hline
+Workflow Economist & The optimization agent responsible for perpetual Iron Triangle rebalancing through 3-phase negotiation cycles. Reports sub-agents' resource constraints and tradeoffs. \\
+\hline
+Negotiation Protocol & A structured 3-phase process (Consultation, Proposal \& Counter, Final Decision) for the Workflow Economist to resolve task prioritization conflicts within 20 minutes. \\
+\hline
+Quality Constraint & A hard rule that any proposal or task must maintain quality $\geq 0.90$. Non-negotiable; violations auto-reject and escalate to Founder. \\
+\hline
+Cost Spread & The difference between approved budget and estimated cost, used in cost-analysis transparency when CFO denies a high-cost request. \\
+\hline
+Watch Daemon & The Orchestrator's autonomous polling loop (10-sec cycle) that detects DAO\_DECISION messages, auto-creates pizzas, invokes BakeGraph, and perpetually monitors/reports. \\
+\hline
+Perpetual Bake Flow & Continuous development mode where completed pizzas automatically trigger the next bake if `next\_bake\_assigned=True`, with no cooldown between cycles. \\
+\hline
+Governance Enforcement Cycle & A 5-minute monitoring loop run by CFO, CISO, CRO daemons to check active pizza metrics against approved thresholds and issue alerts/cancellations. \\
+\hline
+PIZZA\_ALERT & A warning message issued by CFO/CISO/CRO when a metric approaches threshold but hasn't breached yet. Bake continues; Maestro can request adjustments. \\
+\hline
+PIZZA\_CANCELLED & A veto message issued when thresholds are breached (budget/security/risk/time). Immediately halts bake execution; pizza moves to Suspended state. \\
+\hline
+\end{longtable}
+
+\newpage
+
+% ============================================================================
+\section*{Appendix: Key Files and References}
+
+\subsection*{BoringDAO Organization}
+\begin{itemize}
+    \item `.claude/markdown/ORGANIZATION.md` — Full org chart, authority rules, agent descriptions.
+    \item `.claude/config.yaml` — Budget caps, model tiers, workflow parameters.
+    \item `.claude/inbox/README.md` — Message protocol specification.
+    \item `.claude/memory/decisions.log` — Historical decisions and strategic context.
+    \item `docs/BORINGDAO/organization.md` — Supplementary org documentation.
+\end{itemize}
+
+\subsection*{PizzaForge Execution}
+\begin{itemize}
+    \item `docs/PIZZAFORGE/architecture.md` — BakeGraph nodes, lifecycle states, archive system.
+    \item `docs/PIZZAFORGE/README.md` — Overview, metaphor, agent roles.
+    \item `src/backend/pizzaforge/README.md` — Backend implementation guide.
+    \item `src/backend/pizzaforge/kitchen/bake_graph.py` — LangGraph StateGraph definition.
+    \item `src/backend/pizzaforge/kitchen-state.json` — Active pizza registry.
+    \item `src/backend/pizzaforge/pizza-index.json` — Pizza catalog and metadata.
+\end{itemize}
+
+\subsection*{Bridge and Governance}
+\begin{itemize}
+    \item `.claude/markdown/PIZZAFORGE_COORDINATION.md` — BoringDAO ↔ PizzaForge bridge protocol.
+    \item `.claude/orchestrator/SYSTEM_ARCHITECTURE.md` — Three-layer architecture diagram.
+    \item `.claude/orchestrator/MESSAGE_PROTOCOL.md` — Message schema and types.
+    \item `.claude/orchestrator/GOVERNANCE_ENFORCEMENT.md` — CFO/CISO/CRO daemon logic.
+    \item `.claude/orchestrator/founder_dashboard_server.py` — Dashboard backend.
+    \item `docs/COMPLETE_VERIFICATION_SECURITY_ARCHITECTURE.md` — QA + Security Gate pipeline.
+    \item `docs/CISO_SECURITY_GATE_IMPLEMENTATION.md` — CISO sub-agent roles and scanning tools.
+\end{itemize}
+
+\subsection*{Dashboards and UIs}
+\begin{itemize}
+    \item `src/frontend/src/pages/PizzaforgePage.tsx` — PizzaForge live dashboard (active pizzas, specialist reports, bake history).
+    \item `src/frontend/src/pages/DashboardPage.tsx` — BoringDAO overview dashboard (Iron Triangle, top agents, budget, alerts).
+\end{itemize}
+
+\end{document}

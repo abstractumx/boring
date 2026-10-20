@@ -14,9 +14,9 @@ BASE_DIR = Path(__file__).parent.parent
 STATUS_DIR = BASE_DIR / "status"
 UTILIZATION_FILE = BASE_DIR / "workflow_state" / "resource_utilization.json"
 
-# All 15 core agents
+# All 16 core agents
 ALL_AGENTS = [
-    "ceo", "cto", "cfo", "ciso", "cio", "coo", "cro",  # C-Level
+    "ceo", "cto", "cfo", "ciso", "cio", "coo", "cro", "legal",  # C-Level
     "orchestrator", "pm", "marketing", "brainstorming", "lead_dev", "qa", "qa_verifier",  # Operational
     "workflow_economist"
 ]

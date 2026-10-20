@@ -10,7 +10,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
 
-DB_PATH = Path(__file__).parent.parent / "data" / "boringdao.db"
+DB_PATH = Path(__file__).resolve().parents[2] / "src" / "data" / "boringdao.db"
 
 
 def get_db():

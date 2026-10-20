@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from typing import Dict, List
 
 try:
-    from flask import Flask, jsonify
+    from flask import Flask, jsonify, request
     from flask_cors import CORS
 except ImportError:
     print("⚠️  Flask not installed. Install with: pip install flask flask-cors")
@@ -23,7 +23,23 @@ BASE_DIR = Path(__file__).parent.parent
 INBOX_DIR = BASE_DIR / "inbox"
 STATUS_DIR = BASE_DIR / "status"
 ALERTS_DIR = BASE_DIR / "alerts"
-COST_LOGS_DIR = BASE_DIR / "cost_logs"
+COST_LOGS_DIR  = BASE_DIR / "cost_logs"
+WORKFLOW_DIR   = BASE_DIR / "workflow_state"
+MEMORY_DIR     = BASE_DIR / "memory"
+TASKS_DIR      = BASE_DIR / "tasks"
+PIZZAFORGE_DIR = BASE_DIR.parent / "src" / "backend" / "pizzaforge"
+PIZZASLICE_DIR = PIZZAFORGE_DIR / "pizzaslice"
+
+
+def read_json(path: Path, default=None):
+    try:
+        if path.exists():
+            with open(path) as f:
+                return json.load(f)
+    except Exception:
+        pass
+    return default if default is not None else {}
+
 
 @app.route("/api/health", methods=["GET"])
 def health():
@@ -56,7 +72,7 @@ def api_agents():
 
 @app.route("/api/governance", methods=["GET"])
 def api_governance():
-    """Get governance metrics (CFO, CISO, CRO)."""
+    """Get governance metrics (CFO, CISO, CRO, Legal)."""
     return jsonify({
         "cfo": {
             "title": "CFO (Budget Authority)",
@@ -73,6 +89,11 @@ def api_governance():
             "title": "CRO (Risk Authority)",
             "status": "active",
             "icon": "⚠️"
+        },
+        "legal": {
+            "title": "Legal (Legal Hold)",
+            "status": "active",
+            "icon": "⚖️"
         },
         "metrics": {
             "sla_compliance": "96%",
@@ -116,15 +137,134 @@ def api_pizzaforge():
 
 @app.route("/api/status-bar", methods=["GET"])
 def api_status_bar():
-    """Get bottom status bar data."""
+    cycle = read_json(WORKFLOW_DIR / "current_cycle.json")
+    orch  = read_json(WORKFLOW_DIR / "orchestrator_status.json")
+    tokens_used = (cycle.get("iron_triangle", {})
+                       .get("cost", {}).get("current", {}).get("tokens_used", 0))
+    alerts = sum(1 for _ in ALERTS_DIR.glob("*")) if ALERTS_DIR.exists() else 0
+    active = orch.get("agent_monitoring", {}).get("active_agents", 0)
+    pending = orch.get("inbox_status", {}).get("pending_messages", 0)
     return jsonify({
-        "status": "healthy",
-        "tokens_used": "0 / 100K",
-        "pending": 0,
-        "alerts": 0,
-        "active_agents": 0,
-        "uptime": "0h"
+        "status": orch.get("health", {}).get("status", "UNKNOWN"),
+        "tokens_used": tokens_used,
+        "tokens_cap": 100000,
+        "tokens_pct": round(tokens_used / 100000 * 100, 1),
+        "pending": pending,
+        "alerts": alerts,
+        "active_agents": active,
     })
+
+
+@app.route("/api/cycle", methods=["GET"])
+def api_cycle():
+    return jsonify(read_json(WORKFLOW_DIR / "current_cycle.json"))
+
+
+@app.route("/api/utilization", methods=["GET"])
+def api_utilization():
+    return jsonify(read_json(WORKFLOW_DIR / "resource_utilization.json"))
+
+
+@app.route("/api/orchestrator-status", methods=["GET"])
+def api_orchestrator_status():
+    return jsonify(read_json(WORKFLOW_DIR / "orchestrator_status.json"))
+
+
+@app.route("/api/pizzas", methods=["GET"])
+def api_pizzas():
+    kitchen = read_json(PIZZAFORGE_DIR / "kitchen-state.json", {})
+    result = []
+    for name, meta in kitchen.items():
+        local = PIZZASLICE_DIR / name / "pizza-state.json"
+        stored = Path(meta.get("pizza_dir", "")) / "pizza-state.json"
+        state = read_json(local) or read_json(stored) or {}
+        result.append({"name": name, **meta, "live_state": state})
+    return jsonify(result)
+
+
+@app.route("/api/pizzas/<name>", methods=["GET"])
+def api_pizza_detail(name):
+    kitchen = read_json(PIZZAFORGE_DIR / "kitchen-state.json", {})
+    if name not in kitchen:
+        return jsonify({"error": "not found"}), 404
+    meta = kitchen[name]
+    local = PIZZASLICE_DIR / name / "pizza-state.json"
+    stored = Path(meta.get("pizza_dir", "")) / "pizza-state.json"
+    state = read_json(local) or read_json(stored) or {}
+    return jsonify({"name": name, **meta, "live_state": state})
+
+
+@app.route("/api/archive", methods=["GET"])
+def api_archive():
+    return jsonify(read_json(PIZZAFORGE_DIR / "pizza-index.json",
+                             {"delivered": [], "recycled": [], "trashed": []}))
+
+
+@app.route("/api/kanban", methods=["GET"])
+def api_kanban():
+    board: Dict[str, List] = {"backlog": [], "in_progress": [], "review": [], "done": []}
+    for col in board:
+        col_dir = TASKS_DIR / col
+        if col_dir.exists():
+            board[col] = [f.stem for f in col_dir.glob("*.md") if f.name != "README.md"]
+    return jsonify(board)
+
+
+@app.route("/api/decisions", methods=["GET"])
+def api_decisions():
+    log = MEMORY_DIR / "decisions.log"
+    if not log.exists():
+        return jsonify([])
+    with open(log) as f:
+        lines = f.readlines()
+    decision_lines = [l.strip() for l in lines if l.strip() and l.strip()[:4].isdigit()]
+    return jsonify(decision_lines[-20:])
+
+
+@app.route("/api/config", methods=["GET"])
+def api_config():
+    cfg = BASE_DIR / "config.yaml"
+    if not cfg.exists():
+        return jsonify({})
+    try:
+        import yaml
+        with open(cfg) as f:
+            return jsonify(yaml.safe_load(f) or {})
+    except ImportError:
+        with open(cfg) as f:
+            return jsonify({"raw": f.read()})
+    except Exception:
+        return jsonify({})
+
+
+@app.route("/api/cost-logs", methods=["GET"])
+def api_cost_logs():
+    logs: List = []
+    if COST_LOGS_DIR.exists():
+        for f in sorted(COST_LOGS_DIR.glob("*.json")):
+            data = read_json(f)
+            if isinstance(data, list):
+                logs.extend(data)
+            elif isinstance(data, dict):
+                logs.append(data)
+    return jsonify(logs)
+
+
+@app.route("/api/messages", methods=["POST"])
+def api_post_message():
+    body   = request.get_json(force=True) or {}
+    agent  = body.get("receiver", "orchestrator")
+    text   = body.get("body", "")
+    if not text:
+        return jsonify({"error": "body required"}), 400
+    ts = datetime.now(timezone.utc).isoformat()
+    payload = {"type": "FOUNDER_QUERY", "sender": "founder",
+               "receiver": agent, "body": text, "timestamp": ts}
+    INBOX_DIR.mkdir(parents=True, exist_ok=True)
+    out = INBOX_DIR / f"{ts.replace(':','-')}_founder_query_{agent}.json"
+    with open(out, "w") as f:
+        json.dump(payload, f, indent=2)
+    return jsonify({"ok": True, "file": out.name})
 
 @app.route("/")
 def index():
@@ -379,6 +519,10 @@ DASHBOARD_HTML = """
                     </div>
                     <div class="governance-item">
                         <div class="governance-label">⚠️ ${govData.cro.title}</div>
+                        <div class="governance-value">Active</div>
+                    </div>
+                    <div class="governance-item">
+                        <div class="governance-label">⚖️ ${govData.legal.title}</div>
                         <div class="governance-value">Active</div>
                     </div>
                     <div style="margin-top: 15px; border-top: 1px solid #475569; padding-top: 15px;">

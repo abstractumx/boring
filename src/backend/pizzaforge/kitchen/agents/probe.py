@@ -5,7 +5,7 @@ Detects what's blocking progress, rates severity, recommends mitigation.
 Uses OpenAI for different perspective on risk/blockers.
 """
 
-from src.backend.pizzaforge.kitchen.models import ModelRouter
+from kitchen.models import ModelRouter
 
 
 PROBE_SYSTEM_PROMPT = """You are Probe, the bottleneck scout for PizzaForge bakes.

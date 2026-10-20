@@ -1,0 +1,203 @@
+# Project Tracker: Boring DAO × PizzaForge → Beta 1
+
+> Living file. Update at every **START** and **STOP** (routine in [README.md](README.md)).
+> Plan and rationale: [PROJECT_PLAN_BETA.md](PROJECT_PLAN_BETA.md) · Decisions: [`decisions.log`](../.claude/memory/decisions.log)
+
+**Last updated:** 2026-10-15 · **Current milestone:** M0 Stabilize (code done, 2 Founder actions left) · **Beta 1 target:** ~2026-11-25 (8 weeks, part-time)
+
+```
+Overall  [██░░░░░░░░░░░░░░░░░░]  ~12%
+M0 Stabilize        [██████████████████░░]  90%   week 1
+M1 One protocol     [░░░░░░░░░░░░░░░░░░░░]   0%   week 2
+M2 Real bake engine [░░░░░░░░░░░░░░░░░░░░]   0%   weeks 3–4  ← critical path
+M3 Rules governance [░░░░░░░░░░░░░░░░░░░░]   0%   weeks 4–5
+M4 One dashboard    [░░░░░░░░░░░░░░░░░░░░]   0%   weeks 5–6
+M5 Hardening        [░░░░░░░░░░░░░░░░░░░░]   0%   week 7
+M6 Dogfood beta     [░░░░░░░░░░░░░░░░░░░░]   0%   week 8
+```
+
+---
+
+## 1. 🔴 WIP now: exactly where we stopped
+
+**Session 2026-09-30 stopped here:**
+- All M0 code changes are in the **working tree, uncommitted** (nothing has been committed yet; the earlier sprint-3 WIP is also still uncommitted).
+- `pytest` → **27 passed** in < 1 s. `chef --help` and `chef status` work from any directory.
+- **Next concrete step:** the Founder approves the commits (§3), then commit M0 in the 5 logical commits listed in §2, then start M1.
+
+---
+
+## 2. ⏭ Next up (max 3)
+
+1. **Commit** the existing WIP and M0 as separate commits:
+   `chore: commit sprint-3 WIP (dashboard server, React frontend, docs)` →
+   `chore: py3.11 venv, root pyproject, untrack .venv + sqlite db` →
+   `fix: repo-relative paths; PizzaForge and DAO now share one inbox` →
+   `fix(cost): per-MTok pricing from real usage (was 1000x low / 1000x high)` →
+   `chore: current model ids, no sampling params, freeze phase4; test harness`
+2. **M1**: merge the two bridges into one module, and define the 9 message types as Pydantic models.
+3. **M1**: inbox lifecycle `new/ → processing/ → done/` with atomic rename.
+
+---
+
+## 3. ⛔ Blocked / Founder actions
+
+| # | Action | Why | Status |
+|---|--------|-----|--------|
+| F-1 | Approve committing (Claude never commits without an explicit OK) | Freeze M0 as a checkpoint | ⏳ open |
+| F-2 | Delete the stale launch agents: `rm ~/Library/LaunchAgents/com.boringdao.orchestrator.plist ~/Library/LaunchAgents/com.pizzaforge.chef.plist` | They point to `~/Desktop/template-setup`; not loaded, but misleading. M5 replaces them with `make up`. | ⏳ open |
+| F-3 | Optional: `rmdir ~/.claude/inbox ~/.claude/alerts` | Empty folders the old PizzaForge created in your **global** Claude config dir (G-08) | ⏳ open |
+| F-4 | Optional: delete the old py3.9 venv backup in the session scratchpad | Kept only as a safety net | ⏳ open |
+
+---
+
+## 4. Milestones checklist
+
+### M0: Stabilize (week 1): 90%
+- [x] Python 3.11 venv (`/opt/homebrew/bin/python3.11`); stopped tracking `.venv/` and `src/data/boringdao.db`; `.gitignore` updated
+- [x] One root `pyproject.toml` (`pip install -e '.[dev]'`); imports `src.backend.pizzaforge.kitchen.*` → `kitchen.*`, `bridge.*`; `chef` entry point works from any cwd
+- [x] `kitchen/paths.py`: repo root via `$BORING_ROOT` or auto-detect. Fixed `bridge.py`, `maestro_budget_negotiation.py`, `DAOBridge`, `chef health/decide/standup/cancel/dashboard`, the archive/report paths, and the SQLite path
+- [x] `kitchen-state.json` and `pizza-state.json` store relative paths; `.env.example` fixed
+- [x] Runtime dirs (`cost_logs/`, `alerts/`, `orchestrator_reports/`, `pizza-archive/`) created at `chef` start
+- [x] **G-30** cost fix: `kitchen/pricing.py` (per-MTok rates from `config.yaml`, real `usage` including cache tokens); orchestrator `log_cost` rewritten; `estimate_usd()` for pre-call estimates
+- [x] **G-25** Maestro CFO spread was 1000× **too high** ($0.003/token) and is now fixed
+- [x] Model IDs → `claude-opus-5-5` / `claude-sonnet-5-5` / `claude-haiku-4-5-20251001` (config, router, recipe, orchestrator, hook). OpenAI removed from the defaults.
+- [x] 5.5 models: no `temperature` sent (it would return HTTP 400); router returns text when content is thinking+text blocks; orchestrator reads text blocks, not `content[0]`; `max_tokens` 2000 → 16000 for thinking models
+- [x] D-018 in `config.yaml`: `per_bake_token_cap: 120000`, `daily_usd_cap: 10.00`; `chef new/start` read it
+- [x] Phase 4 optimizers frozen (the `recipe.phase4_optimization` flag defaults to off)
+- [x] Claude Code hooks re-pointed to `$CLAUDE_PROJECT_DIR`; cost-log hook approves the current models
+- [x] `tests/` with `FakeRouter` and an autouse fixture that isolates inbox/alerts; 27 tests (pricing, paths, router, maestro, CLI, orchestrator cost log, budget negotiation)
+- [ ] Commit (F-1)
+- [ ] Stale launch agents removed (F-2)
+
+### M1: One protocol, one bridge (week 2): 0%
+- [ ] Merge `src/backend/bridge/bridge.py` and `kitchen/dao_bridge/bridge.py` into one module
+- [ ] Define the 9 message types as Pydantic models: `FEATURE_REQUEST`, `GOVERNANCE_DECISION`, `ESCALATION`, `PIZZA_REQUEST`, `PIZZA_STATUS`, `PIZZA_COMPLETED`, `PIZZA_VERIFIED`, `PIZZA_REJECTED`, `PIZZA_CANCELLED`
+- [ ] Inbox lifecycle `new/ → processing/ → done/` (atomic rename, idempotent by `id`)
+- [ ] Remove the `TASK_REQUEST→maestro` and `ECONOMIST_TRADEOFF_DECISION` triggers
+- [ ] Rewrite the inbox hook to read stdin JSON (G-09b), or replace it with in-code validation
+- [ ] `test/test_e2e_dashboard.py` → real pytest test; `FEATURE_REQUEST → PIZZA_REQUEST` in a test
+
+### M2: Real bake engine (weeks 3–4): 0%
+- [ ] Create the **`pizza-sandbox`** target repo (D-016); worktrees come from it, not from this repo (G-29)
+- [ ] Router calls the Anthropic SDK directly inside LangGraph nodes and returns `(text, usage)` (D-017, G-10)
+- [ ] Tool use for Maestro and Dev (`read_file`, `write_file`, `run_tests`, `finish`), with no raw `json.loads` (G-14)
+- [ ] One worktree and branch per slice; real merge (G-12, G-13)
+- [ ] Path sandbox with a `../` attack test (G-16); configurable test command and timeout (G-17)
+- [ ] Measured quality (tests + lint), no self-scoring (G-11)
+- [ ] Hard stop at 120K tokens with a partial AAR (D-018)
+- [ ] `SqliteSaver` checkpointer instead of `MemorySaver` (G-21); recipe file actually loaded (G-22)
+- [ ] 2 live bakes on `pizza-sandbox` with cost within ±10% of the Console
+
+### M3: Rules-first governance (weeks 4–5): 0%
+- [ ] CFO rules: per-bake cap, daily USD cap, spend from the ledger
+- [ ] CISO rules: pre-bake allowlist; post-bake `bandit` + secret scan + dependency audit
+- [ ] CRO risk tier; high tier → Founder escalation
+- [ ] Legal rules (D-020): deterministic dependency-license allowlist (`pip-licenses` / `license-checker`) in the post-bake gate; unknown/copyleft → `LEGAL_REVIEW`; `LEGAL_HOLD` enforced like `RISK_ALERT`
+- [ ] One consolidated LLM call (Opus 5.5, ≤ 3K tokens) only for borderline cases
+- [ ] Port `.claude/orchestrator/test_governance_enforcement.py` into `tests/` (it writes to the real inbox, G-28)
+
+### M4: One dashboard (weeks 5–6): 0%
+- [ ] Flask serves the React `dist/`; retire the inline HTML
+- [ ] Buttons for Submit feature, Approve/Deny, Accept/Reject (diff + AAR) and Cancel
+- [ ] Live data only; cost panel; code-split the bundle
+- [x] (2026-10-15, out of plan, Founder request) Military HUD redesign of the React console + new **Architecture** page (agent web around the orchestrator, DAO ⇄ Forge wiring) and **Bake Sim** page (dino-style run through `bake_graph.py`; also shown when the uplink is lost). Uncommitted.
+
+### M5: Hardening (week 7): 0%
+- [ ] E2E pytest (golden path + reject/cancel/budget/escalation); crash-and-resume test
+- [ ] `Makefile` with `up`/`down`/`test`/`logs`; one launch agent with repo-relative paths
+- [ ] Docs: `ARCHITECTURE.md` + `RUNBOOK.md`, archive ~40 old summaries, fix `CLAUDE.md`
+
+### M6: Dogfood beta (week 8): 0%
+- [ ] 5 real features baked, ≥ 3 accepted without manual edits
+- [ ] Record per-feature metrics; retro; tag `v0.1.0-beta1`; go/no-go for Beta 2 (Solana)
+
+---
+
+## 5. Gap register
+
+Full descriptions of G-01…G-52 are in [PROJECT_PLAN_BETA.md §2](PROJECT_PLAN_BETA.md). This table tracks status and adds gaps found later.
+
+| ID | Gap | Sev | Status | Milestone |
+|----|-----|-----|--------|-----------|
+| G-01 | Stale absolute paths (`template-setup`) | P0 | ✅ fixed 09-30 | M0 |
+| G-02 | Python 3.9 venv | P0 | ✅ fixed 09-30 | M0 |
+| G-03 | `chef` entry point broken | P0 | ✅ fixed 09-30 | M0 |
+| G-04 | `.venv` and SQLite DB tracked in git | P1 | ✅ untracked (commit pending) | M0 |
+| G-05 | Stale model IDs | P1 | ✅ fixed 09-30 | M0 |
+| G-06 | OpenAI provider | P2 | ✅ removed from defaults (code path remains) | M0 |
+| **G-08** | **PizzaForge polled `~/.claude/inbox` or `src/.claude`; the DAO wrote `.claude/inbox`, so they never connected** | P0 | ✅ fixed 09-30 (found today) | M0 |
+| **G-09** | Claude Code hooks pointed to `template-setup` | P1 | ✅ fixed 09-30 (found today) | M0 |
+| G-09b | Hooks read `$CLAUDE_TOOL_INPUT_*` env vars, but Claude Code sends hook input as stdin JSON, so the validators never fire | P2 | 🔲 open | M1 |
+| G-10 | Token usage never measured in bakes | P0 | 🔲 open | M2 |
+| G-11 | Self-reported quality | P0 | 🔲 open | M2 |
+| G-12 | Merge is a stub | P0 | 🔲 open | M2 |
+| G-13 | Parallel devs share one directory | P0 | 🔲 open | M2 |
+| G-14 | Raw `json.loads` of LLM text | P0 | 🔲 open | M2 |
+| G-15 | 500-char file context | P1 | 🔲 open | M2 |
+| G-16 | No write sandbox | P1 | 🔲 open | M2 |
+| G-17 | Test runner assumptions | P1 | 🔲 open | M2 |
+| G-18 | Three trigger protocols | P0 | 🔲 open | M1 |
+| G-19 | Inbox has no lifecycle or atomicity | P1 | 🔲 open | M1 |
+| G-20 | Premature Phase 4 optimizers | P2 | ✅ frozen behind a flag | M0 |
+| **G-21** | Checkpointer is an in-memory `MemorySaver`, so no resume after a crash | P1 | 🔲 open (found today) | M2 |
+| **G-22** | `recipes/default.json` is never read (router and recipe hardcoded) | P1 | 🔲 open (found today) | M2 |
+| **G-23** | Orchestrator read `content[0].text`, which breaks on thinking blocks | P0 | ✅ fixed 09-30 (found today) | M0 |
+| **G-24** | `temperature=0.7` returns HTTP 400 on 5.5 models | P0 | ✅ fixed 09-30 (found today) | M0 |
+| **G-25** | Maestro CFO spread priced $3,000/MTok (1000× high) | P0 | ✅ fixed 09-30 (found today) | M0 |
+| **G-26** | Budget test wrote into the real inbox and alerts | P1 | ✅ fixed 09-30 (autouse isolation fixture) | M0 |
+| G-27 | `log_session_end.sh` writes one status file per stop (70+ files) | P2 | ◐ gitignored; make it rotate | M5 |
+| **G-28** | `test_governance_enforcement.py` writes to a cwd-relative `.claude/inbox` | P1 | 🔲 open (found today) | M3 |
+| **G-29** | Pizzas are git worktrees of *this* repo; D-016 needs the sandbox repo | P0 | 🔲 open (found today) | M2 |
+| G-30 | Orchestrator USD 1000× too low | P0 | ✅ fixed 09-30 | M0 |
+| G-31 | Governance overhead (3 LLM reviews per task) | P0 | 🔲 open → D-014 | M3 |
+| G-32 | No cost ledger on disk | P0 | ◐ dir auto-created; ledger in M3 | M3 |
+| G-33 | Token split guessed (70/30) | P1 | ✅ real usage logged | M0 |
+| G-34 | No code scanning in the CISO gate | P1 | 🔲 open | M3 |
+| G-35 | Unrealistic daily cap | P1 | ✅ D-018 | M0 |
+| G-40 | Three dashboards | P1 | 🔲 open | M4 |
+| G-41 | No approve/deliver actions in the UI | P0 | 🔲 open | M4 |
+| G-42 | Mock/stale endpoints | P1 | 🔲 open | M4 |
+| G-50 | 18 daemons | P1 | ✅ D-019 (not started; code kept) | M0 |
+| G-07, G-51, G-52 | Docs sprawl, empty task board, essay-only council output | P2 | 🔲 open | M5 |
+
+---
+
+## 6. 💡 Brainstorming / parking lot
+
+Ideas and questions, **not commitments**. Promote an item to a milestone only with a Founder decision.
+
+- **Prompt caching for the Dev loop** (M2): the system prompt and tool definitions are identical across iterations, so caching them could cut input cost substantially. Measure with `usage.cache_read_input_tokens`.
+- **Task budgets** (API beta `task-budgets-2026-03-13`) let the Dev agent *pace itself* against the 120K cap instead of just being cut off. Evaluate in M2.
+- **Cheaper consultants:** Prep, Crust, Probe and Clock could be plain Python heuristics (no LLM) for Beta 1, which would save four Haiku calls per bake. Decide in M2.
+- **Executive agents as Claude Code subagents** (D-019): the CFO, CISO and CRO prompts in `.claude/agents/*` are already usable as on-demand subagents for design reviews. That's no code, just a documentation note in M5.
+- **Beta 2 (Solana):** reuse SPL Governance (Realms) + Squads v4; the factory builds it, and agent decisions become on-chain *proposals*, never direct treasury execution.
+- **Open question:** should `pizza-sandbox` be a Python repo (fast `pytest`) or TypeScript (matches the dashboard)? Proposal: Python first.
+
+---
+
+## 7. Decisions this project phase
+
+| ID | Date | Decision |
+|----|------|----------|
+| D-012 | 2026-09-29 | Beta 1 = factory + governance loop; Solana = Beta 2 |
+| D-013 | 2026-09-29 | Beta audience = Founder only (dogfood) |
+| D-014 | 2026-09-29 | Rules-first governance, LLM only on escalation |
+| D-015 | 2026-09-29 | Part-time, 6–8 weeks, M0–M6 |
+| D-016 | 2026-09-30 | Dogfood target = new `pizza-sandbox` repo |
+| D-017 | 2026-09-30 | Keep LangGraph; Anthropic SDK inside nodes |
+| D-018 | 2026-09-30 | Per-bake cap 120K tokens; daily cap in USD ($10) |
+| D-019 | 2026-09-30 | No polling daemons; executives as on-demand subagents |
+| D-020 | 2026-10-15 | Add Legal agent (Legal Counsel): matrix to CRO, narrow legal hold, Founder-only override |
+
+---
+
+## 8. Session log (newest first)
+
+| Date | Event | Summary | Commits |
+|------|-------|---------|---------|
+| 2026-10-15 | STOP | Legal agent added (D-020): `.claude/agents/legal/` (14 files, `legal-agent` subagent), `LEGAL_*` messages in inbox README, orchestrator routes `LEGAL_REVIEW` → legal and adds it to council broadcast (×8), goals/discovery/utilization/dashboards/frontend updated; CLAUDE.md, ORGANIZATION.md, AGENT_INDEX, BORINGDAO docs, verification doc (Legal Clearance Gate) updated. Fixed broken `.claude/ORGANIZATION.md` link in CLAUDE.md. No daemon (D-019). | none |
+| 2026-10-15 | STOP | Frontend: HUD theme (Tailwind slate/indigo remap), new App shell, `ArchitecturePage`, `BakeSimPage`, `BakeRunner`. `tsc` + `vite build` green. Found: `cfo_gate` node is unreachable in `bake_graph.py` (router goes score → spawn_devs). Dev server runs on :5174; :8000 is taken by another project, so the API is offline. | none |
+| 2026-09-30 | STOP | M0 code complete: py3.11, packaging, paths (found and fixed the split inbox G-08), pricing (G-30 and G-25), model IDs + 5.5 API fixes (G-23, G-24), hooks, Phase 4 frozen, 27 tests green. PJ-TRACK created; D-016…019 logged. | none (awaiting F-1) |
+| 2026-09-30 | START | Founder answered Q1–Q4. Goal: create PJ-TRACK, execute M0. | — |
+| 2026-09-29 | STOP | Full as-is analysis, gap register, Beta 1 plan (M0–M6); D-012…015 logged. | none |

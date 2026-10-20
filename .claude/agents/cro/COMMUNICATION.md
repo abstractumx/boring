@@ -15,4 +15,5 @@
 |------|--------|-----------|
 | DECISION_FOR_RISK_REVIEW | CEO, CTO, PM | Per major decision |
 | INCIDENT_REPORT | CISO, teams | As-needed |
-| COMPLIANCE_UPDATE | CISO, legal | Quarterly |
+| COMPLIANCE_UPDATE | CISO, Legal | Quarterly |
+| LEGAL_OPINION | Legal | Per material legal finding; monthly regulatory watch |

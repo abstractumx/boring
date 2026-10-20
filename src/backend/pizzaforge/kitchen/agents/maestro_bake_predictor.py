@@ -11,6 +11,7 @@ Uses simple linear regression (would be neural nets in production).
 """
 
 import json
+from kitchen.paths import ARCHIVE_DIR
 from pathlib import Path
 from typing import List, Dict, Tuple, Optional
 from datetime import datetime
@@ -311,7 +312,7 @@ if __name__ == "__main__":
         ],
     }
 
-    archive_dir = Path("pizzaforge/pizza-archive")
+    archive_dir = ARCHIVE_DIR
     predictions = maestro_predict(test_state, archive_dir)
 
     print(generate_prediction_report(test_state, predictions))

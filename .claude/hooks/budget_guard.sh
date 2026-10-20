@@ -1,7 +1,7 @@
 #!/bin/bash
 # Budget guard: warn/block Bash commands when approaching daily token cap
 
-BASE_DIR="/Users/ss777/Desktop/template-setup"
+BASE_DIR="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 
 # Daily token cap from config (100K tokens)
 DAILY_CAP=100000

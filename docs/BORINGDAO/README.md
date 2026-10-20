@@ -119,6 +119,7 @@ Agent: Proceed or escalate to Founder
 - **COO**: Operational efficiency, Orchestrator supervision
 - **CIO**: IT infrastructure, digital transformation
 - **CRO**: Enterprise risk, compliance, risk veto
+- **Legal**: Licensing/IP, contracts, regulation; legal hold (matrix to CRO)
 
 See [Organization Structure](./organization.md) for detailed roles.
 
@@ -192,6 +193,7 @@ See [Security & Risk](./security.md).
 - **CFO veto**: Can block any action >5K tokens (override: Founder only)
 - **CISO veto**: Can block any security-sensitive decision (override: Founder only)
 - **CRO veto**: Can block decisions with unacceptable risk (override: Founder only)
+- **Legal hold**: Can block for license, IP, sanctions or unlicensed regulated activity only (override: Founder only)
 - **Founder override**: Can overrule any agent decision
 
 No single agent (except Founder) has absolute authority. Financial, security, and risk decisions require multiple sign-offs.

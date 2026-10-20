@@ -111,17 +111,17 @@ def send_inbox_message(sender: str, receiver: str, msg_type: str, content: Dict)
     return True
 
 
-def invoke_agent_thinking(agent_id: str, prompt: str, context: str, model: str = "claude-opus-4-7") -> Optional[str]:
+def invoke_agent_thinking(agent_id: str, prompt: str, context: str, model: str = "claude-opus-5-5") -> Optional[str]:
     """Invoke agent's thinking to make autonomous decision."""
     try:
         response = client.messages.create(
             model=model,
-            max_tokens=2000,
+            max_tokens=16000,
             system=prompt,
             messages=[{"role": "user", "content": context}]
         )
 
-        return response.content[0].text if response.content else None
+        return "".join(b.text for b in response.content if b.type == "text") or None
     except Exception as e:
         return None
 
@@ -151,7 +151,7 @@ Respond with:
 - If approved, any cost constraints?
 """
 
-    decision = invoke_agent_thinking(agent_id, prompt, context, model="claude-opus-4-7")
+    decision = invoke_agent_thinking(agent_id, prompt, context, model="claude-opus-5-5")
 
     if decision and "APPROVED" in decision:
         send_inbox_message(
@@ -205,7 +205,7 @@ Respond with:
 - Required mitigations (if any)
 """
 
-    decision = invoke_agent_thinking(agent_id, prompt, context, model="claude-opus-4-7")
+    decision = invoke_agent_thinking(agent_id, prompt, context, model="claude-opus-5-5")
 
     if decision and "APPROVED" in decision:
         send_inbox_message(
@@ -254,7 +254,7 @@ Analyze the situation and provide:
 Be clear and actionable.
 """
 
-    guidance = invoke_agent_thinking(agent_id, prompt, context, model="claude-opus-4-7")
+    guidance = invoke_agent_thinking(agent_id, prompt, context, model="claude-opus-5-5")
 
     if guidance:
         send_inbox_message(
@@ -308,7 +308,7 @@ def run_agent_cycle(agent_id: str) -> int:
             process_security_review(agent_id, prompt, message)
             (INBOX_DIR / f"{msg_id}.json").unlink(missing_ok=True)
 
-        elif msg_type == "ESCALATION" and agent_id in ["ceo", "cto", "cfo", "ciso", "cro"]:
+        elif msg_type == "ESCALATION" and agent_id in ["ceo", "cto", "cfo", "ciso", "cro", "legal"]:
             # Supervisors respond to escalations
             if message.get('receiver') == agent_id:
                 process_escalation(agent_id, prompt, message)

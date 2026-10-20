@@ -8,12 +8,13 @@ scores Iron Triangle, makes tradeoff decisions.
 import json
 from typing import Optional
 from pathlib import Path as PathlibPath
-from src.backend.pizzaforge.kitchen.state import KitchenState, SubTask
-from src.backend.pizzaforge.kitchen.models import ModelRouter
-from src.backend.pizzaforge.kitchen.utils import score_iron_triangle
-from src.backend.bridge.bridge import get_pizza_requests
-from src.backend.pizzaforge.kitchen.agents.maestro_budget_negotiation import maestro_request_budget_adjustment
-from src.backend.pizzaforge.kitchen.agents.phase4_optimization_engine import run_phase4_optimization, write_optimization_report
+from kitchen.paths import ARCHIVE_DIR, REPORTS_DIR
+from kitchen.state import KitchenState, SubTask
+from kitchen.models import ModelRouter
+from kitchen.utils import score_iron_triangle
+from bridge.bridge import get_pizza_requests
+from kitchen.agents.maestro_budget_negotiation import maestro_request_budget_adjustment
+from kitchen.agents.phase4_optimization_engine import run_phase4_optimization, write_optimization_report
 
 
 def read_pizza_request_from_inbox() -> Optional[dict]:
@@ -187,16 +188,18 @@ async def _maestro_score_and_decide(state: KitchenState, router: ModelRouter) ->
 
     # Phase 4: Run optimization engine if budget is approved
     optimization_result = None
-    if budget_result.get("budget_approved") is not False:
+    # Phase 4 optimizers are frozen for Beta 1 (they only have test data); opt in via recipe flag.
+    phase4_enabled = state.get("recipe", {}).get("phase4_optimization", False)
+    if phase4_enabled and budget_result.get("budget_approved") is not False:
         try:
-            archive_dir = PathlibPath("pizzaforge/pizza-archive")
+            archive_dir = ARCHIVE_DIR
             optimization_result = run_phase4_optimization(state, archive_dir)
             state["optimization_result"] = optimization_result
             state["cost_savings"] = optimization_result.get("cost_savings", 0)
             state["success_probability"] = optimization_result.get("success_probability", 0.75)
 
             # Write optimization report for dashboard
-            reports_dir = PathlibPath(".claude/orchestrator_reports")
+            reports_dir = REPORTS_DIR
             optimization_file = write_optimization_report(optimization_result, reports_dir)
             state["optimization_report_path"] = str(optimization_file)
         except Exception as e:

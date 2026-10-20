@@ -8,6 +8,12 @@
 - **Pattern**: CISO identifies security risks; CRO assesses compliance/governance impact
 - **Output**: Coordinated security/compliance response
 
+### With **Legal** (matrix)
+- **Frequency**: Monthly regulatory watch, per material finding
+- **Topics**: Regulatory changes, legal inputs to risk scores, compliance calendar
+- **Pattern**: Legal interprets the law; CRO scores the risk and holds the risk veto
+- **Output**: `LEGAL_OPINION` → risk register entry
+
 ### With **CEO**
 - **Frequency**: Weekly risk updates, escalations as-needed
 - **Topics**: Strategic risk, major decision risk assessments, compliance status

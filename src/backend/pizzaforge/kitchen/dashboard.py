@@ -8,6 +8,7 @@ context redraws at 0.2 fps (5 Hz) independently.
 """
 
 import json
+from kitchen.paths import resolve_pizza_dir
 import signal
 import threading
 import time
@@ -22,8 +23,8 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from src.backend.pizzaforge.kitchen.logger import dashboard_logger
-from src.backend.pizzaforge.kitchen.reliability import load_json_with_retry, RetryConfig
+from kitchen.logger import dashboard_logger
+from kitchen.reliability import load_json_with_retry, RetryConfig
 
 # Module-level stop signal set by the SIGINT handler.
 _stop_event = threading.Event()
@@ -528,7 +529,7 @@ def build_pizzas_table(pizzas: list) -> Table:
         bake_count = str(pizza.get("bake_count", 0))
 
         # Try to read live pizza-state.json from its worktree
-        pizza_dir = Path(pizza.get("pizza_dir", ""))
+        pizza_dir = resolve_pizza_dir(pizza.get("pizza_dir", ""))
         status = "preheating"
         quality = "—"
         if pizza_dir.exists():
@@ -560,7 +561,7 @@ def build_specialist_table(pizzas: list) -> Table:
 
     # Use the latest pizza state found on disk
     for pizza in pizzas:
-        pizza_dir = Path(pizza.get("pizza_dir", ""))
+        pizza_dir = resolve_pizza_dir(pizza.get("pizza_dir", ""))
         if not pizza_dir.exists():
             continue
         state_file = pizza_dir / "pizza-state.json"
@@ -631,7 +632,7 @@ def build_active_bake(pizzas: list, recipe: dict) -> Table:
     # Find the first pizza currently baking
     active_pizza = None
     for pizza in pizzas:
-        pizza_dir = Path(pizza.get("pizza_dir", ""))
+        pizza_dir = resolve_pizza_dir(pizza.get("pizza_dir", ""))
         state_file = pizza_dir / "pizza-state.json"
         if state_file.exists():
             try:
@@ -950,7 +951,7 @@ def _dispatch_message(raw_text: str, dao_root: Path) -> bool:
 
     # Determine recipients
     if agent_name.lower() == "all":
-        recipients = ["ceo", "cto", "cfo", "ciso", "coo", "cio", "cro"]
+        recipients = ["ceo", "cto", "cfo", "ciso", "coo", "cio", "cro", "legal"]
     else:
         recipients = [agent_name]
 

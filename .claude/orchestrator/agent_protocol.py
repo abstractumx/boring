@@ -10,6 +10,7 @@ Provides utilities for agents to:
 """
 
 import json
+from kitchen.pricing import estimate_usd
 import time
 from pathlib import Path
 from datetime import datetime, timezone
@@ -165,22 +166,9 @@ def is_denied(response: Dict) -> bool:
     )
 
 
-def estimate_cost(tokens: int, model: str = "claude-opus-4-7") -> float:
-    """Estimate USD cost for token usage."""
-    # Pricing (per million tokens)
-    model_rates = {
-        "claude-opus-4-7": {"input": 0.015, "output": 0.075},
-        "claude-sonnet-4-6": {"input": 0.003, "output": 0.015},
-        "claude-haiku-4-5-20251001": {"input": 0.00080, "output": 0.0024},
-    }
-    rates = model_rates.get(model, model_rates["claude-sonnet-4-6"])
-
-    # Rough split: 70% input, 30% output
-    input_tokens = int(tokens * 0.7)
-    output_tokens = int(tokens * 0.3)
-    cost = (input_tokens * rates["input"] + output_tokens * rates["output"]) / 1_000_000
-
-    return round(cost, 4)
+def estimate_cost(tokens: int, model: str = "claude-opus-5-5") -> float:
+    """Pre-call USD estimate. Real costs are logged from response.usage (kitchen.pricing)."""
+    return round(estimate_usd(tokens, model), 4)
 
 
 # Example usage pattern for agents
@@ -189,7 +177,7 @@ def agent_workflow_with_approval(
     supervisor: str,
     task: str,
     estimated_tokens: int,
-    model: str = "claude-opus-4-7"
+    model: str = "claude-opus-5-5"
 ):
     """
     Example agent workflow showing cost-consultation protocol:

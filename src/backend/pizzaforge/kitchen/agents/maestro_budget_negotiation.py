@@ -12,26 +12,21 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Dict, Any
 
-DAO_ROOT = Path(__file__).parent.parent.parent.parent / ".claude"
-INBOX_DIR = DAO_ROOT / "inbox"
-ALERTS_DIR = DAO_ROOT / "alerts"
+from kitchen.pricing import DEFAULT_ESTIMATE_MODEL, estimate_usd
+from kitchen.paths import DAO_DIR as DAO_ROOT, INBOX_DIR, ALERTS_DIR
 
 
 def calculate_cost_spread(
     approved_budget: int,
     estimated_cost: int,
-    model_rate: float = 0.003,
+    model: str = DEFAULT_ESTIMATE_MODEL,
 ) -> Dict[str, Any]:
-    """
-    Calculate token spread and cost impact.
-
-    model_rate: cost per token (default: $0.003 for Claude Sonnet)
-    """
+    """Calculate token spread and its USD impact (priced via kitchen.pricing)."""
     spread_tokens = estimated_cost - approved_budget
     spread_pct = (spread_tokens / approved_budget * 100) if approved_budget > 0 else 0
 
-    approved_cost_usd = approved_budget * model_rate
-    estimated_cost_usd = estimated_cost * model_rate
+    approved_cost_usd = estimate_usd(approved_budget, model)
+    estimated_cost_usd = estimate_usd(estimated_cost, model)
     cost_spread_usd = estimated_cost_usd - approved_cost_usd
 
     return {

@@ -1,0 +1,91 @@
+{
+  "agent": "LEGAL",
+  "tools": [
+    {
+      "name": "read_inbox",
+      "description": "Read LEGAL_REVIEW requests, INCIDENT_REPORTs and CRO RISK_ASSESSMENT requests.",
+      "file_path": ".claude/inbox/",
+      "capability": "read",
+      "frequency": "on demand (DECISION-019)"
+    },
+    {
+      "name": "write_legal_decision",
+      "description": "Write LEGAL_CLEARANCE, LEGAL_HOLD and LEGAL_OPINION messages to the inbox.",
+      "file_path": ".claude/inbox/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "write_legal_alerts",
+      "description": "Write LEGAL_HOLD notices and Founder escalations to .claude/alerts/",
+      "file_path": ".claude/alerts/",
+      "capability": "write",
+      "frequency": "as needed"
+    },
+    {
+      "name": "read_dependency_manifests",
+      "description": "Read pyproject.toml, package.json and lockfiles plus license-scanner output for license review.",
+      "file_path": "pyproject.toml, src/frontend/package.json",
+      "capability": "read",
+      "frequency": "per pizza delivery"
+    },
+    {
+      "name": "read_decisions_log",
+      "description": "Read .claude/memory/decisions.log for commitments with legal effect.",
+      "file_path": ".claude/memory/decisions.log",
+      "capability": "read",
+      "frequency": "per review"
+    },
+    {
+      "name": "write_legal_memory",
+      "description": "Maintain license inventory, regulatory map, contracts register and holds log.",
+      "file_path": ".claude/memory/legal/",
+      "capability": "write",
+      "frequency": "per decision"
+    },
+    {
+      "name": "write_legal_posture_report",
+      "description": "Write the quarterly legal posture report to the Founder.",
+      "file_path": ".claude/outputs/",
+      "capability": "write",
+      "frequency": "quarterly"
+    }
+  ],
+  "integrations": [
+    {
+      "system": "CRO",
+      "message_type": "LEGAL_OPINION → risk register; RISK_ASSESSMENT requests (bidirectional)",
+      "frequency": "monthly + per finding"
+    },
+    {
+      "system": "CISO",
+      "message_type": "License/supply-chain findings (Threat Intelligence), incident notification (Incident Responder) (bidirectional)",
+      "frequency": "per finding / incident"
+    },
+    {
+      "system": "QA Verifier",
+      "message_type": "LEGAL_REVIEW → LEGAL_CLEARANCE / LEGAL_HOLD in the pizza verification gate (bidirectional)",
+      "frequency": "per pizza delivery"
+    },
+    {
+      "system": "PM",
+      "message_type": "PRD Legal Considerations review (in)",
+      "frequency": "per PRD"
+    },
+    {
+      "system": "Marketing",
+      "message_type": "Campaign claim review (in)",
+      "frequency": "per campaign"
+    },
+    {
+      "system": "CFO",
+      "message_type": "Tax reporting (DAC8), external-counsel budget (bidirectional)",
+      "frequency": "quarterly"
+    },
+    {
+      "system": "Founder",
+      "message_type": "Escalations, hold overrides, quarterly legal posture (out)",
+      "frequency": "as needed + quarterly"
+    }
+  ]
+}

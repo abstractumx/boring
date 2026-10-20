@@ -44,6 +44,8 @@ class WorkDiscovery:
             work_items.extend(self._ciso_discover_work())
         elif self.agent_id == "cro":
             work_items.extend(self._cro_discover_work())
+        elif self.agent_id == "legal":
+            work_items.extend(self._legal_discover_work())
 
         return work_items
 
@@ -180,6 +182,21 @@ class WorkDiscovery:
             "assignee": "cro",
             "reason": "Regular risk monitoring",
             "initiated_by": "cro"
+        })
+
+        return work
+
+    def _legal_discover_work(self) -> List[Dict]:
+        """Legal discovers work: license hygiene, pending legal reviews."""
+        work = []
+
+        work.append({
+            "type": "DISCOVERY",
+            "priority": "MEDIUM",
+            "task": "Legal review: Check dependency licenses and pending LEGAL_REVIEW requests.",
+            "assignee": "legal",
+            "reason": "Regular license and legal hygiene",
+            "initiated_by": "legal"
         })
 
         return work

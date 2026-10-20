@@ -2,7 +2,7 @@
 # Log session end event to status directory for audit trail
 # Captures agent name, session duration, and outcome
 
-BASE_DIR="/Users/ss777/Desktop/template-setup"
+BASE_DIR="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 mkdir -p "$BASE_DIR/.claude/status"
 
 TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")

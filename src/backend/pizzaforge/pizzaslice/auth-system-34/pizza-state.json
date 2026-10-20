@@ -2,7 +2,7 @@
   "pizza_id": "Pizza+auth-sys",
   "project_name": "auth-system",
   "bake_count": 10,
-  "pizza_dir": "/Users/ss777/Desktop/template-setup/pizzaforge/pizzaslice/auth-system-34",
+  "pizza_dir": "pizzaslice/auth-system-34",
   "recipe": {
     "ingredient_budget": 50000,
     "max_bake_time": 3600,

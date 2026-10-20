@@ -7,6 +7,7 @@ requesting CFO approval, and reporting cycle completion back to the Economist.
 
 import json
 import os
+from kitchen.paths import DAO_DIR
 import time
 from pathlib import Path
 from typing import Optional, TypedDict
@@ -75,7 +76,7 @@ class DAOBridge:
                                      Default 5000. Set to 0 to disable auto-approval.
         """
         # Try environment variables first, then sensible defaults
-        dao_root = os.getenv("DAO_ROOT", os.path.expanduser("~/.claude/"))
+        dao_root = os.getenv("DAO_ROOT", str(DAO_DIR))
         self.inbox_dir = inbox_dir or os.getenv(
             "DAO_INBOX_DIR", f"{dao_root}/inbox/"
         )
