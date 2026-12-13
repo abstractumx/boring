@@ -20,23 +20,24 @@ M6 Dogfood beta     [░░░░░░░░░░░░░░░░░░░�
 
 ## 1. 🔴 WIP now: exactly where we stopped
 
-**Session 2026-09-30 stopped here:**
-- All M0 code changes are in the **working tree, uncommitted** (nothing has been committed yet; the earlier sprint-3 WIP is also still uncommitted).
-- `pytest` → **27 passed** in < 1 s. `chef --help` and `chef status` work from any directory.
-- **Next concrete step:** the Founder approves the commits (§3), then commit M0 in the 5 logical commits listed in §2, then start M1.
+**Session 2026-12-13 (run + chat E2E + GitHub) stopped here:**
+- App runs: API `founder_dashboard_server.py` on **:8765** (`BORING_API_PORT`), Vite on **:5173** (proxies `/api`). All tabs load, UPLINK NOMINAL.
+- **Agent Chat verified end to end with a stubbed LLM** (UI → `/api/comms/send` → inbox → real `run_orchestrator_cycle` FOUNDER_QUERY branch → war_room → `/api/comms/threads` → UI on the 4 s poll). Two turns in one thread; turn 2 context carries the thread transcript; an answered query is not re-billed. Test messages removed afterwards.
+- Not yet verified with the **real** API: a full cycle would re-bill 11 `TASK_REQUEST`s (G-60), and the polling step crashes on `log_cost` (G-59).
+- Fixed: venv editable install still pointed at `~/Desktop/coding/boring` after the repo move, so `kitchen` failed to import (G-61).
+- **Next concrete step:** fix G-59 + G-60, then one live cycle scoped to a single test FOUNDER_QUERY.
+
+**Earlier (2026-10-15, Comms Center):** Globe, Agent Chat (ACP v1), Journal, Audit; `comms.py` + `/api/comms/*`, `/api/journal`; G-53…G-55 fixed; 42 tests.
+
+**Earlier (2026-09-30):** M0 code complete, 27 tests; awaiting F-1.
 
 ---
 
 ## 2. ⏭ Next up (max 3)
 
-1. **Commit** the existing WIP and M0 as separate commits:
-   `chore: commit sprint-3 WIP (dashboard server, React frontend, docs)` →
-   `chore: py3.11 venv, root pyproject, untrack .venv + sqlite db` →
-   `fix: repo-relative paths; PizzaForge and DAO now share one inbox` →
-   `fix(cost): per-MTok pricing from real usage (was 1000x low / 1000x high)` →
-   `chore: current model ids, no sampling params, freeze phase4; test harness`
-2. **M1**: merge the two bridges into one module, and define the 9 message types as Pydantic models.
-3. **M1**: inbox lifecycle `new/ → processing/ → done/` with atomic rename.
+1. **Fix G-59** (`log_cost` call in the polling step) and **G-60** (`TASK_REQUEST`/governance re-run every cycle) before any real orchestrator cycle. G-60 is solved by the M1 inbox lifecycle `new/ → processing/ → done/` with atomic rename.
+2. **Live chat check**: one real cycle restricted to a single test FOUNDER_QUERY (1 Opus call), then confirm the reply in Agent Chat.
+3. **M1**: merge the two bridges into one module, and define the 9 message types as Pydantic models.
 
 ---
 
@@ -44,8 +45,8 @@ M6 Dogfood beta     [░░░░░░░░░░░░░░░░░░░�
 
 | # | Action | Why | Status |
 |---|--------|-----|--------|
-| F-1 | Approve committing (Claude never commits without an explicit OK) | Freeze M0 as a checkpoint | ⏳ open |
-| F-2 | Delete the stale launch agents: `rm ~/Library/LaunchAgents/com.boringdao.orchestrator.plist ~/Library/LaunchAgents/com.pizzaforge.chef.plist` | They point to `~/Desktop/template-setup`; not loaded, but misleading. M5 replaces them with `make up`. | ⏳ open |
+| F-1 | Approve committing (Claude never commits without an explicit OK) | Freeze M0 as a checkpoint | ✅ 12-13 (Founder asked to publish to GitHub) |
+| F-2 | Unload and delete the stale launch agents: `launchctl unload ~/Library/LaunchAgents/com.{boringdao.orchestrator,pizzaforge.chef}.plist && rm ~/Library/LaunchAgents/com.{boringdao.orchestrator,pizzaforge.chef}.plist` | They point to `~/Desktop/template-setup`. **They are loaded** (checked 12-13): the orchestrator one fails every 300 s because its script is gone. M5 replaces them with `make up`. | ⏳ open |
 | F-3 | Optional: `rmdir ~/.claude/inbox ~/.claude/alerts` | Empty folders the old PizzaForge created in your **global** Claude config dir (G-08) | ⏳ open |
 | F-4 | Optional: delete the old py3.9 venv backup in the session scratchpad | Kept only as a safety net | ⏳ open |
 
@@ -102,6 +103,7 @@ M6 Dogfood beta     [░░░░░░░░░░░░░░░░░░░�
 - [ ] Buttons for Submit feature, Approve/Deny, Accept/Reject (diff + AAR) and Cancel
 - [ ] Live data only; cost panel; code-split the bundle
 - [x] (2026-10-15, out of plan, Founder request) Military HUD redesign of the React console + new **Architecture** page (agent web around the orchestrator, DAO ⇄ Forge wiring) and **Bake Sim** page (dino-style run through `bake_graph.py`; also shown when the uplink is lost). Uncommitted.
+- [x] (2026-10-15, Founder request) **Comms Center**: Globe / Agent Chat (ACP v1) / Journal / Audit on live `/api/comms/*` + `/api/journal` data. Uncommitted.
 
 ### M5: Hardening (week 7): 0%
 - [ ] E2E pytest (golden path + reject/cancel/budget/escalation); crash-and-resume test
@@ -159,6 +161,15 @@ Full descriptions of G-01…G-52 are in [PROJECT_PLAN_BETA.md §2](PROJECT_PLAN_
 | G-41 | No approve/deliver actions in the UI | P0 | 🔲 open | M4 |
 | G-42 | Mock/stale endpoints | P1 | 🔲 open | M4 |
 | G-50 | 18 daemons | P1 | ✅ D-019 (not started; code kept) | M0 |
+| G-53 | Founder chat text never reached agents (`body`/`message` vs `task`/`query`): every War Room reply answered "No description" | P0 | ✅ fixed 10-15 (`comms.task_text`) | M1 |
+| G-54 | `FOUNDER_QUERY` re-invoked every orchestrator cycle (no processed state) → repeated council spend | P0 | ✅ fixed 10-15 (idempotent per agent via war_room) | M1 |
+| G-55 | War Room replies never shown in the dashboard; no threads, ids or reply-to | P1 | ✅ fixed 10-15 (ACP v1 + Agent Chat) | M4 |
+| G-56 | 21 legacy inbox messages missing sender/receiver; 37 malformed timestamps (`+00:00Z`, naive) | P1 | 🔲 open (shown in Audit; writers outside comms.py not yet fixed) | M1 |
+| G-57 | 31 message types not in the validator allow-list and 29 undocumented; 15 types declared "received" with no declared sender | P1 | 🔲 open (see Comms → Audit) | M1 |
+| G-58 | No `COMMUNICATION.md` for developers, marketing, orchestrator, pm, qa, qa_verifier, workflow_economist; `founder_interface/` folder missing | P2 | 🟡 cto filled 10-15; rest open | M1 |
+| G-59 | `orchestrator_runner.py:354`: polling step calls `log_cost(tokens=…)` without `usage` → `TypeError` after the paid Haiku call; every cycle returns False and the poll cost is never logged | P0 | 🔲 open (found 12-13) | M1 |
+| G-60 | `TASK_REQUEST` and governance messages have no processed state: each cycle re-runs all 11 inbox `TASK_REQUEST`s (1 Opus + 3 Sonnet council each ≈ 44 calls) | P0 | 🔲 open (found 12-13; same class as G-54) | M1 |
+| G-61 | Repo moved `~/Desktop/coding/boring` → `~/Developer/coding/boring`; venv editable install and script shebangs still pointed at the old path → `import kitchen` failed | P1 | ✅ fixed 12-13 (`python -m pip install --no-deps --no-build-isolation -e .`); `.venv/bin/pip` shebang still old, use `python -m pip` | M0 |
 | G-07, G-51, G-52 | Docs sprawl, empty task board, essay-only council output | P2 | 🔲 open | M5 |
 
 ---
@@ -196,6 +207,8 @@ Ideas and questions, **not commitments**. Promote an item to a milestone only wi
 
 | Date | Event | Summary | Commits |
 |------|-------|---------|---------|
+| 2026-12-13 | STOP | Ran the app (API :8765, Vite :5173). Agent Chat E2E with stubbed LLM: 2 turns in one thread, transcript passed, no re-billing; test messages removed. Found G-59, G-60; fixed G-61 (venv path). F-2: launch agents are loaded. Committed the Comms Center WIP (F-1). Created private GitHub repo `abstractumx/boring` (remote `origin`); push waits on the Founder checking `.env.example`. | `feat(comms)`, `docs(tracker)` |
+| 2026-10-15 | STOP | Comms Center review + build: `comms.py` (roster, ACP v1, threads, flows, audit, journal), 7 new API routes, orchestrator chat fixes (G-53/54/55, sub-agent prompts load, valid timestamps), React Globe/Chat/Journal/Audit, ACP docs in inbox README, CTO COMMUNICATION.md, 15 new tests (42 green). | none (awaiting F-1) |
 | 2026-10-15 | STOP | Legal agent added (D-020): `.claude/agents/legal/` (14 files, `legal-agent` subagent), `LEGAL_*` messages in inbox README, orchestrator routes `LEGAL_REVIEW` → legal and adds it to council broadcast (×8), goals/discovery/utilization/dashboards/frontend updated; CLAUDE.md, ORGANIZATION.md, AGENT_INDEX, BORINGDAO docs, verification doc (Legal Clearance Gate) updated. Fixed broken `.claude/ORGANIZATION.md` link in CLAUDE.md. No daemon (D-019). | none |
 | 2026-10-15 | STOP | Frontend: HUD theme (Tailwind slate/indigo remap), new App shell, `ArchitecturePage`, `BakeSimPage`, `BakeRunner`. `tsc` + `vite build` green. Found: `cfo_gate` node is unreachable in `bake_graph.py` (router goes score → spawn_devs). Dev server runs on :5174; :8000 is taken by another project, so the API is offline. | none |
 | 2026-09-30 | STOP | M0 code complete: py3.11, packaging, paths (found and fixed the split inbox G-08), pricing (G-30 and G-25), model IDs + 5.5 API fixes (G-23, G-24), hooks, Phase 4 frozen, 27 tests green. PJ-TRACK created; D-016…019 logged. | none (awaiting F-1) |
