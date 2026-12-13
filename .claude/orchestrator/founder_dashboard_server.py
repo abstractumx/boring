@@ -18,6 +18,7 @@ except ImportError:
     exit(1)
 
 import comms
+import machine
 
 app = Flask(__name__)
 CORS(app)
@@ -149,11 +150,12 @@ def api_status_bar():
     alerts = sum(1 for _ in ALERTS_DIR.glob("*")) if ALERTS_DIR.exists() else 0
     active = orch.get("agent_monitoring", {}).get("active_agents", 0)
     pending = orch.get("inbox_status", {}).get("pending_messages", 0)
+    cap = (_load_config().get("cost_policy") or {}).get("daily_token_cap") or 100000
     return jsonify({
         "status": orch.get("health", {}).get("status", "UNKNOWN"),
         "tokens_used": tokens_used,
-        "tokens_cap": 100000,
-        "tokens_pct": round(tokens_used / 100000 * 100, 1),
+        "tokens_cap": cap,
+        "tokens_pct": round(tokens_used / cap * 100, 1),
         "pending": pending,
         "alerts": alerts,
         "active_agents": active,
@@ -224,6 +226,22 @@ def api_decisions():
         lines = f.readlines()
     decision_lines = [l.strip() for l in lines if l.strip() and l.strip()[:4].isdigit()]
     return jsonify(decision_lines[-20:])
+
+
+def _load_config() -> dict:
+    """config.yaml as a dict ({} if missing or unreadable)."""
+    try:
+        import yaml
+        with open(BASE_DIR / "config.yaml") as f:
+            return yaml.safe_load(f) or {}
+    except Exception:
+        return {}
+
+
+@app.route("/api/machine", methods=["GET"])
+def api_machine():
+    """This computer's CPU/RAM and how much work it can run in parallel (not a token limit)."""
+    return jsonify(machine.profile(_load_config()))
 
 
 @app.route("/api/config", methods=["GET"])

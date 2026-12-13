@@ -35,6 +35,7 @@ except ImportError:
 
 from kitchen.pricing import cost_from_usage
 import comms
+import machine
 
 # Initialize client (uses ANTHROPIC_API_KEY env var)
 client = Anthropic()
@@ -70,6 +71,20 @@ def load_prompt(agent_name: str) -> Optional[str]:
     if prompt_file.exists():
         return prompt_file.read_text()
     return None
+
+
+def machine_agent_cap() -> int:
+    """Parallel agent calls this machine supports right now (machine.limits -> agents_now)."""
+    try:
+        import yaml
+        cfg = yaml.safe_load((REPO_ROOT / "config.yaml").read_text()) or {}
+    except Exception:
+        cfg = {}
+    try:
+        return machine.profile(cfg)["limits"]["agents_now"]
+    except Exception as e:  # never block a cycle on a probe failure
+        log(f"⚠️  machine profile unavailable ({e}); using {machine.DEFAULTS['max_parallel_agents']}")
+        return machine.DEFAULTS["max_parallel_agents"]
 
 
 def get_inbox_tasks() -> List[Dict]:
@@ -220,8 +235,10 @@ def run_orchestrator_cycle(inbox_cycle: bool, ping_cycle: bool, daily_report_cyc
                 task = {**task, "thread_transcript": comms.thread_transcript(bus, thread_id)}
                 log(f"  💬 FOUNDER_QUERY {task_id} → {', '.join(pending)}")
                 if len(pending) > 1:
+                    # Parallel calls capped by this machine's live headroom (config.yaml -> machine)
+                    workers = min(len(pending), machine_agent_cap())
                     responses = invoke_agents_parallel(pending, task_type, task_data=task,
-                                                       max_workers=len(pending))
+                                                       max_workers=workers)
                 else:
                     responses = {pending[0]: invoke_agent(pending[0], task_type, task)}
                 for agent_id, response in responses.items():

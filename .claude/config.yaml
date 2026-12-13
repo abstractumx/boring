@@ -78,3 +78,13 @@ workflow_economist:
   cold_start_budget: unlimited
   consultation_response_deadline_seconds: 300
   consultation_response_sla_minutes: 5
+
+# Machine profile (2026-12-13): how much work runs in parallel on this computer.
+# Tokens are a spending limit (cost_policy above); CPU and RAM only limit concurrency.
+# Read by orchestrator/machine.py; shown in the dashboard sidebar.
+machine:
+  reserve_cores: 2          # P-cores kept free for macOS, editor, browser
+  reserve_ram_gb: 8         # RAM kept free for the same
+  ram_per_dev_gb: 1.5       # one PizzaForge dev loop (model client + git + tests)
+  max_parallel_agents: 8    # council fan-out cap
+  reserve_ram_live_gb: 2    # below this much available RAM, halve parallel agents
