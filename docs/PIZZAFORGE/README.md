@@ -36,7 +36,7 @@ Think of it as:
 
 ```bash
 # 1. Configure API keys
-cp .env.example .env
+cp env.example .env   # from the repo root
 # Edit .env: add ANTHROPIC_API_KEY and OPENAI_API_KEY
 
 # 2. Start watch daemon

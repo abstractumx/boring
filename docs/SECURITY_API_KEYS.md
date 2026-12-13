@@ -7,14 +7,14 @@
 | File | Purpose | Git Tracked | Permissions | Notes |
 |---|---|---|---|---|
 | `.env` | **Live secrets** | ❌ NO (in .gitignore) | `0600` (read-only) | Your actual API keys - never commit |
-| `.env.example` | **Template** | ✅ YES | Public | Copy this to .env and fill in values |
-| `.gitignore` | **Protection rules** | ✅ YES | Public | Prevents .env from being tracked |
+| `env.example` | **Template** | ✅ YES | Public | Placeholders only. Copy this to .env and fill in values |
+| `.gitignore` | **Protection rules** | ✅ YES | Public | Ignores every `.env*` file, so none can be tracked |
 
 ### Setup Instructions
 
 1. **Copy template to live config**:
    ```bash
-   cp .env.example .env
+   cp env.example .env
    ```
 
 2. **Add your actual API keys** to `.env`:
@@ -82,7 +82,7 @@ python3.11 -m pizzaforge.kitchen.main watch
 - Review cost logs: `.claude/cost_logs/`
 
 ### 5. Access Control
-- Only share `.env.example` (not `.env`)
+- Only share `env.example` (not `.env`)
 - Use `.gitignore` to prevent accidents
 - Keep `.env` on your local machine only
 
@@ -211,7 +211,7 @@ ls -la .env
 
 ### For Solo Development
 - Keep `.env` locally only
-- Use `.env.example` in Git
+- Use `env.example` in Git (placeholders only)
 - Rotate keys every 90 days
 
 ### For Team Development
@@ -262,7 +262,7 @@ echo "✓ Anthropic key length: ${#ANTHROPIC_API_KEY}"
 4. No other action needed (keys are not stored in code or Git)
 
 **Questions?**
-- Review `.env.example` for format
+- Review `env.example` for format
 - Check CLAUDE.md for project guidelines
 - Contact API provider support if keys are locked
 

@@ -5,7 +5,7 @@ BoringDAO is the governance layer: an executive council of AI agents with budget
 PizzaForge is the coding factory: it plans a feature, builds it in slices, tests it and delivers a reviewable branch.
 The two talk only through typed JSON messages in a shared inbox. The Founder (a human) has the final say on everything.
 
-> **Status: Beta 1 in progress (private).** The Founder console, the agent org, the inbox protocol and the
+> **Status: Beta 1 in progress.** The Founder console, the agent org, the inbox protocol and the
 > PizzaForge engine exist and run locally. The end-to-end "feature request → reviewed branch" loop is not finished yet.
 > The Solana DAO is planned for Beta 2 and is not started. Live status: [`PJ-TRACK/TRACKER.md`](PJ-TRACK/TRACKER.md).
 
@@ -139,7 +139,8 @@ python3.11 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
 
 # 2. Secrets (never commit .env)
-cp .env.example .env        # then set ANTHROPIC_API_KEY
+cp env.example .env         # then set ANTHROPIC_API_KEY
+set -a; source .env; set +a  # export it to this shell
 
 # 3. Dashboard API  → http://127.0.0.1:8765
 .venv/bin/python .claude/orchestrator/founder_dashboard_server.py
@@ -227,11 +228,11 @@ Exit criteria for Beta 1 and the milestone checklists: [`PJ-TRACK/PROJECT_PLAN_B
 
 ## Security
 
-- Secrets live only in `.env` (gitignored). `.env.example` lists the variables with placeholder values.
+- Secrets live only in `.env`. Every `.env*` file is gitignored. [`env.example`](env.example) lists the variables with placeholder values.
 - The test suite forces a fake API key, so tests can never spend money.
 - Inbox, alerts, cost logs and orchestrator reports are runtime data and are gitignored.
 - More: [`docs/SECURITY_API_KEYS.md`](docs/SECURITY_API_KEYS.md).
 
 ## License
 
-No open-source license has been chosen. All rights reserved by the Founder.
+[MIT](LICENSE) © 2026 Sebastiano Sidari.

@@ -148,7 +148,6 @@ pizzaforge/
 ├── pizzaslice/              # Git worktrees live here
 ├── pyproject.toml           # Package config + CLI entry point
 ├── requirements.txt
-├── .env.example
 └── kitchen-state.json       # Active pizza registry
 ```
 
