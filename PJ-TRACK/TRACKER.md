@@ -3,7 +3,7 @@
 > Living file. Update at every **START** and **STOP** (routine in [README.md](README.md)).
 > Plan and rationale: [PROJECT_PLAN_BETA.md](PROJECT_PLAN_BETA.md) · Decisions: [`decisions.log`](../.claude/memory/decisions.log)
 
-**Last updated:** 2026-10-15 · **Current milestone:** M0 Stabilize (code done, 2 Founder actions left) · **Beta 1 target:** ~2026-11-25 (8 weeks, part-time)
+**Last updated:** 2026-12-13 · **Current milestone:** M0 Stabilize (code done, 2 Founder actions left) · **Beta 1 target:** ~2026-11-25 (8 weeks, part-time)
 
 ```
 Overall  [██░░░░░░░░░░░░░░░░░░]  ~12%
@@ -26,6 +26,7 @@ M6 Dogfood beta     [░░░░░░░░░░░░░░░░░░░�
 - Not yet verified with the **real** API: a full cycle would re-bill 11 `TASK_REQUEST`s (G-60), and the polling step crashes on `log_cost` (G-59).
 - Fixed: venv editable install still pointed at `~/Desktop/coding/boring` after the repo move, so `kitchen` failed to import (G-61).
 - **Next concrete step:** fix G-59 + G-60, then one live cycle scoped to a single test FOUNDER_QUERY.
+- **Public release (2026-12-13):** MIT license, frontend deps updated (npm audit 0, Dependabot alerts fixed), `.env*` all gitignored with `env.example` as the placeholder template, personal email removed. Git history rewritten (`git filter-repo`) before going public; the repo on GitHub is now public.
 
 **Earlier (2026-10-15, Comms Center):** Globe, Agent Chat (ACP v1), Journal, Audit; `comms.py` + `/api/comms/*`, `/api/journal`; G-53…G-55 fixed; 42 tests.
 
@@ -208,6 +209,7 @@ Ideas and questions, **not commitments**. Promote an item to a milestone only wi
 
 | Date | Event | Summary | Commits |
 |------|-------|---------|---------|
+| 2026-12-13 | STOP | Public release prep (Founder request): `npm update` + axios ^1.22.0, vite ^6.4.6, postcss ^8.5.35 → npm audit 0, all 43 Dependabot alerts at or above their fixed versions; tsc, build and a 12-view Playwright pass green. MIT `LICENSE` (© 2026 Sebastiano Sidari), declared in pyproject (setuptools ≥77) and package.json. `.env.example` files untracked (kept on disk), `.gitignore` ignores every `.env*`, new placeholder-only `env.example`; README quick start exports `.env` to the shell (API and `chef` do not load it). Founder email → `founder@example.com` in 8 files; old `/Users/...` paths → `/path/to/boring`. History rewritten with `git filter-repo` (old env templates purged, email replaced, author email → GitHub noreply); backup bundle taken first. Old Dependabot PR refs kept the old history reachable, so the old private repo was renamed and the rewritten history pushed to a fresh public `abstractumx/boring`. 49 tests green. | `fix(deps)`, `chore`, `docs`, `docs(tracker)` |
 | 2026-12-13 | STOP | Machine profile (Founder request): sidebar "Daily cap / CFO gate" box replaced by a live Machine panel (M2 Max 8P+4E, 32 GB; CPU/RAM load; parallel agents; dev loops now/max). New `.claude/orchestrator/machine.py` (stdlib), `GET /api/machine`, `config.yaml → machine:` tunables; orchestrator council fan-out capped by `agents_now`; status-bar token cap read from `cost_policy.daily_token_cap`. Token budget unchanged (spending, not hardware). 49 tests green. | none (uncommitted) |
 | 2026-12-13 | STOP | UI restyle (Founder request): black + gold command theme, IBM Plex type (min 12px, body 14px), no grid/scanlines/glow/blink; `slate`→warm neutrals, `indigo`→gold, `yellow`→orange (warnings ≠ accent); validated categorical palettes for teams/families/pies; status colors for status charts; Architecture SVG labels enlarged, radar sweep removed; offline banner without the mini-game. `tsc` + `vite build` green. | none (uncommitted) |
 | 2026-12-13 | STOP | Ran the app (API :8765, Vite :5173). Agent Chat E2E with stubbed LLM: 2 turns in one thread, transcript passed, no re-billing; test messages removed. Found G-59, G-60; fixed G-61 (venv path). F-2: launch agents are loaded. Committed the Comms Center WIP (F-1). Created private GitHub repo `abstractumx/boring` (remote `origin`); push waits on the Founder checking `.env.example`. | `feat(comms)`, `docs(tracker)` |
