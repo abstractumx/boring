@@ -50,13 +50,15 @@ export interface PizzaJournal {
   events: JournalEvent[]
 }
 
+// Validated categorical slots (dark surface, adjacent order): blue, orange, aqua, yellow, magenta, green.
 export const TEAM_COLOR: Record<TeamId, string> = {
-  founder: '#ffb020', council: '#38e1ff', ops: '#7feaff', security: '#ff7a7a', economist: '#b48cff', kitchen: '#3ddc84',
+  council: '#338ced', security: '#e76624', ops: '#00a888', founder: '#d28e05', economist: '#e24d8b', kitchen: '#0aac23',
 }
 
+// Validated categorical slots 1-8 in fixed order; `other` is neutral grey.
 export const FAMILY_COLOR: Record<Family, string> = {
-  chat: '#7feaff', governance: '#ffb020', task: '#9fb86a', pizza: '#3ddc84', escalation: '#ff3b3b',
-  economist: '#b48cff', health: '#5f7d96', legal: '#e9d36b', other: '#8aa4b8',
+  chat: '#338ced', governance: '#e76624', task: '#00a888', pizza: '#d28e05', legal: '#e24d8b',
+  health: '#0aac23', economist: '#9887ef', escalation: '#eb6263', other: '#827c74',
 }
 
 export const FAMILY_LABEL: Record<Family, string> = {

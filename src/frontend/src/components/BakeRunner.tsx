@@ -56,7 +56,7 @@ interface Props {
   onStatus?: (status: RunStatus, bake: number) => void
 }
 
-const OWNER_COLOR: Record<Owner, string> = { DAO: '#ffb020', BRIDGE: '#9fb86a', FORGE: '#38e1ff' }
+const OWNER_COLOR: Record<Owner, string> = { DAO: '#fb923c', BRIDGE: '#9fb86a', FORGE: '#d4af37' }
 
 const CHEF_A = [
   '...WWWW....', '..WWWWWW...', '..WWWWWW...', '...SSSS....', '...SSKS....', '...SSSS....',
@@ -67,11 +67,11 @@ const CHEF_B = [
   ...CHEF_A.slice(0, 11), '...PPPP....', '...PP.PP...', '...BB.BB...',
 ]
 const CHEF_PAL: Record<string, string> = {
-  W: '#e3eef5', S: '#f2c9a0', K: '#05080d', C: '#38e1ff', P: '#3b5670', B: '#13202e',
+  W: '#f4f3f1', S: '#f2c9a0', K: '#0a0a09', C: '#d4af37', P: '#827c74', B: '#262421',
 }
 const BUG_A = ['..K..K..', '...KK...', '.RRRRRR.', 'RRKRRKRR', '.RRRRRR.', 'K.K..K.K']
 const BUG_B = ['.K....K.', '...KK...', '.RRRRRR.', 'RRKRRKRR', '.RRRRRR.', '.K.KK.K.']
-const BUG_PAL = { K: '#05080d', R: '#ff3b3b' }
+const BUG_PAL = { K: '#0a0a09', R: '#ef4444' }
 const TURTLE = ['..GGGG.', '.GXXXXG', '..GGKG.', '.SSSSS.', 'GSSSSSG', '..G..G.']
 const TURTLE_BANDS = ['#3b82f6', '#a855f7', '#ef4444', '#f97316']
 
@@ -99,7 +99,7 @@ function drawPizza(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
   if (level >= 5) {
     ctx.fillStyle = '#b98a54'; ctx.fillRect(cx - r - 2, cy - r + 1, (r + 2) * 2, r * 2 - 2)
     ctx.fillStyle = '#8a6238'; ctx.fillRect(cx - r - 2, cy - r + 1, (r + 2) * 2, 2)
-    ctx.fillStyle = '#05080d'; ctx.font = `700 ${Math.max(7, r - 1)}px "JetBrains Mono", monospace`
+    ctx.fillStyle = '#0a0a09'; ctx.font = `700 ${Math.max(7, r - 1)}px "IBM Plex Mono", monospace`
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PF', cx, cy + 1)
     return
   }
@@ -113,7 +113,7 @@ function drawPizza(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
   if (level >= 3) {
     ctx.fillStyle = '#7a1414'
     for (const [dx, dy] of [[-3, 0], [2, -3], [1, 3]]) { ctx.beginPath(); ctx.arc(cx + dx * r / 6, cy + dy * r / 6, 1.8, 0, Math.PI * 2); ctx.fill() }
-    ctx.fillStyle = '#3ddc84'; ctx.fillRect(cx + 1, cy, 2, 2)
+    ctx.fillStyle = '#34d399'; ctx.fillRect(cx + 1, cy, 2, 2)
   }
 }
 
@@ -196,18 +196,18 @@ export default function BakeRunner({ compact = false, keyboard = true, onStage, 
     const jump = () => { if (jy === 0) vy = compact ? -480 : -640 }
 
     const text = (s: string, x: number, y: number, color: string, size = 11, align: CanvasTextAlign = 'left', weight = 700) => {
-      ctx.font = `${weight} ${size}px "JetBrains Mono", ui-monospace, monospace`
+      ctx.font = `${weight} ${size}px "IBM Plex Mono", ui-monospace, monospace`
       ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color; ctx.fillText(s, x, y)
     }
 
     const drawStation = (st: BakeStage, sx: number, i: number) => {
-      const col = st.unwired ? '#5f7d96' : st.kind === 'gate' ? '#ff3b3b' : OWNER_COLOR[st.owner]
+      const col = st.unwired ? '#9b958d' : st.kind === 'gate' ? '#ef4444' : OWNER_COLOR[st.owner]
       if (st.kind === 'hq') {
         const w = compact ? 54 : 78, h = compact ? 50 : 76
-        ctx.fillStyle = '#0d1824'; ctx.fillRect(sx - w / 2, groundY - h, w, h)
+        ctx.fillStyle = '#1a1815'; ctx.fillRect(sx - w / 2, groundY - h, w, h)
         ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.strokeRect(sx - w / 2 + 0.5, groundY - h + 0.5, w - 1, h - 1)
         ctx.fillStyle = col; ctx.fillRect(sx - 1, groundY - h - 14, 2, 14)
-        if (Math.floor(t * 2) % 2 === 0) { ctx.fillStyle = '#ff3b3b'; ctx.fillRect(sx - 2, groundY - h - 17, 4, 3) }
+        if (Math.floor(t * 2) % 2 === 0) { ctx.fillStyle = '#ef4444'; ctx.fillRect(sx - 2, groundY - h - 17, 4, 3) }
         for (let r = 0; r < (compact ? 3 : 5); r++) for (let c = 0; c < 4; c++) {
           ctx.fillStyle = (r * 4 + c + i) % 3 === 0 ? 'rgba(255,176,32,0.25)' : 'rgba(255,176,32,0.8)'
           ctx.fillRect(sx - w / 2 + 8 + c * (w - 16) / 4, groundY - h + 8 + r * 12, 6, 6)
@@ -218,7 +218,7 @@ export default function BakeRunner({ compact = false, keyboard = true, onStage, 
       if (st.kind === 'oven') {
         const w = compact ? 64 : 92, h = compact ? 40 : 60
         ctx.fillStyle = '#3a1f14'; ctx.beginPath(); ctx.ellipse(sx, groundY, w / 2, h, 0, Math.PI, 0); ctx.fill()
-        ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 1; ctx.stroke()
+        ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 1; ctx.stroke()
         ctx.fillStyle = '#5a2e1a'
         for (let k = 0; k < 5; k++) ctx.fillRect(sx - w / 2 + 8 + k * (w - 16) / 5, groundY - h * 0.55, (w - 16) / 5 - 3, 4)
         ctx.fillStyle = '#2a140c'; ctx.fillRect(sx + w / 4, groundY - h - 10, 10, 18)
@@ -227,7 +227,7 @@ export default function BakeRunner({ compact = false, keyboard = true, onStage, 
         ctx.fillStyle = `rgba(255,${near ? 120 : 90},20,${near ? flick : 0.45})`
         ctx.beginPath(); ctx.ellipse(sx, groundY, w / 4, h * 0.42, 0, Math.PI, 0); ctx.fill()
         if (near) for (let k = 0; k < 6; k++) {
-          ctx.fillStyle = k % 2 ? '#ffb020' : '#ff5a1f'
+          ctx.fillStyle = k % 2 ? '#fb923c' : '#ff5a1f'
           const fx = sx - w / 5 + ((k * 13 + t * 90) % (w / 2.5))
           ctx.fillRect(fx, groundY - 6 - ((t * 60 + k * 7) % (h * 0.4)), 3, 3)
         }
@@ -235,21 +235,21 @@ export default function BakeRunner({ compact = false, keyboard = true, onStage, 
           ctx.fillStyle = `rgba(95,125,150,${0.35 - k * 0.1})`
           ctx.beginPath(); ctx.arc(sx + w / 4 + 5 + Math.sin(t * 2 + k) * 3, groundY - h - 16 - k * 10 - (t * 12 % 10), 4 + k * 2, 0, Math.PI * 2); ctx.fill()
         }
-        text('OVEN', sx, groundY - h - 22, '#ffb020', compact ? 9 : 10, 'center')
+        text('OVEN', sx, groundY - h - 22, '#fb923c', compact ? 9 : 10, 'center')
         return
       }
       const poleH = compact ? 34 : 50
-      ctx.fillStyle = '#1e3247'; ctx.fillRect(sx - 1, groundY - poleH, 2, poleH)
-      ctx.font = `700 ${compact ? 9 : 10}px "JetBrains Mono", monospace`
+      ctx.fillStyle = '#3b3834'; ctx.fillRect(sx - 1, groundY - poleH, 2, poleH)
+      ctx.font = `700 ${compact ? 9 : 10}px "IBM Plex Mono", monospace`
       const tw = ctx.measureText(st.label).width + 12
       const by = groundY - poleH - (compact ? 14 : 18)
-      ctx.fillStyle = 'rgba(5,8,13,0.9)'; ctx.fillRect(sx - tw / 2, by, tw, compact ? 14 : 18)
+      ctx.fillStyle = 'rgba(10,10,9,0.9)'; ctx.fillRect(sx - tw / 2, by, tw, compact ? 14 : 18)
       ctx.strokeStyle = col
       if (st.unwired) ctx.setLineDash([3, 3])
       ctx.strokeRect(sx - tw / 2 + 0.5, by + 0.5, tw - 1, (compact ? 14 : 18) - 1)
       ctx.setLineDash([])
       text(st.label, sx, by + (compact ? 10 : 13), col, compact ? 9 : 10, 'center')
-      if (!compact) text(String(i).padStart(2, '0'), sx, by - 4, '#3b5670', 9, 'center', 500)
+      if (!compact) text(String(i).padStart(2, '0'), sx, by - 4, '#827c74', 9, 'center', 500)
     }
 
     const frame = (now: number) => {
@@ -300,7 +300,7 @@ export default function BakeRunner({ compact = false, keyboard = true, onStage, 
       jyHist.unshift(jy); jyHist.length = 64
 
       // ── draw
-      ctx.fillStyle = '#060a10'; ctx.fillRect(0, 0, W, H)
+      ctx.fillStyle = '#0a0a09'; ctx.fillRect(0, 0, W, H)
       for (const s of stars) {
         const x = ((s.x - d * 0.03) % 2000 + 2000) % 2000
         if (x > W) continue
@@ -311,12 +311,12 @@ export default function BakeRunner({ compact = false, keyboard = true, onStage, 
       for (const b of skyline) {
         const x = ((b.x - d * 0.18) % span + span) % span - 40
         if (x > W) continue
-        ctx.fillStyle = '#0b1520'; ctx.fillRect(x, groundY - b.h, b.w, b.h)
-        if (b.lit > 0.55) { ctx.fillStyle = 'rgba(56,225,255,0.18)'; ctx.fillRect(x + 4, groundY - b.h + 4, 3, 3) }
+        ctx.fillStyle = '#121110'; ctx.fillRect(x, groundY - b.h, b.w, b.h)
+        if (b.lit > 0.55) { ctx.fillStyle = 'rgba(212, 175, 55,0.18)'; ctx.fillRect(x + 4, groundY - b.h + 4, 3, 3) }
       }
       // ground
-      ctx.fillStyle = 'rgba(56,225,255,0.55)'; ctx.fillRect(0, groundY, W, 1)
-      ctx.fillStyle = '#1e3247'
+      ctx.fillStyle = 'rgba(212, 175, 55,0.55)'; ctx.fillRect(0, groundY, W, 1)
+      ctx.fillStyle = '#3b3834'
       for (let k = 0; k < W / 18 + 2; k++) {
         const x = ((k * 37 - d) % (W + 40) + W + 40) % (W + 40) - 20
         ctx.fillRect(x, groundY + 4 + (k % 3) * 4, k % 2 ? 3 : 6, 1)
@@ -341,35 +341,35 @@ export default function BakeRunner({ compact = false, keyboard = true, onStage, 
           const tjy = jyHist[(k + 1) * 6] ?? 0
           const bob = status === 'running' && tjy === 0 ? (Math.floor(t * 12 + k) % 2) * P * 0.5 : 0
           const tx = CHEF_X - (k + 1) * (compact ? 16 : 24)
-          sprite(ctx, TURTLE, { G: '#3ddc84', S: '#2f7d4a', K: '#05080d', X: TURTLE_BANDS[k] }, tx, groundY - 6 * P + tjy - bob, P)
+          sprite(ctx, TURTLE, { G: '#34d399', S: '#2f7d4a', K: '#0a0a09', X: TURTLE_BANDS[k] }, tx, groundY - 6 * P + tjy - bob, P)
         }
       }
       // chef
       const running = status === 'running' && jy === 0
       const chefRows = running && Math.floor(t * 10) % 2 ? CHEF_B : CHEF_A
       const cy = groundY - 14 * P + jy
-      sprite(ctx, chefRows, status === 'burnt' ? { ...CHEF_PAL, C: '#ff3b3b' } : CHEF_PAL, CHEF_X, cy, P)
+      sprite(ctx, chefRows, status === 'burnt' ? { ...CHEF_PAL, C: '#ef4444' } : CHEF_PAL, CHEF_X, cy, P)
       const level = stageIdx < 0 ? 0 : BAKE_STAGES[stageIdx].pizza
       drawPizza(ctx, CHEF_X + 12 * P, cy + 7 * P, compact ? 6 : 9, level, status === 'burnt')
 
       // HUD
       const stage = BAKE_STAGES[Math.max(0, stageIdx)]
       const score = String(Math.floor(d * 1.7)).padStart(6, '0')
-      text(`BAKE #${String(bake).padStart(3, '0')}`, 10, 16, '#5f7d96', compact ? 9 : 10)
+      text(`BAKE #${String(bake).padStart(3, '0')}`, 10, 16, '#9b958d', compact ? 9 : 10)
       text(`▸ ${stage.label}`, compact ? 86 : 100, 16, OWNER_COLOR[stage.owner], compact ? 9 : 10)
-      text(`HI ${String(hi).padStart(6, '0')}  TOKENS ${score}`, W - 10, 16, '#8aa4b8', compact ? 9 : 10, 'right')
+      text(`HI ${String(hi).padStart(6, '0')}  TOKENS ${score}`, W - 10, 16, '#b4afa8', compact ? 9 : 10, 'right')
       if (!compact) {
-        text(autoRef.current ? 'AUTOPILOT' : 'MANUAL · SPACE TO JUMP', W - 10, 30, autoRef.current ? '#3ddc84' : '#ffb020', 9, 'right', 500)
+        text(autoRef.current ? 'AUTOPILOT' : 'MANUAL · SPACE TO JUMP', W - 10, 30, autoRef.current ? '#34d399' : '#fb923c', 9, 'right', 500)
       }
       if (status === 'burnt') {
-        ctx.fillStyle = 'rgba(5,8,13,0.6)'; ctx.fillRect(0, 0, W, H)
-        text('■ PIZZA BURNT ■', W / 2, H / 2 - 8, '#ff3b3b', compact ? 13 : 18, 'center')
-        text('A BUG REACHED THE OVEN · SPACE / TAP TO REBAKE', W / 2, H / 2 + 12, '#b4c8d6', compact ? 9 : 10, 'center', 500)
+        ctx.fillStyle = 'rgba(10,10,9,0.6)'; ctx.fillRect(0, 0, W, H)
+        text('■ PIZZA BURNT ■', W / 2, H / 2 - 8, '#ef4444', compact ? 13 : 18, 'center')
+        text('A BUG REACHED THE OVEN · SPACE / TAP TO REBAKE', W / 2, H / 2 + 12, '#d3d0cb', compact ? 9 : 10, 'center', 500)
       }
       if (status === 'delivered') {
-        ctx.fillStyle = 'rgba(5,8,13,0.55)'; ctx.fillRect(0, 0, W, H)
-        text('ORDER DELIVERED', W / 2, H / 2 - 8, '#3ddc84', compact ? 13 : 18, 'center')
-        text('PIZZA_COMPLETED → PIZZA_VERIFIED · NEXT BAKE INBOUND', W / 2, H / 2 + 12, '#b4c8d6', compact ? 9 : 10, 'center', 500)
+        ctx.fillStyle = 'rgba(10,10,9,0.55)'; ctx.fillRect(0, 0, W, H)
+        text('ORDER DELIVERED', W / 2, H / 2 - 8, '#34d399', compact ? 13 : 18, 'center')
+        text('PIZZA_COMPLETED → PIZZA_VERIFIED · NEXT BAKE INBOUND', W / 2, H / 2 + 12, '#d3d0cb', compact ? 9 : 10, 'center', 500)
       }
       raf = requestAnimationFrame(frame)
     }
@@ -398,7 +398,7 @@ export default function BakeRunner({ compact = false, keyboard = true, onStage, 
       <canvas ref={canvasRef} className="block w-full cursor-pointer" aria-label="Pizza bake run animation" />
       <button
         onClick={() => setAutopilot(a => !a)}
-        className={`absolute ${compact ? 'bottom-1 right-2' : 'bottom-2 right-3'} font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border
+        className={`absolute ${compact ? 'bottom-1 right-2' : 'bottom-2 right-3'} font-mono text-2xs uppercase tracking-wider px-2 py-0.5 border
           ${autopilot ? 'border-emerald-500/50 text-emerald-300 bg-emerald-500/10' : 'border-yellow-500/50 text-yellow-300 bg-yellow-500/10'}`}
       >
         {autopilot ? '◉ Autopilot' : '◎ Manual'}

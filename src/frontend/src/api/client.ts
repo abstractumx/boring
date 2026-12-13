@@ -11,6 +11,7 @@ export const fetchKanban = () => api.get('/api/kanban').then(r => r.data)
 export const fetchDecisions = () => api.get('/api/decisions').then(r => r.data)
 export const fetchConfig = () => api.get('/api/config').then(r => r.data)
 export const fetchStatusBar = () => api.get('/api/status-bar').then(r => r.data)
+export const fetchMachine = () => api.get('/api/machine').then(r => r.data)
 export const fetchAgents = () => api.get('/api/agents').then(r => r.data)
 export const fetchGovernance = () => api.get('/api/governance').then(r => r.data)
 export const sendMessage = (receiver: string, body: string) =>

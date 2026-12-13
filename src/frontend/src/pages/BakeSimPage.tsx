@@ -38,8 +38,8 @@ export default function BakeSimPage() {
     <main className="flex-1 overflow-y-auto p-4 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="font-mono text-[10px] text-slate-600 tracking-widest">OPERATION // HOT OVEN</p>
-          <h1 className="hud-title text-2xl text-slate-100 hud-glow">Bake Sequence Simulator</h1>
+          <p className="hud-title text-2xs text-slate-500">Operation · Hot oven</p>
+          <h1 className="hud-title text-2xl text-slate-100">Bake Sequence Simulator</h1>
           <p className="text-sm text-slate-400 max-w-2xl">
             One pizza, end to end: BoringDAO orders it, the bridge carries it, PizzaForge bakes it, and it comes back verified.
             Every signpost is a real node in <span className="font-mono text-indigo-300">bake_graph.py</span>. Switch to manual and
@@ -67,15 +67,15 @@ export default function BakeSimPage() {
             const burnt = i === idx && status === 'burnt'
             return (
               <div key={s.id} className="flex items-center gap-1 shrink-0">
-                <div className={`min-w-[84px] px-2 py-1.5 border font-mono text-[10px] leading-tight transition-colors
+                <div className={`min-w-[84px] px-2 py-1.5 border font-mono text-2xs leading-tight transition-colors
                   ${burnt ? 'border-red-500 bg-red-500/15 text-red-300'
-                    : now ? 'border-indigo-400 bg-indigo-400/15 text-indigo-200 shadow-[0_0_12px_-2px_#38e1ff]'
+                    : now ? 'border-indigo-400 bg-indigo-400/15 text-indigo-200'
                     : done ? 'border-slate-700 text-slate-400' : 'border-slate-800 text-slate-600'}
                   ${s.unwired ? 'border-dashed' : ''}`}>
-                  <div className={`text-[9px] ${OWNER_CLS[s.owner].split(' ')[0]}`}>{String(i).padStart(2, '0')} · {s.owner}</div>
+                  <div className={`text-2xs ${OWNER_CLS[s.owner].split(' ')[0]}`}>{String(i).padStart(2, '0')} · {s.owner}</div>
                   <div className="font-bold">{done && !now ? '✓ ' : ''}{s.label}</div>
                 </div>
-                {i < BAKE_STAGES.length - 1 && <span className={done ? 'text-indigo-500' : 'text-slate-700'}>›</span>}
+                {i < BAKE_STAGES.length - 1 && <span className={done ? 'text-indigo-500' : 'text-slate-600'}>›</span>}
               </div>
             )
           })}
@@ -87,17 +87,17 @@ export default function BakeSimPage() {
           <SectionTitle>Stage Intel</SectionTitle>
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className={`font-mono text-[10px] px-1.5 py-0.5 border ${OWNER_CLS[stage.owner]}`}>{stage.owner}</span>
+              <span className={`font-mono text-2xs px-1.5 py-0.5 border ${OWNER_CLS[stage.owner]}`}>{stage.owner}</span>
               <span className="hud-title text-lg text-slate-100">{stage.label}</span>
-              {stage.unwired && <span className="font-mono text-[10px] px-1.5 py-0.5 border border-dashed border-yellow-500/60 text-yellow-300">NOT WIRED</span>}
+              {stage.unwired && <span className="font-mono text-2xs px-1.5 py-0.5 border border-dashed border-yellow-500/60 text-yellow-300">NOT WIRED</span>}
             </div>
             <p className="text-sm text-slate-300">{stage.desc}</p>
-            <dl className="grid grid-cols-[90px_1fr] gap-y-1 font-mono text-[11px]">
+            <dl className="grid grid-cols-[90px_1fr] gap-y-1 font-mono text-xs">
               <dt className="text-slate-500">NODE</dt><dd className="text-indigo-300">{stage.node}</dd>
               <dt className="text-slate-500">MESSAGE</dt><dd className="text-olive">{stage.msg ?? '—'}</dd>
               <dt className="text-slate-500">PIZZA</dt><dd className="text-slate-300">{['dough', 'sauced', 'cheesed', 'topped', 'baked', 'boxed'][stage.pizza]}</dd>
             </dl>
-            <div className="pt-2 border-t border-slate-800 grid grid-cols-3 gap-2 font-mono text-[10px]">
+            <div className="pt-2 border-t border-slate-800 grid grid-cols-3 gap-2 font-mono text-2xs">
               <span className="text-hazard">■ DAO governance</span>
               <span className="text-olive">■ Inbox bridge</span>
               <span className="text-indigo-400">■ PizzaForge</span>
@@ -107,7 +107,7 @@ export default function BakeSimPage() {
 
         <Panel className="lg:col-span-3">
           <SectionTitle>Mission Log</SectionTitle>
-          <div className="h-56 overflow-y-auto font-mono text-[11px] space-y-0.5">
+          <div className="h-56 overflow-y-auto font-mono text-xs space-y-0.5">
             {log.length === 0 && <div className="text-slate-600">Awaiting first order…</div>}
             {log.map((l, i) => (
               <div key={i} className="flex gap-2">

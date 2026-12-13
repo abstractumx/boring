@@ -10,15 +10,15 @@ import { SectionTitle } from '../components/SectionTitle'
 import { Panel } from '../components/Panel'
 
 const TOOLTIP_STYLE = {
-  contentStyle: {
-    background: '#0a1119',
-    border: '1px solid #1e3247',
-    borderRadius: '6px',
-    fontSize: '11px',
-  },
+  contentStyle: { background: '#161513', border: '1px solid #3b3834', borderRadius: '2px', fontSize: '13px', color: '#f4f3f1' },
+  labelStyle: { color: '#f4f3f1', fontWeight: 600 },
+  itemStyle: { color: '#e6e4e0' },
+  cursor: { fill: 'rgba(212, 175, 55, 0.08)' },
 }
 
-const COLORS = ['#38e1ff', '#10b981', '#f59e0b', '#ef4444', '#5f7d96']
+// Validated categorical slots (dark surface), fixed order.
+const COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b']
+const STATUS_COLORS: Record<string, string> = { baking: '#d4af37', done: '#0aac23', burnt: '#dc3c3d', preheating: '#827c74', consulting: '#fb923c' }
 
 export default function UsagePage() {
   const sbF = useCallback(() => fetchStatusBar(), [])
@@ -182,10 +182,10 @@ export default function UsagePage() {
             <SectionTitle>Token Usage per Bake</SectionTitle>
             <ResponsiveContainer width="100%" height={160}>
               <BarChart data={bakeTokenData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                <XAxis dataKey="name" tick={{ fill: '#5f7d96', fontSize: 9 }} />
-                <YAxis tick={{ fill: '#5f7d96', fontSize: 10 }} />
+                <XAxis dataKey="name" tick={{ fill: '#9b958d', fontSize: 11 }} />
+                <YAxis tick={{ fill: '#b4afa8', fontSize: 12 }} />
                 <Tooltip {...TOOLTIP_STYLE} />
-                <Bar dataKey="tokens" fill="#38e1ff" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="tokens" fill="#d4af37" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </Panel>
@@ -197,7 +197,7 @@ export default function UsagePage() {
               <PieChart>
                 <Pie
                   data={modelPieData}
-                  cx="50%"
+                  cx={96}
                   cy="50%"
                   innerRadius={35}
                   outerRadius={65}
@@ -210,8 +210,9 @@ export default function UsagePage() {
                 </Pie>
                 <Tooltip {...TOOLTIP_STYLE} />
                 <Legend
-                  iconSize={8}
-                  wrapperStyle={{ fontSize: '9px', color: '#5f7d96' }}
+                  layout="vertical" align="right" verticalAlign="middle" iconType="square" iconSize={10}
+                  wrapperStyle={{ fontSize: '13px', lineHeight: '20px', maxWidth: '58%' }}
+                  formatter={(v: string) => <span style={{ color: '#d3d0cb' }}>{v}</span>}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -224,18 +225,18 @@ export default function UsagePage() {
               <AreaChart data={weeklyData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="weekGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#d4af37" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#d4af37" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#0a1119" />
-                <XAxis dataKey="date" tick={{ fill: '#5f7d96', fontSize: 9 }} />
-                <YAxis tick={{ fill: '#5f7d96', fontSize: 10 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#262421" />
+                <XAxis dataKey="date" tick={{ fill: '#9b958d', fontSize: 11 }} />
+                <YAxis tick={{ fill: '#b4afa8', fontSize: 12 }} />
                 <Tooltip {...TOOLTIP_STYLE} />
                 <Area
                   type="monotone"
                   dataKey="tokens"
-                  stroke="#10b981"
+                  stroke="#d4af37"
                   strokeWidth={2}
                   fill="url(#weekGrad)"
                 />
@@ -250,12 +251,12 @@ export default function UsagePage() {
               <BarChart data={hourlyData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                 <XAxis
                   dataKey="hour"
-                  tick={{ fill: '#5f7d96', fontSize: 8 }}
+                  tick={{ fill: '#9b958d', fontSize: 11 }}
                   interval={3}
                 />
-                <YAxis tick={{ fill: '#5f7d96', fontSize: 10 }} />
+                <YAxis tick={{ fill: '#b4afa8', fontSize: 12 }} />
                 <Tooltip {...TOOLTIP_STYLE} />
-                <Bar dataKey="count" fill="#f59e0b" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="count" fill="#d4af37" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </Panel>
@@ -281,21 +282,22 @@ export default function UsagePage() {
               <PieChart>
                 <Pie
                   data={statusPieData}
-                  cx="50%"
+                  cx={96}
                   cy="50%"
                   innerRadius={30}
                   outerRadius={58}
                   dataKey="value"
                   paddingAngle={2}
                 >
-                  {statusPieData.map((_, i) => (
-                    <Cell key={`cell-${i}`} fill={COLORS[i % COLORS.length]} />
+                  {statusPieData.map((d, i) => (
+                    <Cell key={`cell-${i}`} fill={STATUS_COLORS[d.name?.toLowerCase()] ?? '#827c74'} />
                   ))}
                 </Pie>
                 <Tooltip {...TOOLTIP_STYLE} />
                 <Legend
-                  iconSize={8}
-                  wrapperStyle={{ fontSize: '9px', color: '#5f7d96' }}
+                  layout="vertical" align="right" verticalAlign="middle" iconType="square" iconSize={10}
+                  wrapperStyle={{ fontSize: '13px', lineHeight: '20px', maxWidth: '58%' }}
+                  formatter={(v: string) => <span style={{ color: '#d3d0cb' }}>{v}</span>}
                 />
               </PieChart>
             </ResponsiveContainer>

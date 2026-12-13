@@ -12,20 +12,19 @@ import { Panel } from '../components/Panel'
 import { ChevronDown, ChevronRight, Clock, FileText } from 'lucide-react'
 
 const TOOLTIP_STYLE = {
-  contentStyle: {
-    background: '#0a1119',
-    border: '1px solid #1e3247',
-    borderRadius: '6px',
-    fontSize: '11px',
-  },
+  contentStyle: { background: '#161513', border: '1px solid #3b3834', borderRadius: '2px', fontSize: '13px', color: '#f4f3f1' },
+  labelStyle: { color: '#f4f3f1', fontWeight: 600 },
+  itemStyle: { color: '#e6e4e0' },
+  cursor: { fill: 'rgba(212, 175, 55, 0.08)' },
 }
 
+// Status palette: gold = in progress, green = done, orange = waiting, red = failed, grey = queued.
 const STATUS_BAR_COLORS: Record<string, string> = {
-  baking: '#38e1ff',
-  done: '#10b981',
-  burnt: '#ef4444',
-  preheating: '#5f7d96',
-  consulting: '#f59e0b',
+  baking: '#d4af37',
+  done: '#0aac23',
+  burnt: '#dc3c3d',
+  preheating: '#827c74',
+  consulting: '#fb923c',
 }
 
 type FilterType = 'all' | 'active' | 'needs_review' | 'completed' | 'archived'
@@ -231,7 +230,7 @@ export default function SessionsPage() {
               key={f.id}
               onClick={() => setFilter(f.id)}
               className={`w-full flex items-center justify-between px-3 py-1.5 rounded text-xs transition-colors ${
-                filter === f.id ? 'bg-indigo-600/30 text-indigo-300' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
+                filter === f.id ? 'bg-indigo-400/15 text-indigo-300' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
               }`}
             >
               <span>{f.label}</span>
@@ -249,13 +248,13 @@ export default function SessionsPage() {
                 key={id}
                 onClick={() => setSelectedPizza(id === selectedPizza ? null : id)}
                 className={`w-full text-left px-2 py-1.5 rounded text-xs transition-colors ${
-                  selectedPizza === id ? 'bg-indigo-600/30 text-indigo-300' : 'text-slate-400 hover:bg-slate-800/60'
+                  selectedPizza === id ? 'bg-indigo-400/15 text-indigo-300' : 'text-slate-400 hover:bg-slate-800/60'
                 }`}
               >
                 <div className="font-medium text-slate-300 truncate">{id}</div>
                 <div className="flex items-center justify-between mt-0.5">
                   <StatusBadge status={p?.status ?? 'idle'} />
-                  <span className="text-slate-600 text-[9px]">{ago}</span>
+                  <span className="text-slate-600 text-2xs">{ago}</span>
                 </div>
               </button>
             )
@@ -289,16 +288,16 @@ export default function SessionsPage() {
               <BarChart data={tokenChartData} margin={{ top: 4, right: 4, left: -10, bottom: 40 }}>
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: '#5f7d96', fontSize: 10 }}
+                  tick={{ fill: '#b4afa8', fontSize: 12 }}
                   angle={-35}
                   textAnchor="end"
                   interval={0}
                 />
-                <YAxis tick={{ fill: '#5f7d96', fontSize: 10 }} />
+                <YAxis tick={{ fill: '#b4afa8', fontSize: 12 }} />
                 <Tooltip {...TOOLTIP_STYLE} />
                 <Bar dataKey="tokens" radius={[3, 3, 0, 0]}>
                   {tokenChartData.map((entry, i) => (
-                    <Cell key={`cell-${i}`} fill={STATUS_BAR_COLORS[entry.status?.toLowerCase()] ?? '#38e1ff'} />
+                    <Cell key={`cell-${i}`} fill={STATUS_BAR_COLORS[entry.status?.toLowerCase()] ?? '#d4af37'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -315,18 +314,18 @@ export default function SessionsPage() {
             <AreaChart data={activityData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="actGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#38e1ff" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#38e1ff" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#d4af37" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#d4af37" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#0a1119" />
-              <XAxis dataKey="date" tick={{ fill: '#5f7d96', fontSize: 9 }} />
-              <YAxis tick={{ fill: '#5f7d96', fontSize: 10 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#262421" />
+              <XAxis dataKey="date" tick={{ fill: '#9b958d', fontSize: 11 }} />
+              <YAxis tick={{ fill: '#b4afa8', fontSize: 12 }} />
               <Tooltip {...TOOLTIP_STYLE} />
               <Area
                 type="monotone"
                 dataKey="count"
-                stroke="#38e1ff"
+                stroke="#d4af37"
                 strokeWidth={2}
                 fill="url(#actGrad)"
               />
@@ -350,13 +349,13 @@ export default function SessionsPage() {
                 return (
                   <div key={i} className="border-b border-slate-800/60 pb-2 last:border-0 last:pb-0">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${typeCls}`}>
+                      <span className={`text-2xs px-1.5 py-0.5 rounded font-medium ${typeCls}`}>
                         {m?.type ?? 'MSG'}
                       </span>
                       <span className="text-xs text-slate-400">
                         {sender} <span className="text-slate-600">→</span> {receiver}
                       </span>
-                      <span className="ml-auto text-[9px] text-slate-600">{ts}</span>
+                      <span className="ml-auto text-2xs text-slate-600">{ts}</span>
                     </div>
                     <p className="text-xs text-slate-500 truncate">{body}</p>
                   </div>
@@ -381,7 +380,7 @@ export default function SessionsPage() {
                 return (
                   <div key={i} className="flex items-center justify-between">
                     <span className="text-xs text-slate-300 truncate flex-1 mr-2">{pizzaName}</span>
-                    <button className="text-[10px] bg-yellow-500/20 text-yellow-300 border border-yellow-500/30 px-2 py-0.5 rounded hover:bg-yellow-500/30 transition-colors">
+                    <button className="text-2xs bg-yellow-500/20 text-yellow-300 border border-yellow-500/30 px-2 py-0.5 rounded hover:bg-yellow-500/30 transition-colors">
                       Review
                     </button>
                   </div>
@@ -402,7 +401,7 @@ export default function SessionsPage() {
           ) : (
             <div className="space-y-0.5 max-h-48 overflow-y-auto">
               {modifiedFiles.map((f, i) => (
-                <div key={i} className="text-[10px] font-mono text-slate-400 truncate hover:text-slate-200 transition-colors" title={f}>
+                <div key={i} className="text-2xs font-mono text-slate-400 truncate hover:text-slate-200 transition-colors" title={f}>
                   {f.length > 36 ? '...' + f.slice(-33) : f}
                 </div>
               ))}

@@ -16,16 +16,16 @@ interface WebNode {
 }
 
 const TEAM: Record<Team, { color: string; name: string }> = {
-  founder: { color: '#ffb020', name: 'Founder' },
-  hub: { color: '#38e1ff', name: 'Orchestrator hub' },
-  council: { color: '#38e1ff', name: 'Executive council' },
-  veto: { color: '#ff3b3b', name: 'Veto holders' },
-  delivery: { color: '#7feaff', name: 'Delivery team' },
-  security: { color: '#ff7a7a', name: 'CISO security cell' },
-  economy: { color: '#b48cff', name: 'Workflow economy cell' },
-  memory: { color: '#b4c8d6', name: 'Memory & records' },
-  infra: { color: '#8aa4b8', name: 'Infrastructure' },
-  forge: { color: '#3ddc84', name: 'PizzaForge' },
+  founder: { color: '#d4af37', name: 'Founder' },
+  hub: { color: '#d4af37', name: 'Orchestrator hub' },
+  council: { color: '#d4af37', name: 'Executive council' },
+  veto: { color: '#ef4444', name: 'Veto holders' },
+  delivery: { color: '#e5c766', name: 'Delivery team' },
+  security: { color: '#f87171', name: 'CISO security cell' },
+  economy: { color: '#9887ef', name: 'Workflow economy cell' },
+  memory: { color: '#d3d0cb', name: 'Memory & records' },
+  infra: { color: '#b4afa8', name: 'Infrastructure' },
+  forge: { color: '#34d399', name: 'PizzaForge' },
 }
 
 const NODES: WebNode[] = [
@@ -119,18 +119,18 @@ const EDGES: Edge[] = [
 ]
 
 const EDGE_STYLE: Record<EdgeKind, { color: string; dash?: string; width: number; name: string }> = {
-  route: { color: '#38e1ff', width: 1.4, name: 'Orchestrator route' },
-  broadcast: { color: '#38e1ff', width: 0.8, dash: '2 4', name: 'Council broadcast / ping' },
-  report: { color: '#3b5670', width: 1, name: 'Chain of command' },
-  matrix: { color: '#ff7a7a', width: 1, dash: '1 3', name: 'Matrix reporting' },
-  veto: { color: '#ff3b3b', width: 1.3, dash: '6 4', name: 'Veto → PIZZA_CANCELLED' },
+  route: { color: '#d4af37', width: 1.4, name: 'Orchestrator route' },
+  broadcast: { color: '#d4af37', width: 0.8, dash: '2 4', name: 'Council broadcast / ping' },
+  report: { color: '#827c74', width: 1, name: 'Chain of command' },
+  matrix: { color: '#f87171', width: 1, dash: '1 3', name: 'Matrix reporting' },
+  veto: { color: '#ef4444', width: 1.3, dash: '6 4', name: 'Veto → PIZZA_CANCELLED' },
   bridge: { color: '#9fb86a', width: 1.6, name: 'Inbox bridge' },
-  escalation: { color: '#ffb020', width: 1, dash: '4 3', name: 'Escalation' },
+  escalation: { color: '#fb923c', width: 1, dash: '4 3', name: 'Escalation' },
 }
 
 const CX = 500, CY = 400
 const pos = (n: WebNode) => ({ x: CX + n.r * Math.cos((n.a * Math.PI) / 180), y: CY + n.r * Math.sin((n.a * Math.PI) / 180) })
-const SIZE = { xl: [0, 0], lg: [124, 36], md: [86, 30], sm: [92, 24] } as const
+const SIZE = { xl: [0, 0], lg: [128, 40], md: [96, 34], sm: [100, 26] } as const
 
 function edgePath(a: { x: number; y: number }, b: { x: number; y: number }, curve = 0) {
   if (!curve) return `M${a.x},${a.y} L${b.x},${b.y}`
@@ -145,10 +145,10 @@ const norm = (s: string) => { const k = (s ?? '').toLowerCase().replace(/[-\s]/g
 function statusColor(s?: string) {
   const v = (s ?? '').toLowerCase()
   if (!v) return null
-  if (v.includes('work') || v.includes('active') || v.includes('busy')) return '#38e1ff'
-  if (v.includes('err') || v.includes('fail') || v.includes('down')) return '#ff3b3b'
-  if (v.includes('idle')) return '#5f7d96'
-  return '#ffb020'
+  if (v.includes('work') || v.includes('active') || v.includes('busy')) return '#d4af37'
+  if (v.includes('err') || v.includes('fail') || v.includes('down')) return '#ef4444'
+  if (v.includes('idle')) return '#9b958d'
+  return '#fb923c'
 }
 
 /* ─────────────────────────────── Spider web ─────────────────────────────── */
@@ -170,27 +170,20 @@ function SpiderWeb({ focus, setFocus, agents, messages }: {
     .slice(0, 14), [messages, byId])
 
   return (
-    <svg viewBox="0 0 1000 800" className="w-full h-auto max-h-[calc(100vh-250px)]" role="img" aria-label="Agent organization web around the orchestrator">
+    <svg viewBox="0 0 1000 800" className="w-full h-auto max-h-[calc(100vh-190px)]" role="img" aria-label="Agent organization web around the orchestrator">
       <defs>
-        <radialGradient id="hubGlow"><stop offset="0%" stopColor="#38e1ff" stopOpacity="0.35" /><stop offset="100%" stopColor="#38e1ff" stopOpacity="0" /></radialGradient>
-        <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#38e1ff" stopOpacity="0" /><stop offset="100%" stopColor="#38e1ff" stopOpacity="0.22" /></linearGradient>
+        <radialGradient id="hubGlow"><stop offset="0%" stopColor="#d4af37" stopOpacity="0.35" /><stop offset="100%" stopColor="#d4af37" stopOpacity="0" /></radialGradient>
+        <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#d4af37" stopOpacity="0" /><stop offset="100%" stopColor="#d4af37" stopOpacity="0.22" /></linearGradient>
       </defs>
       {/* web rings + spokes */}
       {[80, 165, 232, 300, 385].map((r, i) => (
-        <polygon key={r} fill="none" stroke="#13202e" strokeWidth={i === 1 ? 1.2 : 0.8}
+        <polygon key={r} fill="none" stroke="#262421" strokeWidth={i === 1 ? 1.2 : 0.8}
           points={Array.from({ length: 24 }, (_, k) => { const a = (k * 15 * Math.PI) / 180; return `${CX + r * Math.cos(a)},${CY + r * Math.sin(a)}` }).join(' ')} />
       ))}
       {Array.from({ length: 24 }, (_, k) => {
         const a = (k * 15 * Math.PI) / 180
         return <line key={k} x1={CX} y1={CY} x2={CX + 395 * Math.cos(a)} y2={CY + 395 * Math.sin(a)} stroke="#0f1a26" strokeWidth={0.8} />
       })}
-      {/* radar sweep: one orchestrator cycle */}
-      <g>
-        <path d={`M${CX},${CY} L${CX + 395},${CY} A395,395 0 0,0 ${CX + 395 * Math.cos(-0.5)},${CY + 395 * Math.sin(-0.5)} Z`} fill="url(#sweep)" />
-        <line x1={CX} y1={CY} x2={CX + 395} y2={CY} stroke="#38e1ff" strokeOpacity={0.5} strokeWidth={1} />
-        <animateTransform attributeName="transform" type="rotate" from={`0 ${CX} ${CY}`} to={`360 ${CX} ${CY}`} dur="10s" repeatCount="indefinite" />
-      </g>
-      <text x={CX + 8} y={CY + 392} fill="#3b5670" fontSize="9" fontFamily="JetBrains Mono">SWEEP = 1 SCHEDULER CYCLE (5 MIN)</text>
 
       {/* edges */}
       {EDGES.map((e, i) => {
@@ -214,7 +207,7 @@ function SpiderWeb({ focus, setFocus, agents, messages }: {
               </circle>
             )}
             {e.label && on && (focus || e.kind === 'route' || e.kind === 'bridge') && (
-              <text fontSize="8.5" fontFamily="JetBrains Mono" fill={st.color} opacity={0.95} dy={-3}>
+              <text fontSize="11" fontFamily="IBM Plex Sans Condensed" fill={st.color} opacity={0.95} dy={-3}>
                 <textPath href={`#${id}-l`} startOffset="50%" textAnchor="middle">{e.label}</textPath>
               </text>
             )}
@@ -227,8 +220,8 @@ function SpiderWeb({ focus, setFocus, agents, messages }: {
         const id = `live-${i}`
         return (
           <g key={id} opacity={linked && !(linked.has(m.from) && linked.has(m.to)) ? 0.1 : 1}>
-            <path id={id} d={edgePath(pos(byId[m.from]), pos(byId[m.to]), 70)} fill="none" stroke="#ffb020" strokeWidth={1} strokeOpacity={0.45} />
-            <circle r={3.2} fill="#ffb020"><animateMotion dur="2.2s" repeatCount="indefinite" begin={`${i * 0.3}s`}><mpath href={`#${id}`} /></animateMotion></circle>
+            <path id={id} d={edgePath(pos(byId[m.from]), pos(byId[m.to]), 70)} fill="none" stroke="#fb923c" strokeWidth={1} strokeOpacity={0.45} />
+            <circle r={3.2} fill="#fb923c"><animateMotion dur="2.2s" repeatCount="indefinite" begin={`${i * 0.3}s`}><mpath href={`#${id}`} /></animateMotion></circle>
             <title>{`${m.type}: ${m.from} → ${m.to}`}</title>
           </g>
         )
@@ -238,18 +231,18 @@ function SpiderWeb({ focus, setFocus, agents, messages }: {
       <g onClick={() => setFocus(focus === 'orchestrator' ? null : 'orchestrator')} className="cursor-pointer">
         <circle cx={CX} cy={CY} r={78} fill="url(#hubGlow)" />
         {[0, 1].map(k => (
-          <circle key={k} cx={CX} cy={CY} r={48} fill="none" stroke="#38e1ff" strokeOpacity={0.5}>
+          <circle key={k} cx={CX} cy={CY} r={48} fill="none" stroke="#d4af37" strokeOpacity={0.5}>
             <animate attributeName="r" from="48" to="86" dur="3s" begin={`${k * 1.5}s`} repeatCount="indefinite" />
             <animate attributeName="stroke-opacity" from="0.5" to="0" dur="3s" begin={`${k * 1.5}s`} repeatCount="indefinite" />
           </circle>
         ))}
-        <polygon fill="#06121b" stroke="#38e1ff" strokeWidth={1.6}
+        <polygon fill="#14110a" stroke="#d4af37" strokeWidth={1.6}
           points={Array.from({ length: 6 }, (_, k) => { const a = ((k * 60 - 90) * Math.PI) / 180; return `${CX + 50 * Math.cos(a)},${CY + 50 * Math.sin(a)}` }).join(' ')} />
-        <polygon fill="none" stroke="#38e1ff" strokeOpacity={0.35}
+        <polygon fill="none" stroke="#d4af37" strokeOpacity={0.35}
           points={Array.from({ length: 6 }, (_, k) => { const a = ((k * 60 - 90) * Math.PI) / 180; return `${CX + 40 * Math.cos(a)},${CY + 40 * Math.sin(a)}` }).join(' ')} />
-        <text x={CX} y={CY - 4} textAnchor="middle" fill="#e3eef5" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono">ORCHESTRATOR</text>
-        <text x={CX} y={CY + 9} textAnchor="middle" fill="#38e1ff" fontSize="8" fontFamily="JetBrains Mono">.claude/inbox/</text>
-        <text x={CX} y={CY + 20} textAnchor="middle" fill="#5f7d96" fontSize="7.5" fontFamily="JetBrains Mono">5-MIN CYCLE</text>
+        <text x={CX} y={CY - 4} textAnchor="middle" fill="#f4f3f1" fontSize="12" fontWeight="600" fontFamily="IBM Plex Sans Condensed">ORCHESTRATOR</text>
+        <text x={CX} y={CY + 9} textAnchor="middle" fill="#d4af37" fontSize="10.5" fontFamily="IBM Plex Sans Condensed">.claude/inbox/</text>
+        <text x={CX} y={CY + 20} textAnchor="middle" fill="#9b958d" fontSize="10" fontFamily="IBM Plex Sans Condensed">5-MIN CYCLE</text>
       </g>
 
       {/* nodes */}
@@ -263,13 +256,13 @@ function SpiderWeb({ focus, setFocus, agents, messages }: {
         return (
           <g key={n.id} transform={`translate(${x - w / 2},${y - h / 2})`} opacity={dim ? 0.2 : 1}
             onClick={() => setFocus(sel ? null : n.id)} className="cursor-pointer">
-            <rect width={w} height={h} fill={sel ? '#0d2230' : '#08101a'} stroke={col} strokeWidth={sel ? 1.8 : 1} strokeOpacity={0.9} />
+            <rect width={w} height={h} fill={sel ? '#2a2410' : '#0f0e0d'} stroke={col} strokeWidth={sel ? 1.8 : 1} strokeOpacity={0.9} />
             <path d={`M0,6 L0,0 L6,0 M${w - 6},${h} L${w},${h} L${w},${h - 6}`} stroke={col} strokeWidth={2} fill="none" />
-            {n.team === 'veto' && <rect x={w - 14} y={3} width={11} height={7} fill="#ff3b3b" opacity={0.85} />}
-            {n.team === 'veto' && <text x={w - 8.5} y={9} textAnchor="middle" fontSize="5.5" fill="#05080d" fontWeight="700" fontFamily="JetBrains Mono">V</text>}
-            <text x={w / 2} y={n.sub ? h / 2 - 1 : h / 2 + 3.5} textAnchor="middle" fill="#e3eef5" fontSize={n.size === 'sm' ? 8.5 : 10} fontWeight="700" fontFamily="JetBrains Mono">{n.label}</text>
-            {n.sub && <text x={w / 2} y={h / 2 + 9} textAnchor="middle" fill={col} fontSize="7" fontFamily="JetBrains Mono">{n.sub}</text>}
-            {sc && <circle cx={6} cy={h - 6} r={2.4} fill={sc}><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite" /></circle>}
+            {n.team === 'veto' && <rect x={w - 14} y={3} width={11} height={7} fill="#ef4444" opacity={0.85} />}
+            {n.team === 'veto' && <text x={w - 8.5} y={9} textAnchor="middle" fontSize="7" fill="#0a0a09" fontWeight="600" fontFamily="IBM Plex Sans Condensed">V</text>}
+            <text x={w / 2} y={n.sub ? h / 2 - 2 : h / 2 + 4.5} textAnchor="middle" fill="#f4f3f1" fontSize={n.size === 'sm' ? 11 : 12.5} fontWeight="600" fontFamily="IBM Plex Sans Condensed">{n.label}</text>
+            {n.sub && <text x={w / 2} y={h / 2 + 10.5} textAnchor="middle" fill={col} fontSize="9.5" fontFamily="IBM Plex Sans Condensed">{n.sub}</text>}
+            {sc && <circle cx={6} cy={h - 6} r={2.6} fill={sc} />}
           </g>
         )
       })}
@@ -281,36 +274,36 @@ function SpiderWeb({ focus, setFocus, agents, messages }: {
 
 interface Lane { y: number; label: string; dir: 1 | -1; color: string; daoEnd: string; forgeEnd: string }
 const LANES: Lane[] = [
-  { y: 186, label: 'PIZZA_ALERT', dir: -1, color: '#ffb020', daoEnd: 'veto cell', forgeEnd: 'bridge.send_pizza_alert' },
-  { y: 216, label: 'PIZZA_CANCELLED', dir: 1, color: '#ff3b3b', daoEnd: '*_enforcement.py', forgeEnd: 'get_pizza_cancellation' },
+  { y: 186, label: 'PIZZA_ALERT', dir: -1, color: '#fb923c', daoEnd: 'veto cell', forgeEnd: 'bridge.send_pizza_alert' },
+  { y: 216, label: 'PIZZA_CANCELLED', dir: 1, color: '#ef4444', daoEnd: '*_enforcement.py', forgeEnd: 'get_pizza_cancellation' },
   { y: 246, label: 'PIZZA_STATUS', dir: -1, color: '#9fb86a', daoEnd: 'enforcement reads', forgeEnd: 'decomposed · baking' },
-  { y: 300, label: 'PIZZA_REQUEST', dir: 1, color: '#38e1ff', daoEnd: 'dispatch_to_maestro.py', forgeEnd: 'bridge.get_pizza_requests' },
-  { y: 330, label: 'PIZZA_COMPLETED', dir: -1, color: '#3ddc84', daoEnd: 'orchestrator', forgeEnd: 'dao_report' },
-  { y: 432, label: 'PIZZA_VERIFIED / REJECTED', dir: 1, color: '#b48cff', daoEnd: 'qa_verifier', forgeEnd: 'archive' },
+  { y: 300, label: 'PIZZA_REQUEST', dir: 1, color: '#d4af37', daoEnd: 'dispatch_to_maestro.py', forgeEnd: 'bridge.get_pizza_requests' },
+  { y: 330, label: 'PIZZA_COMPLETED', dir: -1, color: '#34d399', daoEnd: 'orchestrator', forgeEnd: 'dao_report' },
+  { y: 432, label: 'PIZZA_VERIFIED / REJECTED', dir: 1, color: '#9887ef', daoEnd: 'qa_verifier', forgeEnd: 'archive' },
 ]
 
 function Box({ x, y, w, h, label, sub, color, dashed, small }: { x: number; y: number; w: number; h: number; label: string; sub?: string; color: string; dashed?: boolean; small?: boolean }) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} fill="#08101a" stroke={color} strokeDasharray={dashed ? '4 3' : undefined} />
+      <rect x={x} y={y} width={w} height={h} fill="#0f0e0d" stroke={color} strokeDasharray={dashed ? '4 3' : undefined} />
       <path d={`M${x},${y + 5} L${x},${y} L${x + 5},${y} M${x + w - 5},${y + h} L${x + w},${y + h} L${x + w},${y + h - 5}`} stroke={color} strokeWidth={2} fill="none" />
-      <text x={x + w / 2} y={sub ? y + h / 2 - 1 : y + h / 2 + 3.5} textAnchor="middle" fill={dashed ? '#8aa4b8' : '#e3eef5'} fontSize={small ? 8.5 : 10} fontWeight="700" fontFamily="JetBrains Mono">{label}</text>
-      {sub && <text x={x + w / 2} y={y + h / 2 + 9} textAnchor="middle" fill={color} fontSize="7" fontFamily="JetBrains Mono">{sub}</text>}
+      <text x={x + w / 2} y={sub ? y + h / 2 - 2 : y + h / 2 + 4.5} textAnchor="middle" fill={dashed ? '#b4afa8' : '#f4f3f1'} fontSize={small ? 11 : 12.5} fontWeight="600" fontFamily="IBM Plex Sans Condensed">{label}</text>
+      {sub && <text x={x + w / 2} y={y + h / 2 + 10.5} textAnchor="middle" fill={color} fontSize="9.5" fontFamily="IBM Plex Sans Condensed">{sub}</text>}
     </g>
   )
 }
 
-function Arrow({ d, color = '#3b5670', dashed }: { d: string; color?: string; dashed?: boolean }) {
+function Arrow({ d, color = '#827c74', dashed }: { d: string; color?: string; dashed?: boolean }) {
   return <path d={d} fill="none" stroke={color} strokeWidth={1.1} strokeDasharray={dashed ? '4 3' : undefined} markerEnd="url(#arrow)" />
 }
 
 function ForgeWiring({ slices }: { slices: string[] }) {
-  const forge = '#38e1ff', dao = '#ffb020', bridge = '#9fb86a'
+  const forge = '#d4af37', dao = '#fb923c', bridge = '#9fb86a'
   return (
-    <svg viewBox="0 0 1200 700" className="w-full h-auto max-h-[calc(100vh-250px)]" role="img" aria-label="BoringDAO and PizzaForge wiring">
+    <svg viewBox="0 0 1200 700" className="w-full h-auto max-h-[calc(100vh-190px)]" role="img" aria-label="BoringDAO and PizzaForge wiring">
       <defs>
         <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0,0 L8,4 L0,8 z" fill="#5f7d96" />
+          <path d="M0,0 L8,4 L0,8 z" fill="#9b958d" />
         </marker>
       </defs>
       {/* zone frames */}
@@ -322,34 +315,34 @@ function ForgeWiring({ slices }: { slices: string[] }) {
         <g key={z.label}>
           <rect x={z.x} y={16} width={z.w} height={588} fill={z.c} fillOpacity={0.025} stroke={z.c} strokeOpacity={0.35} />
           <rect x={z.x} y={16} width={z.w} height={26} fill={z.c} fillOpacity={0.1} />
-          <text x={z.x + 10} y={34} fill={z.c} fontSize="12" fontWeight="700" fontFamily="JetBrains Mono" letterSpacing="2">{z.label}</text>
-          <text x={z.x + z.w - 10} y={34} textAnchor="end" fill={z.c} fillOpacity={0.6} fontSize="8" fontFamily="JetBrains Mono">{z.sub}</text>
+          <text x={z.x + 10} y={34} fill={z.c} fontSize="14" fontWeight="600" fontFamily="IBM Plex Sans Condensed" letterSpacing="1">{z.label}</text>
+          <text x={z.x + z.w - 10} y={34} textAnchor="end" fill={z.c} fillOpacity={0.6} fontSize="10.5" fontFamily="IBM Plex Sans Condensed">{z.sub}</text>
         </g>
       ))}
 
       {/* DAO internals */}
       <Box x={140} y={56} w={120} h={32} label="FOUNDER" sub="override any veto" color={dao} />
-      {['CEO', 'CTO', 'COO', 'CIO'].map((l, i) => <Box key={l} x={34 + i * 86} y={110} w={76} h={26} label={l} color="#38e1ff" small />)}
-      <rect x={30} y={172} width={322} height={86} fill="#ff3b3b" fillOpacity={0.05} stroke="#ff3b3b" strokeOpacity={0.5} strokeDasharray="4 3" />
-      <text x={38} y={184} fill="#ff3b3b" fontSize="7.5" fontFamily="JetBrains Mono">VETO CELL · *_enforcement.py every cycle</text>
-      {['CFO', 'CISO', 'CRO'].map((l, i) => <Box key={l} x={44 + i * 102} y={196} w={88} h={30} label={l} sub={['budget', 'security', 'risk'][i]} color="#ff3b3b" small />)}
+      {['CEO', 'CTO', 'COO', 'CIO'].map((l, i) => <Box key={l} x={34 + i * 86} y={110} w={76} h={26} label={l} color="#d4af37" small />)}
+      <rect x={30} y={172} width={322} height={86} fill="#ef4444" fillOpacity={0.05} stroke="#ef4444" strokeOpacity={0.5} strokeDasharray="4 3" />
+      <text x={38} y={184} fill="#ef4444" fontSize="10" fontFamily="IBM Plex Sans Condensed">VETO CELL · *_enforcement.py every cycle</text>
+      {['CFO', 'CISO', 'CRO'].map((l, i) => <Box key={l} x={44 + i * 102} y={196} w={88} h={30} label={l} sub={['budget', 'security', 'risk'][i]} color="#ef4444" small />)}
       <Arrow d="M200,88 L200,108" />
-      <Box x={110} y={282} w={180} h={60} label="ORCHESTRATOR" sub="scheduler.sh → runner · 5 min" color="#38e1ff" />
-      <Arrow d="M200,136 L200,280" color="#38e1ff" dashed />
-      <text x={206} y={272} fill="#5f7d96" fontSize="7.5" fontFamily="JetBrains Mono">COO supervises</text>
-      {['PM', 'DEVS', 'QA VERIFIER'].map((l, i) => <Box key={l} x={36 + i * 112} y={416} w={100} h={30} label={l} sub={['TASK_REQUEST', 'lead + 3', 'delivery gate'][i]} color="#7feaff" small />)}
+      <Box x={110} y={282} w={180} h={60} label="ORCHESTRATOR" sub="scheduler.sh → runner · 5 min" color="#d4af37" />
+      <Arrow d="M200,136 L200,280" color="#d4af37" dashed />
+      <text x={206} y={272} fill="#9b958d" fontSize="10" fontFamily="IBM Plex Sans Condensed">COO supervises</text>
+      {['PM', 'DEVS', 'QA VERIFIER'].map((l, i) => <Box key={l} x={36 + i * 112} y={416} w={100} h={30} label={l} sub={['TASK_REQUEST', 'lead + 3', 'delivery gate'][i]} color="#e5c766" small />)}
       <Arrow d="M150,342 L86,414" /><Arrow d="M200,342 L198,414" /><Arrow d="M250,342 L308,414" />
-      <Box x={36} y={480} w={150} h={28} label="ECONOMIST CELL" sub="iron triangle · 4 agents" color="#b48cff" small />
-      <Box x={198} y={480} w={150} h={28} label="CISO CELL" sub="7 security agents" color="#ff7a7a" small />
+      <Box x={36} y={480} w={150} h={28} label="ECONOMIST CELL" sub="iron triangle · 4 agents" color="#9887ef" small />
+      <Box x={198} y={480} w={150} h={28} label="CISO CELL" sub="7 security agents" color="#f87171" small />
 
       {/* Bridge: inbox cylinder + lanes */}
       <g opacity={0.9}>
         <rect x={548} y={160} width={104} height={300} fill="#9fb86a" fillOpacity={0.06} stroke="none" />
-        <ellipse cx={600} cy={160} rx={52} ry={12} fill="#0b1520" stroke={bridge} strokeOpacity={0.7} />
+        <ellipse cx={600} cy={160} rx={52} ry={12} fill="#121110" stroke={bridge} strokeOpacity={0.7} />
         <path d="M548,160 L548,460 A52,12 0 0,0 652,460 L652,160" fill="none" stroke={bridge} strokeOpacity={0.7} />
-        <text x={600} y={142} textAnchor="middle" fill={bridge} fontSize="9" fontWeight="700" fontFamily="JetBrains Mono">.claude/inbox/*.json</text>
-        <text x={600} y={490} textAnchor="middle" fill="#5f7d96" fontSize="7.5" fontFamily="JetBrains Mono">M1: new/ → processing/ → done/</text>
-        <text x={600} y={502} textAnchor="middle" fill="#5f7d96" fontSize="7.5" fontFamily="JetBrains Mono">2 bridge modules → merge into 1</text>
+        <text x={600} y={142} textAnchor="middle" fill={bridge} fontSize="11.5" fontWeight="600" fontFamily="IBM Plex Sans Condensed">.claude/inbox/*.json</text>
+        <text x={600} y={490} textAnchor="middle" fill="#9b958d" fontSize="10" fontFamily="IBM Plex Sans Condensed">M1: new/ → processing/ → done/</text>
+        <text x={600} y={502} textAnchor="middle" fill="#9b958d" fontSize="10" fontFamily="IBM Plex Sans Condensed">2 bridge modules → merge into 1</text>
       </g>
       {LANES.map((l, i) => {
         const id = `lane-${i}`
@@ -357,8 +350,8 @@ function ForgeWiring({ slices }: { slices: string[] }) {
         return (
           <g key={id}>
             <path id={id} d={d} stroke={l.color} strokeOpacity={0.55} strokeWidth={1.3} fill="none" markerEnd="url(#arrow)" />
-            <text x={470} y={l.y - 4} textAnchor="middle" fill={l.color} fontSize="8.5" fontWeight="700" fontFamily="JetBrains Mono">{l.dir === 1 ? '▶' : '◀'} {l.label}</text>
-            <text x={730} y={l.y - 4} textAnchor="middle" fill="#5f7d96" fontSize="7" fontFamily="JetBrains Mono">{l.dir === 1 ? l.forgeEnd : l.daoEnd}</text>
+            <text x={470} y={l.y - 4} textAnchor="middle" fill={l.color} fontSize="11" fontWeight="600" fontFamily="IBM Plex Sans Condensed">{l.dir === 1 ? '▶' : '◀'} {l.label}</text>
+            <text x={730} y={l.y - 4} textAnchor="middle" fill="#9b958d" fontSize="9.5" fontFamily="IBM Plex Sans Condensed">{l.dir === 1 ? l.forgeEnd : l.daoEnd}</text>
             {[0, 1].map(k => (
               <rect key={k} width={7} height={5} y={-2.5} x={-3.5} fill={l.color}>
                 <animateMotion dur={`${3 + (i % 3) * 0.6}s`} begin={`${k * 1.6 + i * 0.3}s`} repeatCount="indefinite" rotate="auto"><mpath href={`#${id}`} /></animateMotion>
@@ -368,53 +361,53 @@ function ForgeWiring({ slices }: { slices: string[] }) {
         )
       })}
       {/* short connectors from lanes into DAO nodes */}
-      <path d="M352,186 L352,246" stroke="#ff3b3b" strokeOpacity={0.5} />
-      <path d="M290,300 L352,300 M290,330 L352,330" stroke="#38e1ff" strokeOpacity={0.5} />
-      <path d="M336,416 L336,432 L352,432" stroke="#b48cff" strokeOpacity={0.6} fill="none" />
+      <path d="M352,186 L352,246" stroke="#ef4444" strokeOpacity={0.5} />
+      <path d="M290,300 L352,300 M290,330 L352,330" stroke="#d4af37" strokeOpacity={0.5} />
+      <path d="M336,416 L336,432 L352,432" stroke="#9887ef" strokeOpacity={0.6} fill="none" />
 
       {/* Forge internals: bus + bake graph */}
       <path d="M836,74 L836,530" stroke={forge} strokeOpacity={0.6} strokeWidth={2} />
-      <text x={842} y={540} fill="#5f7d96" fontSize="7.5" fontFamily="JetBrains Mono">kitchen/dao_bridge</text>
+      <text x={842} y={540} fill="#9b958d" fontSize="10" fontFamily="IBM Plex Sans Condensed">kitchen/dao_bridge</text>
       <Box x={930} y={56} w={140} h={34} label="MAESTRO" sub="maestro_start · decompose" color={forge} />
       <path d="M836,73 L928,73" stroke={forge} strokeOpacity={0.6} />
       {['PREP', 'CRUST', 'PROBE', 'CLOCK'].map((l, i) => <Box key={l} x={852 + i * 82} y={118} w={74} h={30} label={l} sub={['cost', 'quality', 'blockers', 'forecast'][i]} color={forge} small />)}
       <Arrow d="M1000,90 L1000,116" />
-      <Box x={930} y={176} w={140} h={32} label="IRON △ SCORE" sub="maestro_score ≥ 60 ?" color="#ff3b3b" />
+      <Box x={930} y={176} w={140} h={32} label="IRON △ SCORE" sub="maestro_score ≥ 60 ?" color="#ef4444" />
       <Arrow d="M1000,148 L1000,174" />
-      <Box x={1086} y={176} w={86} h={32} label="CFO GATE" sub="not wired" color="#ffb020" dashed small />
-      <Arrow d="M1070,192 L1084,192" dashed color="#ffb020" />
-      <text x={1176} y={232} textAnchor="end" fill="#ff3b3b" fontSize="7.5" fontFamily="JetBrains Mono">score &lt; 60 → burnt → AAR</text>
-      <path d="M1070,200 C1180,240 1180,380 1070,388" fill="none" stroke="#ff3b3b" strokeOpacity={0.5} strokeDasharray="4 3" markerEnd="url(#arrow)" />
+      <Box x={1086} y={176} w={86} h={32} label="CFO GATE" sub="not wired" color="#fb923c" dashed small />
+      <Arrow d="M1070,192 L1084,192" dashed color="#fb923c" />
+      <text x={1176} y={232} textAnchor="end" fill="#ef4444" fontSize="10" fontFamily="IBM Plex Sans Condensed">score &lt; 60 → burnt → AAR</text>
+      <path d="M1070,200 C1180,240 1180,380 1070,388" fill="none" stroke="#ef4444" strokeOpacity={0.5} strokeDasharray="4 3" markerEnd="url(#arrow)" />
       <Arrow d="M1000,208 L1000,236" />
       <Box x={930} y={238} w={140} h={28} label="SPAWN DEVS" sub="PIZZA_STATUS · baking" color={forge} small />
-      {['LEO', 'DON', 'RAPH', 'MIKEY'].map((l, i) => <Box key={l} x={862 + i * 70} y={290} w={62} h={28} label={l} sub={['arch', 'backend', 'QA', 'frontend'][i]} color="#3ddc84" small />)}
+      {['LEO', 'DON', 'RAPH', 'MIKEY'].map((l, i) => <Box key={l} x={862 + i * 70} y={290} w={62} h={28} label={l} sub={['arch', 'backend', 'QA', 'frontend'][i]} color="#34d399" small />)}
       <Arrow d="M1000,266 L1000,288" />
-      <text x={1000} y={334} textAnchor="middle" fill="#5f7d96" fontSize="7.5" fontFamily="JetBrains Mono">dev_loop · parallel in pizzaslice/</text>
+      <text x={1000} y={334} textAnchor="middle" fill="#9b958d" fontSize="10" fontFamily="IBM Plex Sans Condensed">dev_loop · parallel in pizzaslice/</text>
       <Box x={930} y={342} w={140} h={26} label="MERGE WORK" color={forge} small />
       <Arrow d="M1000,318 L1000,340" />
       <Box x={930} y={378} w={140} h={26} label="AAR" sub="after-action review" color={forge} small />
       <Arrow d="M1000,368 L1000,376" />
-      <Box x={930} y={414} w={140} h={28} label="DAO REPORT" sub="→ finalize_bake" color="#3ddc84" small />
+      <Box x={930} y={414} w={140} h={28} label="DAO REPORT" sub="→ finalize_bake" color="#34d399" small />
       <Arrow d="M1000,404 L1000,412" />
-      <path d="M930,428 L860,428 L860,330 L838,330" fill="none" stroke="#3ddc84" strokeOpacity={0.6} />
+      <path d="M930,428 L860,428 L860,330 L838,330" fill="none" stroke="#34d399" strokeOpacity={0.6} />
       <path d="M836,300 L928,300" stroke={forge} strokeOpacity={0.35} strokeDasharray="2 3" />
       {/* workspaces */}
-      <rect x={852} y={462} width={318} height={126} fill="#08101a" stroke="#1e3247" />
-      <text x={862} y={478} fill={forge} fontSize="8.5" fontWeight="700" fontFamily="JetBrains Mono">PIZZASLICES · one workspace per pizza</text>
+      <rect x={852} y={462} width={318} height={126} fill="#0f0e0d" stroke="#3b3834" />
+      <text x={862} y={478} fill={forge} fontSize="11" fontWeight="600" fontFamily="IBM Plex Sans Condensed">PIZZASLICES · one workspace per pizza</text>
       {slices.slice(0, 8).map((s, i) => (
         <g key={s} transform={`translate(${862 + (i % 2) * 154},${488 + Math.floor(i / 2) * 22})`}>
-          <rect width={146} height={17} fill="#0b1520" stroke="#13202e" />
-          <text x={6} y={12} fill="#b4c8d6" fontSize="8" fontFamily="JetBrains Mono">▣ {s.length > 20 ? s.slice(0, 19) + '…' : s}</text>
+          <rect width={146} height={17} fill="#121110" stroke="#262421" />
+          <text x={6} y={12} fill="#d3d0cb" fontSize="10.5" fontFamily="IBM Plex Sans Condensed">▣ {s.length > 20 ? s.slice(0, 19) + '…' : s}</text>
         </g>
       ))}
 
       {/* shared substrate */}
-      <rect x={16} y={620} width={1168} height={64} fill="#0a1119" stroke="#1e3247" />
-      <text x={26} y={636} fill="#5f7d96" fontSize="8.5" fontWeight="700" fontFamily="JetBrains Mono" letterSpacing="1.5">SHARED SUBSTRATE</text>
+      <rect x={16} y={620} width={1168} height={64} fill="#161513" stroke="#3b3834" />
+      <text x={26} y={636} fill="#9b958d" fontSize="11" fontWeight="600" fontFamily="IBM Plex Sans Condensed" letterSpacing="1">SHARED SUBSTRATE</text>
       {['cost_logs/', 'alerts/', 'status/', 'memory/decisions.log', 'boringdao.db', 'pizza-archive/', 'checkpoints/', 'Flask :8765 → THIS CONSOLE'].map((s, i) => (
         <g key={s} transform={`translate(${26 + i * 144},${646})`}>
-          <rect width={136} height={26} fill="#08101a" stroke={i === 7 ? '#38e1ff' : '#1e3247'} />
-          <text x={68} y={17} textAnchor="middle" fill={i === 7 ? '#38e1ff' : '#8aa4b8'} fontSize="8.5" fontFamily="JetBrains Mono">{s}</text>
+          <rect width={136} height={26} fill="#0f0e0d" stroke={i === 7 ? '#d4af37' : '#3b3834'} />
+          <text x={68} y={17} textAnchor="middle" fill={i === 7 ? '#d4af37' : '#b4afa8'} fontSize="11" fontFamily="IBM Plex Sans Condensed">{s}</text>
         </g>
       ))}
     </svg>
@@ -461,8 +454,7 @@ export default function ArchitecturePage() {
       <main className="flex-1 overflow-y-auto p-4 space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-mono text-[10px] text-slate-600 tracking-widest">SYSTEMS // ARCHITECTURE</p>
-            <h1 className="hud-title text-2xl text-slate-100 hud-glow">{view === 'web' ? 'Command Web' : 'DAO ⇄ Forge Wiring'}</h1>
+                        <h1 className="hud-title text-xl text-slate-50">{view === 'web' ? 'Command Web' : 'DAO ⇄ Forge Wiring'}</h1>
             <p className="text-sm text-slate-400 max-w-2xl">
               {view === 'web'
                 ? 'The Orchestrator sits in the middle of the web: every 5 minutes it sweeps the inbox and routes each message along a thread. Click any node to trace its wiring.'
@@ -472,7 +464,7 @@ export default function ArchitecturePage() {
           <div className="flex border border-slate-700">
             {([['web', 'Spider web · org'], ['wiring', 'DAO ⇄ Forge']] as const).map(([id, label]) => (
               <button key={id} onClick={() => setView(id)}
-                className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider ${view === id ? 'bg-indigo-400/15 text-indigo-300' : 'text-slate-500 hover:text-slate-300'}`}>
+                className={`px-3 py-1.5 font-mono text-xs uppercase tracking-wider ${view === id ? 'bg-indigo-400/15 text-indigo-300' : 'text-slate-500 hover:text-slate-300'}`}>
                 {label}
               </button>
             ))}
@@ -485,10 +477,10 @@ export default function ArchitecturePage() {
         </Panel>
       </main>
 
-      <aside className="w-[300px] shrink-0 overflow-y-auto p-3 space-y-3 border-l border-slate-800">
+      <aside className="w-[330px] shrink-0 overflow-y-auto p-3 space-y-3 border-l border-slate-800">
         <Panel>
           <SectionTitle>Uplink</SectionTitle>
-          <div className="font-mono text-[11px] space-y-1">
+          <div className="font-mono text-xs space-y-1">
             <div className="flex justify-between"><span className="text-slate-500">AGENT STATUS</span><span className={agentsErr ? 'text-red-400' : 'text-emerald-400'}>{agentsErr ? 'OFFLINE · modeled' : `${Object.keys(agents).length} reporting`}</span></div>
             <div className="flex justify-between"><span className="text-slate-500">INBOX TRAFFIC</span><span className="text-hazard">{messages.length} msgs</span></div>
           </div>
@@ -503,16 +495,16 @@ export default function ArchitecturePage() {
                   <span className="w-2 h-2" style={{ background: TEAM[node.team].color }} />
                   <span className="hud-title text-lg text-slate-100">{node.label}</span>
                 </div>
-                <p className="font-mono text-[10px] uppercase" style={{ color: TEAM[node.team].color }}>{TEAM[node.team].name}</p>
+                <p className="font-mono text-2xs uppercase" style={{ color: TEAM[node.team].color }}>{TEAM[node.team].name}</p>
                 <p className="text-sm text-slate-300">{node.role}</p>
-                {node.path && <p className="font-mono text-[10px] text-indigo-300 break-all">{node.path}</p>}
+                {node.path && <p className="font-mono text-2xs text-indigo-300 break-all">{node.path}</p>}
                 {agents[node.id] && (
-                  <p className="font-mono text-[10px] text-slate-400">LIVE: {agents[node.id].status} {agents[node.id].activity && `· ${agents[node.id].activity}`}</p>
+                  <p className="font-mono text-2xs text-slate-400">LIVE: {agents[node.id].status} {agents[node.id].activity && `· ${agents[node.id].activity}`}</p>
                 )}
                 {[['INBOUND', ins, 'from'], ['OUTBOUND', outs, 'to']].map(([title, list, key]) => (list as Edge[]).length > 0 && (
                   <div key={title as string}>
-                    <p className="font-mono text-[10px] text-slate-500 mt-2 mb-1">{title as string}</p>
-                    <ul className="space-y-0.5 font-mono text-[10px]">
+                    <p className="font-mono text-2xs text-slate-500 mt-2 mb-1">{title as string}</p>
+                    <ul className="space-y-0.5 font-mono text-2xs">
                       {(list as Edge[]).map((e, i) => (
                         <li key={i} className="flex justify-between gap-2">
                           <button className="text-slate-300 hover:text-indigo-300" onClick={() => setFocus(e[key as 'from' | 'to'])}>{name(e[key as 'from' | 'to'])}</button>
@@ -522,7 +514,7 @@ export default function ArchitecturePage() {
                     </ul>
                   </div>
                 ))}
-                <button onClick={() => setFocus(null)} className="mt-2 font-mono text-[10px] text-slate-500 hover:text-slate-300">✕ CLEAR TRACE</button>
+                <button onClick={() => setFocus(null)} className="mt-2 font-mono text-2xs text-slate-500 hover:text-slate-300">✕ CLEAR TRACE</button>
               </div>
             ) : (
               <p className="text-sm text-slate-400">Click the hub or any agent to light up only its threads. Orange packets are live messages read from the inbox.</p>
@@ -532,7 +524,7 @@ export default function ArchitecturePage() {
 
         <Panel>
           <SectionTitle>Orchestrator Routing Map</SectionTitle>
-          <table className="w-full text-[10px]">
+          <table className="w-full text-2xs">
             <tbody>
               {[
                 ['TASK_REQUEST', 'assignee · default PM'],
@@ -550,12 +542,12 @@ export default function ArchitecturePage() {
               ))}
             </tbody>
           </table>
-          <p className="font-mono text-[10px] text-slate-500 mt-2">CYCLE: inbox 5 min · ping 30 min · daily report 17:00 UTC</p>
+          <p className="font-mono text-2xs text-slate-500 mt-2">CYCLE: inbox 5 min · ping 30 min · daily report 17:00 UTC</p>
         </Panel>
 
         <Panel>
           <SectionTitle>Legend</SectionTitle>
-          <div className="space-y-1 font-mono text-[10px]">
+          <div className="space-y-1 font-mono text-2xs">
             {view === 'web' && (Object.keys(TEAM) as Team[]).filter(t => t !== 'hub').map(t => (
               <div key={t} className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 border" style={{ borderColor: TEAM[t].color }} />

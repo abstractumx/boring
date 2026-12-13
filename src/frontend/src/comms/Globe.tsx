@@ -207,10 +207,10 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
 
       // atmosphere + body
       const glow = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.35)
-      glow.addColorStop(0, 'rgba(56,225,255,0.18)'); glow.addColorStop(1, 'rgba(56,225,255,0)')
+      glow.addColorStop(0, 'rgba(212, 175, 55,0.07)'); glow.addColorStop(1, 'rgba(212, 175, 55,0)')
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, R * 1.35, 0, Math.PI * 2); ctx.fill()
       const body = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R * 1.05)
-      body.addColorStop(0, 'rgba(19,48,66,0.95)'); body.addColorStop(0.7, 'rgba(8,20,30,0.95)'); body.addColorStop(1, 'rgba(5,8,13,0.98)')
+      body.addColorStop(0, 'rgba(40,36,28,0.95)'); body.addColorStop(0.7, 'rgba(20,19,16,0.96)'); body.addColorStop(1, 'rgba(10,10,9,0.98)')
       ctx.fillStyle = body; ctx.beginPath(); ctx.arc(cx, cy, (R * D) / Math.sqrt(D * D - 1), 0, Math.PI * 2); ctx.fill()
 
       // graticule (dots, depth-faded)
@@ -218,7 +218,7 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
         for (let lon = 0; lon < 360; lon += 4) {
           const p = project(toV(lat, lon))
           if (p.z < -0.05) continue
-          ctx.fillStyle = `rgba(56,225,255,${0.06 + 0.2 * p.z})`
+          ctx.fillStyle = `rgba(212, 175, 55,${0.06 + 0.2 * p.z})`
           ctx.fillRect(p.x, p.y, 1.1, 1.1)
         }
       }
@@ -226,7 +226,7 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
         for (let lat = -84; lat <= 84; lat += 3) {
           const p = project(toV(lat, lon))
           if (p.z < -0.05) continue
-          ctx.fillStyle = `rgba(56,225,255,${0.04 + 0.14 * p.z})`
+          ctx.fillStyle = `rgba(212, 175, 55,${0.04 + 0.14 * p.z})`
           ctx.fillRect(p.x, p.y, 1, 1)
         }
       }
@@ -249,7 +249,7 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
           if (!a || !b) return
           const touches = !selected || e.from === selected || e.to === selected
           const fam = Object.entries(e.families).sort((x, y) => y[1] - x[1])[0]?.[0] as Family
-          drawArc(a, b, 1, hexA(FAMILY_COLOR[fam] ?? '#8aa4b8', touches ? Math.min(0.35, 0.08 + e.count * 0.03) : 0.03), touches && selected ? 1.4 : 0.8)
+          drawArc(a, b, 1, hexA(FAMILY_COLOR[fam] ?? '#b4afa8', touches ? Math.min(0.35, 0.08 + e.count * 0.03) : 0.03), touches && selected ? 1.4 : 0.8)
         })
       }
 
@@ -265,7 +265,7 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
         if (t <= 1) {
           const hp = arcPoint(a, b, head)
           if (hp.z > -0.1 || !dim) {
-            ctx.shadowColor = arc.color; ctx.shadowBlur = 12
+            ctx.shadowBlur = 0
             ctx.fillStyle = dim ? hexA(arc.color, 0.3) : '#ffffff'
             ctx.beginPath(); ctx.arc(hp.x, hp.y, 2.6, 0, Math.PI * 2); ctx.fill()
             ctx.shadowBlur = 0
@@ -305,17 +305,17 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
           ctx.strokeStyle = col; ctx.lineWidth = 1.2
           ctx.beginPath(); ctx.arc(n.x, n.y, r + 7 + Math.sin(now / 250) * 1.5, 0, Math.PI * 2); ctx.stroke()
         }
-        ctx.shadowColor = col; ctx.shadowBlur = front ? 10 : 0
+        ctx.shadowBlur = 0
         ctx.fillStyle = hexA(col, alpha)
         ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill()
         ctx.shadowBlur = 0
         if (ag.veto && front) {
-          ctx.strokeStyle = hexA('#ff3b3b', alpha); ctx.lineWidth = 1
+          ctx.strokeStyle = hexA('#ef4444', alpha); ctx.lineWidth = 1
           ctx.beginPath(); ctx.arc(n.x, n.y, r + 2.5, 0, Math.PI * 2); ctx.stroke()
         }
         if (front && (n.z > 0.35 || isSel)) {
-          ctx.font = `${isSel ? 600 : 500} ${isSel ? 12 : 10}px "JetBrains Mono", monospace`
-          ctx.fillStyle = `rgba(227,238,245,${isSel ? 1 : 0.35 + 0.6 * n.z})`
+          ctx.font = `${isSel ? 600 : 500} ${isSel ? 12 : 10}px "IBM Plex Mono", monospace`
+          ctx.fillStyle = `rgba(244,243,241,${isSel ? 1 : 0.45 + 0.55 * n.z})`
           ctx.fillText(ag.name, n.x + r + 4, n.y + 3)
         }
       })
@@ -407,10 +407,10 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
 
       {/* hover tooltip */}
       {hover && agentById[hover.id] && (
-        <div className="absolute pointer-events-none hud-panel px-2 py-1.5 text-[11px] z-10" style={{ left: hover.x + 14, top: hover.y + 10 }}>
+        <div className="absolute pointer-events-none hud-panel px-2 py-1.5 text-xs z-10" style={{ left: hover.x + 14, top: hover.y + 10 }}>
           <div className="font-semibold text-slate-100">{agentById[hover.id].name}</div>
           <div className="text-slate-400">{agentById[hover.id].title}</div>
-          <div className="font-mono text-[9px]" style={{ color: TEAM_COLOR[agentById[hover.id].team] }}>{roster?.teams[agentById[hover.id].team]?.label}</div>
+          <div className="font-mono text-2xs" style={{ color: TEAM_COLOR[agentById[hover.id].team] }}>{roster?.teams[agentById[hover.id].team]?.label}</div>
         </div>
       )}
 
@@ -419,12 +419,12 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
         <div className="hud-panel flex p-1 gap-1">
           {([['replay', 'Replay bus', Play], ['live', 'Live', Radio], ['golden', 'Golden path', Route]] as const).map(([m, label, Icon]) => (
             <button key={m} onClick={() => setMode(m)}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition-colors ${mode === m ? 'bg-indigo-500/20 text-indigo-300' : 'text-slate-500 hover:text-slate-200'}`}>
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors ${mode === m ? 'bg-indigo-500/20 text-indigo-300' : 'text-slate-500 hover:text-slate-200'}`}>
               <Icon size={12} />{label}
             </button>
           ))}
         </div>
-        <div className="hud-panel flex items-center gap-3 px-2.5 py-1.5 text-[11px] text-slate-400">
+        <div className="hud-panel flex items-center gap-3 px-2.5 py-1.5 text-xs text-slate-400">
           <Gauge size={12} />
           {[0.5, 1, 2, 4].map(x => (
             <button key={x} onClick={() => setSpeed(x)} className={`font-mono ${speed === x ? 'text-indigo-300' : 'hover:text-slate-200'}`}>{x}×</button>
@@ -433,23 +433,23 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
           <button onClick={() => setShowLinks(v => !v)} className={`flex items-center gap-1 ${showLinks ? 'text-indigo-300' : ''}`}><Link2 size={12} />web</button>
         </div>
         {mode === 'golden' && (
-          <div className="hud-panel px-2.5 py-1.5 text-[10px] text-hazard max-w-[230px] leading-snug">
+          <div className="hud-panel px-2.5 py-1.5 text-2xs text-hazard max-w-[230px] leading-snug">
             Simulation of the Beta-1 golden path (PROJECT_PLAN_BETA §3.1). It isn't live traffic.
           </div>
         )}
         {mode === 'replay' && !flows?.events.length && (
-          <div className="hud-panel px-2.5 py-1.5 text-[10px] text-slate-500 max-w-[230px]">The bus is empty. Try Golden path.</div>
+          <div className="hud-panel px-2.5 py-1.5 text-2xs text-slate-500 max-w-[230px]">The bus is empty. Try Golden path.</div>
         )}
       </div>
 
       {/* legends */}
-      <div className="absolute bottom-3 left-3 hud-panel p-2.5 z-10 text-[10px] space-y-2 max-w-[260px]">
+      <div className="absolute bottom-3 left-3 hud-panel p-2.5 z-10 text-2xs space-y-2 max-w-[260px]">
         <div className="font-mono uppercase tracking-wider text-slate-500">Message families: click to mute</div>
         <div className="flex flex-wrap gap-x-2.5 gap-y-1">
           {(Object.keys(FAMILY_COLOR) as Family[]).map(f => (
             <button key={f} onClick={() => setFamOff(prev => { const n = new Set(prev); n.has(f) ? n.delete(f) : n.add(f); return n })}
               className={`flex items-center gap-1 ${famOff.has(f) ? 'opacity-30 line-through' : ''}`}>
-              <span className="inline-block w-2 h-2 rounded-full" style={{ background: FAMILY_COLOR[f], boxShadow: `0 0 6px ${FAMILY_COLOR[f]}` }} />
+              <span className="inline-block w-2 h-2 rounded-full" style={{ background: FAMILY_COLOR[f] }} />
               <span className="text-slate-300">{FAMILY_LABEL[f]}</span>
             </button>
           ))}
@@ -467,18 +467,18 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
 
       {/* ticker */}
       <div className="absolute top-3 right-3 w-[300px] max-w-[45%] hud-panel p-2.5 z-10">
-        <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1.5">
+        <div className="font-mono text-2xs uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1.5">
           <span className={`inline-block w-1.5 h-1.5 rounded-full ${mode === 'live' ? 'bg-emerald-400 animate-pulse' : mode === 'golden' ? 'bg-hazard' : 'bg-indigo-400'}`} />
           {mode === 'live' ? 'Live traffic' : mode === 'golden' ? 'Simulated flow' : 'Bus replay'}
         </div>
         <div className="space-y-1.5">
-          {ticker.length === 0 && <div className="text-[11px] text-slate-600">{mode === 'live' ? 'Waiting for new messages…' : '—'}</div>}
+          {ticker.length === 0 && <div className="text-xs text-slate-600">{mode === 'live' ? 'Waiting for new messages…' : '—'}</div>}
           {ticker.map((t, i) => (
-            <div key={`${t.id}-${i}`} className="text-[11px] leading-tight" style={{ opacity: 1 - i * 0.12 }}>
+            <div key={`${t.id}-${i}`} className="text-xs leading-tight" style={{ opacity: 1 - i * 0.12 }}>
               <div className="flex items-center gap-1.5">
                 <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: FAMILY_COLOR[t.family] }} />
-                <span className="font-mono text-[10px] truncate" style={{ color: FAMILY_COLOR[t.family] }}>{t.type}</span>
-                {!t.sim && <span className="ml-auto text-[9px] text-slate-600 font-mono shrink-0">{fmtTime(t.ts)}</span>}
+                <span className="font-mono text-2xs truncate" style={{ color: FAMILY_COLOR[t.family] }}>{t.type}</span>
+                {!t.sim && <span className="ml-auto text-2xs text-slate-600 font-mono shrink-0">{fmtTime(t.ts)}</span>}
               </div>
               <div className="text-slate-300 truncate">{agentById[t.from]?.name ?? t.from} → {t.to.length > 3 ? `${t.to.length} agents` : t.to.map(x => agentById[x]?.name ?? x).join(', ')}</div>
               {t.body && <div className="text-slate-500 truncate">{t.body}</div>}
@@ -491,24 +491,24 @@ export default function Globe({ roster, flows, onChat }: { roster: Roster | null
       {sel && (
         <div className="absolute bottom-3 right-3 w-[260px] hud-panel p-3 z-10">
           <div className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: TEAM_COLOR[sel.team], boxShadow: `0 0 8px ${TEAM_COLOR[sel.team]}` }} />
+            <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: TEAM_COLOR[sel.team] }} />
             <span className="hud-title text-sm text-slate-100">{sel.name}</span>
             <button onClick={() => setSelected(null)} className="ml-auto text-slate-500 hover:text-slate-200 text-xs">esc</button>
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">{sel.title}{sel.veto ? ` · ${sel.veto} veto` : ''}</div>
-          <div className="text-[10px] font-mono mt-0.5" style={{ color: TEAM_COLOR[sel.team] }}>{roster?.teams[sel.team]?.label} · {sel.side === 'forge' ? 'PizzaForge' : 'BoringDAO'}</div>
+          <div className="text-xs text-slate-400 mt-0.5">{sel.title}{sel.veto ? ` · ${sel.veto} veto` : ''}</div>
+          <div className="text-2xs font-mono mt-0.5" style={{ color: TEAM_COLOR[sel.team] }}>{roster?.teams[sel.team]?.label} · {sel.side === 'forge' ? 'PizzaForge' : 'BoringDAO'}</div>
           {selStats && (
             <div className="grid grid-cols-3 gap-2 mt-2.5 text-center">
               {[['sent', selStats.out], ['received', selStats.inn], ['peers', selStats.peers]].map(([k, v]) => (
                 <div key={k as string} className="bg-slate-900/70 border border-slate-800 py-1">
                   <div className="text-sm text-slate-100 font-mono">{v}</div>
-                  <div className="text-[9px] uppercase tracking-wider text-slate-500">{k}</div>
+                  <div className="text-2xs uppercase tracking-wider text-slate-500">{k}</div>
                 </div>
               ))}
             </div>
           )}
           <button disabled={!sel.chat} onClick={() => onChat(sel.id)}
-            className="mt-2.5 w-full flex items-center justify-center gap-1.5 text-[11px] py-1.5 bg-indigo-600/80 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white transition-colors">
+            className="mt-2.5 w-full flex items-center justify-center gap-1.5 text-xs py-1.5 bg-indigo-400 hover:bg-indigo-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-semibold transition-colors">
             <MessageSquare size={12} />{sel.chat ? `Open channel to ${sel.name}` : 'No prompt: chat not routable'}
           </button>
         </div>

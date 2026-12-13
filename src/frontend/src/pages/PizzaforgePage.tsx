@@ -45,7 +45,7 @@ export default function PizzaforgePage() {
       {/* LEFT secondary — pizza list */}
       <aside className="w-[200px] shrink-0 flex flex-col border-r border-slate-800 bg-slate-900/50 overflow-y-auto">
         <div className="p-2">
-          <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider px-1 mb-1">
+          <p className="text-2xs font-semibold text-slate-600 uppercase tracking-wider px-1 mb-1">
             Pizzas
           </p>
           {loading && pizzas.length === 0 ? (
@@ -62,7 +62,7 @@ export default function PizzaforgePage() {
                     key={id}
                     onClick={() => setSelectedId(id)}
                     className={`w-full text-left px-2 py-1.5 rounded text-xs transition-colors ${
-                      isSelected ? 'bg-indigo-600/30 text-indigo-300' : 'text-slate-400 hover:bg-slate-800/60'
+                      isSelected ? 'bg-indigo-400/15 text-indigo-300' : 'text-slate-400 hover:bg-slate-800/60'
                     }`}
                   >
                     <div className="font-medium text-slate-300 truncate">{id}</div>
@@ -164,7 +164,7 @@ export default function PizzaforgePage() {
                       <span className="text-xs font-medium text-slate-300">{agent}</span>
                     </div>
                     <div className="mb-2">
-                      <div className="flex items-center justify-between text-[10px] text-slate-500 mb-1">
+                      <div className="flex items-center justify-between text-2xs text-slate-500 mb-1">
                         <span>Confidence</span>
                         <span>{Math.round(confidence * 100)}%</span>
                       </div>
@@ -175,7 +175,7 @@ export default function PizzaforgePage() {
                         />
                       </div>
                     </div>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">{recommendation}</p>
+                    <p className="text-2xs text-slate-400 leading-relaxed">{recommendation}</p>
                   </Panel>
                 )
               })}
@@ -268,7 +268,7 @@ export default function PizzaforgePage() {
                       <div key={i} className="text-xs border-b border-slate-800/50 pb-1.5 last:border-0 last:pb-0">
                         <div className="flex items-center justify-between">
                           <StatusBadge status={b?.status ?? 'done'} />
-                          <span className="text-[9px] text-slate-600">
+                          <span className="text-2xs text-slate-600">
                             {b?.timestamp ? new Date(b.timestamp).toLocaleString() : '—'}
                           </span>
                         </div>

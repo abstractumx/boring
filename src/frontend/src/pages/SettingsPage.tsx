@@ -115,18 +115,18 @@ export default function SettingsPage() {
             <div className="space-y-3">
               {modelTiers.map(t => (
                 <div key={t.tier} className="border-b border-slate-800/60 pb-3 last:border-0 last:pb-0">
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-baseline justify-between gap-3 mb-1.5">
                     <span className={`text-xs font-semibold capitalize ${TIER_COLORS[t.tier.toLowerCase()] ?? 'text-slate-300'}`}>
                       {t.tier}
                     </span>
-                    <span className="text-[10px] font-mono text-slate-400">{t.model}</span>
+                    <span className="text-2xs font-mono text-slate-300 text-right break-all">{t.model}</span>
                   </div>
                   {t.usedFor.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1">
                       {t.usedFor.map((use, i) => (
                         <span
                           key={i}
-                          className="text-[9px] bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded"
+                          className="text-2xs bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded"
                         >
                           {use}
                         </span>

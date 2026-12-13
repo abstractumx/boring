@@ -11,32 +11,10 @@ import { Panel } from '../components/Panel'
 import { AlertTriangle, CheckCircle, RefreshCw } from 'lucide-react'
 
 const TOOLTIP_STYLE = {
-  contentStyle: {
-    background: '#0a1119',
-    border: '1px solid #1e3247',
-    borderRadius: '6px',
-    fontSize: '11px',
-  },
-}
-
-const AGENT_COLORS: Record<string, string> = {
-  ceo: '#38e1ff',
-  cto: '#38e1ff',
-  cfo: '#10b981',
-  ciso: '#ef4444',
-  coo: '#38e1ff',
-  cio: '#38e1ff',
-  cro: '#f59e0b',
-  legal: '#a78bfa',
-  orchestrator: '#38e1ff',
-  dev: '#10b981',
-  pm: '#38e1ff',
-  marketing: '#f59e0b',
-  qa: '#10b981',
-  security_analyst: '#ef4444',
-  security_architect: '#ef4444',
-  incident_responder: '#ef4444',
-  grc_specialist: '#f59e0b',
+  contentStyle: { background: '#161513', border: '1px solid #3b3834', borderRadius: '2px', fontSize: '13px', color: '#f4f3f1' },
+  labelStyle: { color: '#f4f3f1', fontWeight: 600 },
+  itemStyle: { color: '#e6e4e0' },
+  cursor: { fill: 'rgba(212, 175, 55, 0.08)' },
 }
 
 export default function DashboardPage() {
@@ -142,20 +120,20 @@ export default function DashboardPage() {
         <Panel>
           <SectionTitle>Agent Utilization</SectionTitle>
           {chartData.length > 0 ? (
-            <ResponsiveContainer width="100%" height={140}>
-              <BarChart data={chartData} margin={{ top: 4, right: 4, left: -20, bottom: 40 }}>
+            <ResponsiveContainer width="100%" height={190}>
+              <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 64 }}>
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: '#5f7d96', fontSize: 10 }}
+                  tick={{ fill: '#b4afa8', fontSize: 12 }}
                   angle={-35}
                   textAnchor="end"
                   interval={0}
                 />
-                <YAxis tick={{ fill: '#5f7d96', fontSize: 10 }} domain={[0, 100]} />
+                <YAxis tick={{ fill: '#b4afa8', fontSize: 12 }} domain={[0, 100]} />
                 <Tooltip {...TOOLTIP_STYLE} formatter={(v: any) => [`${v}%`, 'Utilization']} />
                 <Bar dataKey="pct" radius={[3, 3, 0, 0]}>
                   {chartData.map((entry, i) => (
-                    <Cell key={`cell-${i}`} fill={AGENT_COLORS[entry.name] ?? '#38e1ff'} />
+                    <Cell key={`cell-${i}`} fill="#d4af37" />
                   ))}
                 </Bar>
               </BarChart>
@@ -188,7 +166,7 @@ export default function DashboardPage() {
                   </tr>
                 ) : (
                   agents.map(a => {
-                    const barColor = AGENT_COLORS[a.name] ?? '#38e1ff'
+                    const barColor = '#d4af37'
                     return (
                       <tr key={a.name} className="border-b border-slate-800/50 hover:bg-slate-800/30">
                         <td className="py-1.5 pr-4 font-mono text-slate-300">{a.name}</td>
@@ -264,7 +242,7 @@ export default function DashboardPage() {
               {orch?.last_cycle && (
                 <div className="flex items-center justify-between">
                   <span className="text-slate-400">Last Cycle</span>
-                  <span className="text-slate-300 font-mono text-[10px]">{orch.last_cycle}</span>
+                  <span className="text-slate-300 font-mono text-2xs">{orch.last_cycle}</span>
                 </div>
               )}
             </div>
@@ -312,7 +290,7 @@ export default function DashboardPage() {
             {cycle?.timestamp && (
               <div className="flex justify-between">
                 <span className="text-slate-500">Updated</span>
-                <span className="text-slate-400 font-mono text-[10px]">
+                <span className="text-slate-400 font-mono text-2xs">
                   {new Date(cycle.timestamp).toLocaleTimeString()}
                 </span>
               </div>
