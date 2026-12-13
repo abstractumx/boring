@@ -80,7 +80,7 @@ python3.11 -m pizzaforge.kitchen.main watch
 ```
 
 ### Option B: .env File (Persistent)
-Create `/Users/ss777/Desktop/template-setup/.env`:
+Create `/path/to/boring/.env`:
 ```
 ANTHROPIC_API_KEY=sk-ant-...
 OPENAI_API_KEY=sk-...

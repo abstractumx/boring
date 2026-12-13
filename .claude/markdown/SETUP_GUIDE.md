@@ -19,7 +19,7 @@ export ANTHROPIC_API_KEY="sk-ant-your-key-from-console.anthropic.com"
 
 ### **3. Start Dashboard**
 ```bash
-cd /Users/ss777/Desktop/template-setup
+cd /path/to/boring
 python3 .claude/orchestrator/founder_dashboard_server.py &
 ```
 

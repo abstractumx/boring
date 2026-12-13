@@ -171,7 +171,7 @@ New terms covering decision-making and workload concepts:
 If you need to regenerate the PDF from source:
 
 ```bash
-cd /Users/ss777/Desktop/coding/boring/docs/
+cd /path/to/boring/docs/
 pdflatex -interaction=nonstopmode ARCHITECTURE_BORINGDAO_PIZZAFORGE.tex
 pdflatex -interaction=nonstopmode ARCHITECTURE_BORINGDAO_PIZZAFORGE.tex  # 2nd pass for TOC
 ```

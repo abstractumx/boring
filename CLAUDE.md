@@ -96,7 +96,7 @@ If you're implementing features (smart contracts, backend, etc.):
    the Brainstorming agent will log it to [`.claude/memory/decisions.log`](.claude/memory/decisions.log).
 
 ### If You're the Founder
-You are **founder@example.com**. You have ultimate authority.
+You are **the Founder** (Sebastiano). You have ultimate authority.
 
 **To interact with the org**:
 - **Daily**: Review status from `.claude/orchestrator_reports/daily_<date>.md` at 17:00 UTC.

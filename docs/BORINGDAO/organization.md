@@ -9,7 +9,7 @@
 ```
                               FOUNDER
                         (Ultimate Authority)
-                     founder@example.com
+                         founder@example.com
                  ┌────────────┬───────────┬──────────┬────────────┐
                  │            │           │          │            │
                CEO            CTO        CFO        CISO         COO

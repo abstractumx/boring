@@ -4,7 +4,7 @@ All commands run within the project's `.venv` environment. No external dependenc
 
 ## Setup
 ```bash
-cd /Users/ss777/Desktop/coding/boring
+cd /path/to/boring
 source .venv/bin/activate
 ```
 

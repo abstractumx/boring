@@ -9,7 +9,7 @@ This document guides verification of the complete PizzaForge cycle:
 ## Prerequisites
 
 ```bash
-cd /Users/ss777/Desktop/template-setup
+cd /path/to/boring
 
 # Ensure .env is configured
 cat .env  # Should have ANTHROPIC_API_KEY + OPENAI_API_KEY

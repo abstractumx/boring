@@ -154,7 +154,7 @@ If QA Verifier rejects a pizza:
 
 ```bash
 # Quick test of the notification system
-cd /Users/ss777/Desktop/template-setup
+cd /path/to/boring
 
 # Create a pizza
 chef new test-pizza
