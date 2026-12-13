@@ -1,0 +1,60 @@
+# Decision Log — Append-Only Ledger
+
+All major organizational decisions, including financial decisions, are recorded here.
+Format: ISO8601 timestamp | decision ID | category | decision | rationale | participants | status
+
+---
+
+2025-05-15 | DECISION-001 | INFRASTRUCTURE | Initialize 9-agent organization with CFO oversight | Founder approved AI agent structure with finance division for cost control. | founder | approved
+
+2025-05-15 | DECISION-002 | FINANCE | Set daily token budget to 100K tokens/UTC day | CFO-enforced hard cap to control infrastructure costs. Soft warning at 75%. | founder, cfo | approved
+
+2025-05-15 | DECISION-003 | FINANCE | Cost estimation threshold set to 5K tokens | Any action >5K tokens must get CFO approval before execution (cost consultation protocol). | cfo, founder | approved
+
+2025-05-15 | DECISION-004 | TECH_STACK | Select Solana as primary blockchain | CFO analysis: 0.00025 USD/tx gas vs. Ethereum 2.50 USD/tx. Solana chosen for 99% cost reduction. | cto, cfo, founder | approved
+
+2025-05-15 | DECISION-005 | TECH_STACK | Adopt model tier policy (Opus/Sonnet/Haiku) | Founder approved CFO cost-optimization model: premium models for critical work, economy for routine. Reduces daily spend ~30%. | cfo, founder | approved
+
+2025-05-15 | DECISION-006 | PROCESS | Implement cost-consultation protocol | All agents must request CFO approval before high-cost actions. CFO financial veto over agent decisions (overridable only by Founder). | cfo, orchestrator, founder | approved
+
+2025-05-15 | DECISION-007 | ORG | Establish chain of command | Founder → Orchestrator → {CEO, CTO, CFO}; CFO has financial veto authority. Orchestrator enforces but does not legislate. | founder | approved
+
+2026-05-15 | DECISION-008 | ORG | Add CISO & COO agents to organization | Founder approved restructuring to matrix org: CISO (security veto), COO (operations management). Enables security-first architecture and operational scaling. | founder | approved
+
+2026-05-15 | DECISION-009 | ORG | Add CIO & CRO agents to executive council | Founder approved adding CIO (IT infrastructure strategy, digital transformation) and CRO (enterprise risk management, compliance oversight). CIO sets vision; CISO attests to IT security. CRO oversees risks and compliance. Enables comprehensive governance, risk, and IT strategy. | founder | approved
+
+2026-05-15 | DECISION-010 | ORG | Add 4 specialized sub-agents under CISO | Founder approved creating Security Analyst, Security Architect, Incident Responder, and GRC Specialist reporting to CISO. Enables specialized security expertise: vulnerability assessment, threat modeling, incident response, and compliance coordination. | founder | approved
+
+2026-05-16 | DECISION-011 | ORG | Rebranding to Boring DAO + Collaborative Agent Team Infrastructure | Founder-directed rebranding from "GovToken DAO" to "Boring DAO" across all documentation. Simultaneously implemented: (1) Agent hooks (settings.json + 5 validation scripts); (2) Shared task board with pull-claim model (backlog/, in_progress/, review/, done/); (3) Per-task discussion threads for multi-agent collaboration; (4) AGENT_INDEX.md and AGENT_COORDINATION_SETUP.md for team navigation; (5) Per-agent optimization_cycle.md for performance efficiency. Transforms org from hierarchical command structure to hybrid push-pull collaborative team model. | founder, coo, orchestrator | approved
+
+---
+
+## Key Financial Decisions
+
+**2025-05-15 | DECISION-004**: Blockchain choice (Solana) was driven by CFO cost analysis.
+Expected gas cost savings: ~99.99% vs. Ethereum mainnet.
+
+**2025-05-15 | DECISION-005**: Model tier policy reduces estimated daily token spend from
+120K to 84K tokens/day (30% reduction) by routing routine work to Haiku.
+
+---
+
+Next review: 2025-05-22 (weekly). CFO to provide financial health report.
+
+2026-09-29 | DECISION-012 | STRATEGY | Beta 1 = PizzaForge coding factory + BoringDAO governance loop; Solana DAO protocol deferred to Beta 2 (built using the factory) | As-is review: factory ~80% scaffolded, Solana 0% built and no toolchain. Deliver a working end-to-end loop first. See PJ-TRACK/PROJECT_PLAN_BETA.md | founder | approved
+
+2026-09-29 | DECISION-013 | STRATEGY | Beta 1 audience = Founder only (local dogfood) | Removes multi-user auth, hosting and billing from the critical path. | founder | approved
+
+2026-09-29 | DECISION-014 | GOVERNANCE | Rules-first governance; LLM council only on escalation | 3 LLM reviews per task (~10K tokens) vs a 100K/day cap made governance cost more than the work it governs. Deterministic CFO/CISO/CRO rules; one consolidated LLM call for borderline cases. | founder | approved
+
+2026-09-29 | DECISION-015 | PLANNING | Beta 1 timeline = part-time, 6-8 weeks, milestones M0-M6 | Per PJ-TRACK/PROJECT_PLAN_BETA.md section 4. | founder | approved
+
+2026-09-30 | DECISION-016 | PLANNING | Beta dogfood target = new sandbox repo (pizza-sandbox); this repo baked only in M6 | Isolates early, low-quality bakes from the production codebase. | founder | approved
+
+2026-09-30 | DECISION-017 | TECH_STACK | Keep LangGraph for bake graph + checkpoints; call Anthropic SDK directly inside nodes | Exact usage accounting (G-10) without losing resume/checkpoint support. | founder | approved
+
+2026-09-30 | DECISION-018 | FINANCE | Per-bake hard cap 120K tokens; daily cap expressed in USD (default $10/day) | 100K tokens/day allowed ~1 bake/day; USD is what matters across model mixes. Supersedes DECISION-002 for bakes. | founder | approved
+
+2026-09-30 | DECISION-019 | ORG | No polling daemons; executive agents run on demand as Claude Code subagents | Daemons consumed tokens on heartbeats with no work delivered. Removes 18 background processes from the beta. | founder | approved
+
+2026-10-15 | DECISION-020 | ORG | Add Legal agent (Legal Counsel, `.claude/agents/legal/`): reports to Founder, matrix to CRO; narrow legal hold (license, IP, sanctions, unlicensed regulated activity), Founder-only override; cannot sign/bind; runs on demand (D-019), license check rules-first (D-014, M3) | Org had no owner for licensing/IP, contracts, privacy or crypto regulation; CISO sub-agents and CRO already deferred to a non-existent "Legal team". PizzaForge ships third-party dependencies every bake. | founder | approved

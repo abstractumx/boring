@@ -72,7 +72,8 @@ Thumbs.db
 # Sensitive directories
 .claude/cost_logs/
 .claude/alerts/
-.claude/inbox/
+.claude/inbox/*
+!.claude/inbox/README.md
 pizzaforge/oven_checkpoints/
 
 # Local venv and runtime data (M0, 2026-09-30)
@@ -87,3 +88,6 @@ src/backend/pizzaforge/pizza-archive/
 docs/*.aux
 docs/*.out
 docs/*.toc
+
+# Project docs that the rules above would hide (2026-12-13)
+!.claude/memory/decisions.log
