@@ -144,7 +144,7 @@ export default function SettingsPage() {
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between">
               <span className="text-slate-500">Backend</span>
-              <span className="text-slate-300 font-mono">localhost:8000</span>
+              <span className="text-slate-300 font-mono">localhost:8765</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Frontend</span>

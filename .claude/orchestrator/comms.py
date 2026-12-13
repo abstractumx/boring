@@ -179,7 +179,7 @@ def parse_ts(raw) -> tuple[Optional[datetime], bool]:
         return None, False
     s = raw.strip()
     well_formed = True
-    if s.endswith("Z") and ("+" in s[10:] or s.count("-") > 2 and re.search(r"[+-]\d\d:\d\dZ$", s)):
+    if re.search(r"[+-]\d\d:\d\dZ$", s):
         s, well_formed = s[:-1], False
     if s.endswith("Z"):
         s = s[:-1] + "+00:00"
@@ -221,7 +221,8 @@ def normalize(raw: dict, source: str) -> dict:
     if mtype == "AGENT_RESPONSE" and not raw.get("receiver"):
         receivers = ["founder"]
     else:
-        rec = raw.get("receivers") or raw.get("receiver") or raw.get("to") or raw.get("recipient") or ""
+        rec = (raw.get("receivers") or raw.get("receiver") or raw.get("to") or raw.get("recipient")
+               or raw.get("assignee") or "")
         receivers = [canonical(r) for r in (rec if isinstance(rec, list) else [rec])] if rec else []
     msg_id = raw.get("id")
     reply_to = raw.get("in_reply_to") or raw.get("response_to") or raw.get("source_request")
@@ -331,6 +332,43 @@ def thread_transcript(msgs: List[dict], thread_id: str, limit_chars: int = 6000)
     return text[-limit_chars:]
 
 
+def task_text(task: dict) -> str:
+    """The human text of a task/query, whichever field the writer used (task, query, message, body)."""
+    for key in ("task", "query", "message", "body", "description"):
+        v = task.get(key)
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    return ""
+
+
+_INTENT_GUIDE = {
+    "ask": "Answer the Founder's question directly, from your role's point of view.",
+    "directive": "This is an instruction. Confirm what you will do, by when, and any blocker.",
+    "decision": "The Founder needs a decision. Give a recommendation, the options, and the cost/risk of each.",
+    "escalate": "This is an escalation. State severity, impact, and the immediate action you recommend.",
+    "fyi": "For your information. Acknowledge briefly and flag only what changes your plans.",
+}
+
+
+def chat_context(task: dict) -> str:
+    """Extra prompt block for ACP chat messages: intent, priority, refs and thread history."""
+    if task.get("type") != "FOUNDER_QUERY":
+        return ""
+    intent = task.get("intent") or "ask"
+    parts = [f"\nINTENT: {intent} — {_INTENT_GUIDE.get(intent, '')}",
+             f"PRIORITY: {task.get('priority') or 'normal'}"]
+    if task.get("refs"):
+        parts.append(f"REFERENCES: {json.dumps(task['refs'])}")
+    receivers = task.get("receivers") or [task.get("receiver")]
+    if len(receivers) > 1 or receivers[0] in GROUPS:
+        parts.append(f"AUDIENCE: sent to {', '.join(r for r in receivers if r)}; other agents answer in parallel, "
+                     "so speak only for your own role.")
+    if task.get("thread_transcript"):
+        parts.append("THREAD SO FAR (oldest first):\n" + task["thread_transcript"])
+    parts.append("REPLY FORMAT: plain markdown, lead with the answer, at most ~250 words unless asked for more.\n")
+    return "\n".join(parts)
+
+
 def build_founder_query(text: str, receivers: Iterable[str], intent: str = "ask", priority: str = "normal",
                         thread_id: Optional[str] = None, in_reply_to: Optional[str] = None,
                         refs: Optional[dict] = None) -> dict:
@@ -373,8 +411,10 @@ def flows(msgs: List[dict], limit: int = 400) -> dict:
     edges: Dict[tuple, dict] = {}
     events = []
     for m in msgs:
+        if m["sender"] == "?" or not m["receivers"]:
+            continue  # unroutable: reported by audit(), not drawn
         targets = []
-        for r in m["receivers"] or ["broadcast"]:
+        for r in m["receivers"]:
             targets.extend(expand(r))
         targets = [t for t in targets if t != m["sender"]]
         for t in targets:
@@ -445,6 +485,11 @@ def audit(msgs: List[dict], agents_dir: Path, inbox_readme: Path, validator_hook
         add("high", "envelope", f"{len(no_id)} message(s) without an `id`",
             "Without an id a message can't be threaded, acknowledged or de-duplicated.",
             "Every writer must set `id`; build_founder_query() does.", no_id)
+    unaddressed = [m["source"] for m in msgs if m["sender"] == "?" or not m["receivers"]]
+    if unaddressed:
+        add("high", "envelope", f"{len(unaddressed)} message(s) missing a sender or receiver",
+            "The orchestrator can't tell who asked or who should act, so the message is invisible to routing.",
+            "Always set `sender` and `receiver` (or `receivers`); the validator requires both.", unaddressed)
     bad_ts = [m["source"] for m in msgs if not m["ts_ok"]]
     if bad_ts:
         add("medium", "envelope", f"{len(bad_ts)} message(s) with a malformed or naive timestamp",
@@ -606,7 +651,8 @@ def journal(pizzaforge_dir: Path, msgs: Optional[List[dict]] = None) -> List[dic
                entry.get("reuse_hint") or entry.get("reason", ""),
                quality=entry.get("quality_achieved"), completeness=entry.get("completeness_pct"))
         elif status == "burnt":
-            ev(updated, "burnt", "Burnt", f"lifecycle: {state.get('lifecycle_state', '?')}",
+            ev(updated, "burnt", "Burnt",
+               f"lifecycle: {state['lifecycle_state']}" if state.get("lifecycle_state") else "",
                retries=state.get("retry_count"))
         elif status == "done":
             ev(updated, "baked", "Baked, awaiting verification", "", quality=state.get("quality_score"))

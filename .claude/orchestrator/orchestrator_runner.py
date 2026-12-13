@@ -34,6 +34,7 @@ except ImportError:
     create_task = None
 
 from kitchen.pricing import cost_from_usage
+import comms
 
 # Initialize client (uses ANTHROPIC_API_KEY env var)
 client = Anthropic()
@@ -43,6 +44,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 ORCHESTRATOR_DIR = REPO_ROOT / "orchestrator"
 AGENTS_DIR = REPO_ROOT / "agents"
 INBOX_DIR = REPO_ROOT / "inbox"
+WAR_ROOM_DIR = REPO_ROOT / "war_room"
 LOGS_DIR = REPO_ROOT / "logs"
 COST_LOGS_DIR = REPO_ROOT / "cost_logs"
 
@@ -62,6 +64,9 @@ def log(message: str):
 def load_prompt(agent_name: str) -> Optional[str]:
     """Load agent's system prompt from prompt.md."""
     prompt_file = AGENTS_DIR / agent_name / "prompt.md"
+    if not prompt_file.exists():
+        # Sub-agents live under their lead (ciso/security_analyst, workflow_economist/quality_guardian, ...)
+        prompt_file = next(AGENTS_DIR.glob(f"*/{agent_name}/prompt.md"), prompt_file)
     if prompt_file.exists():
         return prompt_file.read_text()
     return None
@@ -122,8 +127,8 @@ PRIORITY: {task_data.get('priority', 'MEDIUM')}
 DEADLINE: {task_data.get('deadline', 'TBD')}
 
 TASK DESCRIPTION:
-{task_data.get('task', task_data.get('query', 'No description'))}
-
+{comms.task_text(task_data) or 'No description'}
+{comms.chat_context(task_data)}
 YOUR ROLE: Execute this task according to your expertise.
 BUDGET AVAILABLE: 5000 tokens
 OUTPUT: Provide detailed analysis, recommendations, or deliverable.
@@ -200,58 +205,45 @@ def run_orchestrator_cycle(inbox_cycle: bool, ping_cycle: bool, daily_report_cyc
             task_id = task.get("id", "unknown")
 
             if task_type == "FOUNDER_QUERY":
-                # War Room query - invoke specified agent(s)
-                receiver = task.get("receiver", "council")
-                query = task.get("query") or task.get("message") or ""
-
-                if query:
-                    # If receiver is "council", invoke all council members in parallel
-                    if receiver == "council":
-                        council_agents = ["ceo", "cto", "cfo", "ciso", "cro", "coo", "cio", "legal"]
-                        log(f"  🏛️  Broadcasting to council ({len(council_agents)} agents)...")
-
-                        responses = invoke_agents_parallel(
-                            council_agents,
-                            task_type,
-                            task_data=task,
-                            max_workers=len(council_agents)
-                        )
-
-                        # Save consolidated responses to war room
-                        for agent_id, response in responses.items():
-                            if response:
-                                war_room_file = REPO_ROOT / "war_room" / f"response_{agent_id}_{task_id}.json"
-                                war_room_file.parent.mkdir(parents=True, exist_ok=True)
-                                with open(war_room_file, "w") as f:
-                                    json.dump({
-                                        "id": f"resp-{task_id}-{agent_id}",
-                                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                                        "type": "AGENT_RESPONSE",
-                                        "agent": agent_id,
-                                        "response_to": task_id,
-                                        "content": response
-                                    }, f, indent=2)
-                        log(f"  ✅ Council responses saved ({len(responses)} agents responded)")
-
-                    else:
-                        # Single agent response
-                        agent_id = receiver
-                        if agent_id:
-                            response = invoke_agent(agent_id, task_type, task)
-                            if response:
-                                # Save response to war room
-                                war_room_file = REPO_ROOT / "war_room" / f"response_{agent_id}_{task_id}.json"
-                                war_room_file.parent.mkdir(parents=True, exist_ok=True)
-                                with open(war_room_file, "w") as f:
-                                    json.dump({
-                                        "id": f"resp-{task_id}",
-                                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                                        "type": "AGENT_RESPONSE",
-                                        "agent": agent_id,
-                                        "response_to": task_id,
-                                        "content": response
-                                    }, f, indent=2)
-                                log(f"  ✅ War Room response saved")
+                # Comms Center chat (ACP v1): route to agent(s), answer once per agent, keep the thread.
+                if not comms.task_text(task):
+                    continue
+                targets = []
+                for r in task.get("receivers") or [task.get("receiver") or "council"]:
+                    targets.extend(comms.expand(r))
+                pending = [a for a in dict.fromkeys(targets)
+                           if a != "founder" and a not in comms.answered_by(WAR_ROOM_DIR, task_id)]
+                if not pending:
+                    continue  # already answered: never re-bill a query on the next cycle
+                bus = comms.load_messages(INBOX_DIR, WAR_ROOM_DIR)
+                thread_id = task.get("thread_id") or task_id
+                task = {**task, "thread_transcript": comms.thread_transcript(bus, thread_id)}
+                log(f"  💬 FOUNDER_QUERY {task_id} → {', '.join(pending)}")
+                if len(pending) > 1:
+                    responses = invoke_agents_parallel(pending, task_type, task_data=task,
+                                                       max_workers=len(pending))
+                else:
+                    responses = {pending[0]: invoke_agent(pending[0], task_type, task)}
+                for agent_id, response in responses.items():
+                    if not response:
+                        continue
+                    war_room_file = WAR_ROOM_DIR / f"response_{agent_id}_{task_id}.json"
+                    war_room_file.parent.mkdir(parents=True, exist_ok=True)
+                    with open(war_room_file, "w") as f:
+                        json.dump({
+                            "protocol": comms.PROTOCOL,
+                            "id": f"resp-{task_id}-{agent_id}",
+                            "thread_id": thread_id,
+                            "in_reply_to": task_id,
+                            "response_to": task_id,
+                            "timestamp": comms.now_iso(),
+                            "type": "AGENT_RESPONSE",
+                            "agent": agent_id,
+                            "sender": agent_id,
+                            "receiver": "founder",
+                            "content": response,
+                        }, f, indent=2)
+                log(f"  ✅ {sum(1 for r in responses.values() if r)}/{len(pending)} agent(s) answered")
 
             elif task_type == "TASK_REQUEST":
                 # Real work task - route to appropriate agent

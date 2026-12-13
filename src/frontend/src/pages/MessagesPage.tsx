@@ -1,255 +1,61 @@
-import { useState, useCallback, useMemo } from 'react'
+import { useCallback, useState } from 'react'
+import { Globe2, MessagesSquare, BookOpenCheck, ShieldCheck } from 'lucide-react'
 import { usePolling } from '../hooks/usePolling'
-import { fetchMessages, fetchUtil, sendMessage } from '../api/client'
-import { SectionTitle } from '../components/SectionTitle'
-import { Panel } from '../components/Panel'
-import { Send, CheckCircle, AlertCircle } from 'lucide-react'
+import { fetchAudit, fetchFlows, fetchJournal, fetchRoster, fetchThreads } from '../api/client'
+import type { Audit, Flows, PizzaJournal, Roster, Thread } from '../comms/types'
+import Globe from '../comms/Globe'
+import ChatView from '../comms/ChatView'
+import JournalView from '../comms/JournalView'
+import AuditView from '../comms/AuditView'
 
-const MSG_TYPE_COLORS: Record<string, string> = {
-  PIZZA_COMPLETED: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-  COST_ESTIMATE_REQUEST: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
-  COST_APPROVAL: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
-  COST_DENIAL: 'bg-red-500/20 text-red-300 border-red-500/30',
-  ESCALATION: 'bg-red-500/20 text-red-300 border-red-500/30',
-  STATUS_UPDATE: 'bg-slate-500/20 text-slate-300 border-slate-600/30',
-  BUDGET_ALERT: 'bg-red-500/20 text-red-300 border-red-500/30',
-  OVERRIDE: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
-}
+type View = 'globe' | 'chat' | 'journal' | 'audit'
 
-const AGENT_TARGETS = [
-  'all', 'ceo', 'cto', 'cfo', 'ciso', 'coo', 'cio', 'cro', 'legal',
-  'orchestrator', 'dev', 'pm', 'marketing', 'qa',
-]
-
+// Comms Center: one bus, four lenses. Data: /api/comms/* and /api/journal (comms.py).
 export default function MessagesPage() {
-  const [agentFilter, setAgentFilter] = useState<string>('all')
-  const [toAgent, setToAgent] = useState<string>('ceo')
-  const [msgBody, setMsgBody] = useState('')
-  const [sending, setSending] = useState(false)
-  const [sent, setSent] = useState<string | null>(null)
-  const [sendError, setSendError] = useState<string | null>(null)
+  const [view, setView] = useState<View>('globe')
+  const [presetTo, setPresetTo] = useState<string | null>(null)
 
-  const msgsF = useCallback(() => fetchMessages(), [])
-  const utilF = useCallback(() => fetchUtil(), [])
+  const rosterF = useCallback(() => fetchRoster(), [])
+  const threadsF = useCallback(() => fetchThreads(), [])
+  const flowsF = useCallback(() => fetchFlows(), [])
+  const journalF = useCallback(() => fetchJournal(), [])
+  const auditF = useCallback(() => fetchAudit(), [])
 
-  const { data: msgsRaw } = usePolling(msgsF, 5000, [] as any)
-  const { data: utilRaw } = usePolling(utilF, 10000, {} as any)
+  const { data: roster } = usePolling<Roster | null>(rosterF, 60000, null)
+  const { data: threads, refresh: refreshThreads } = usePolling<Thread[]>(threadsF, 4000, [])
+  const { data: flows } = usePolling<Flows | null>(flowsF, 4000, null)
+  const { data: journal } = usePolling<PizzaJournal[]>(journalF, 15000, [])
+  const { data: audit, error: auditErr } = usePolling<Audit | null>(auditF, 30000, null)
 
-  const messages: any[] = useMemo(() => {
-    if (!msgsRaw) return []
-    if (Array.isArray(msgsRaw)) return msgsRaw
-    return Object.values(msgsRaw)
-  }, [msgsRaw])
-
-  // Build agent list from utilization
-  const agentNames: string[] = useMemo(() => {
-    if (!utilRaw || typeof utilRaw !== 'object') return []
-    return Object.keys(utilRaw)
-  }, [utilRaw])
-
-  const allAgents = useMemo(() => {
-    const names = new Set(['all', ...agentNames])
-    messages.forEach(m => {
-      if (m?.sender) names.add(m.sender)
-      if (m?.receiver) names.add(m.receiver)
-    })
-    return Array.from(names).filter(Boolean)
-  }, [agentNames, messages])
-
-  // Filter + sort messages
-  const filteredMessages = useMemo(() => {
-    const sorted = [...messages].sort((a, b) => {
-      const ta = new Date(a?.timestamp ?? 0).getTime()
-      const tb = new Date(b?.timestamp ?? 0).getTime()
-      return tb - ta
-    })
-    if (agentFilter === 'all') return sorted
-    return sorted.filter(m =>
-      m?.sender === agentFilter ||
-      m?.receiver === agentFilter ||
-      m?.from === agentFilter ||
-      m?.to === agentFilter
-    )
-  }, [messages, agentFilter])
-
-  async function handleSend() {
-    if (!msgBody.trim()) return
-    setSending(true)
-    setSent(null)
-    setSendError(null)
-    try {
-      await sendMessage(toAgent, msgBody.trim())
-      setSent(`Message sent to ${toAgent}`)
-      setMsgBody('')
-    } catch (e: any) {
-      setSendError(e?.message ?? 'Failed to send')
-    } finally {
-      setSending(false)
-    }
-  }
+  const awaiting = threads.reduce((n, t) => n + (t.awaiting.length ? 1 : 0), 0)
+  const tabs: { id: View; label: string; Icon: any; badge?: number | string; badgeColor?: string }[] = [
+    { id: 'globe', label: 'Globe', Icon: Globe2, badge: flows?.events.length },
+    { id: 'chat', label: 'Agent Chat', Icon: MessagesSquare, badge: awaiting || undefined, badgeColor: '#ffb020' },
+    { id: 'journal', label: 'Journal', Icon: BookOpenCheck, badge: journal.length || undefined },
+    { id: 'audit', label: 'Audit', Icon: ShieldCheck, badge: audit ? audit.summary.high + audit.summary.medium || undefined : undefined, badgeColor: audit?.summary.high ? '#ff3b3b' : '#ffb020' },
+  ]
 
   return (
-    <div className="flex flex-1 overflow-hidden">
-      {/* LEFT secondary — agent filter */}
-      <aside className="w-[180px] shrink-0 flex flex-col border-r border-slate-800 bg-slate-900/50 overflow-y-auto">
-        <div className="p-2">
-          <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider px-1 mb-1">
-            Filter by Agent
-          </p>
-          <div className="space-y-0.5">
-            {allAgents.map(agent => (
-              <button
-                key={agent}
-                onClick={() => setAgentFilter(agent)}
-                className={`w-full flex items-center justify-between px-2 py-1.5 rounded text-xs transition-colors ${
-                  agentFilter === agent
-                    ? 'bg-indigo-600/30 text-indigo-300'
-                    : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-                }`}
-              >
-                <span className="font-mono">{agent}</span>
-                {agent !== 'all' && (
-                  <span className="text-slate-600 text-[9px]">
-                    {messages.filter(m =>
-                      m?.sender === agent || m?.receiver === agent ||
-                      m?.from === agent || m?.to === agent
-                    ).length}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-      </aside>
-
-      {/* CENTER — message feed */}
-      <main className="flex-1 overflow-y-auto p-4 space-y-3">
-        <div className="flex items-center justify-between mb-1">
-          <SectionTitle>
-            Messages {agentFilter !== 'all' ? `— ${agentFilter}` : ''}
-          </SectionTitle>
-          <span className="text-xs text-slate-600">{filteredMessages.length} messages</span>
-        </div>
-
-        {filteredMessages.length === 0 ? (
-          <div className="text-slate-600 text-sm text-center py-12">No messages</div>
-        ) : (
-          filteredMessages.map((m, i) => {
-            const type = m?.type ?? 'MSG'
-            const typeCls = MSG_TYPE_COLORS[type] ?? 'bg-slate-700/50 text-slate-300 border-slate-600/30'
-            const sender = m?.sender ?? m?.from ?? '?'
-            const receiver = m?.receiver ?? m?.to ?? '?'
-            const ts = m?.timestamp ? new Date(m.timestamp).toLocaleString() : '—'
-            const body = m?.body ?? m?.message ?? m?.content ?? ''
-
-            return (
-              <div
-                key={i}
-                className="bg-slate-900 border border-slate-800 rounded-lg p-3 hover:border-slate-700 transition-colors"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded border ${typeCls}`}>
-                    {type}
-                  </span>
-                  <span className="text-xs text-slate-300 font-medium">{sender}</span>
-                  <span className="text-slate-600 text-xs">→</span>
-                  <span className="text-xs text-slate-400">{receiver}</span>
-                  <span className="ml-auto text-[10px] text-slate-600 font-mono">{ts}</span>
-                </div>
-                <p className="text-xs text-slate-400 leading-relaxed break-words">{body}</p>
-                {m?.status && (
-                  <div className="mt-1.5 text-[9px] text-slate-600">status: {m.status}</div>
-                )}
-              </div>
-            )
-          })
-        )}
-      </main>
-
-      {/* RIGHT — compose panel */}
-      <aside className="w-[280px] shrink-0 overflow-y-auto p-3 space-y-3 border-l border-slate-800">
-        <Panel>
-          <SectionTitle>Compose Message</SectionTitle>
-          <div className="space-y-3">
-            {/* To dropdown */}
-            <div>
-              <label className="text-xs text-slate-500 block mb-1">To Agent</label>
-              <select
-                value={toAgent}
-                onChange={e => setToAgent(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 transition-colors"
-              >
-                {AGENT_TARGETS.map(a => (
-                  <option key={a} value={a}>{a}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Message body */}
-            <div>
-              <label className="text-xs text-slate-500 block mb-1">Message</label>
-              <textarea
-                value={msgBody}
-                onChange={e => setMsgBody(e.target.value)}
-                placeholder="Enter your message..."
-                rows={5}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-md px-2.5 py-1.5 resize-none focus:outline-none focus:border-indigo-500 transition-colors placeholder:text-slate-600"
-              />
-            </div>
-
-            {/* Send button */}
-            <button
-              onClick={handleSend}
-              disabled={sending || !msgBody.trim()}
-              className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/40 disabled:cursor-not-allowed text-white text-xs font-medium py-2 rounded-md transition-colors"
-            >
-              <Send size={12} />
-              {sending ? 'Sending...' : 'Send Message'}
-            </button>
-
-            {/* Confirmation / Error */}
-            {sent && (
-              <div className="flex items-center gap-2 text-xs text-emerald-400">
-                <CheckCircle size={13} />
-                {sent}
-              </div>
-            )}
-            {sendError && (
-              <div className="flex items-center gap-2 text-xs text-red-400">
-                <AlertCircle size={13} />
-                {sendError}
-              </div>
-            )}
-          </div>
-        </Panel>
-
-        {/* Message stats */}
-        <Panel>
-          <SectionTitle>Stats</SectionTitle>
-          <div className="space-y-1.5 text-xs">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Total Messages</span>
-              <span className="text-slate-300">{messages.length}</span>
-            </div>
-            {(() => {
-              const typeCounts: Record<string, number> = {}
-              messages.forEach(m => {
-                const t = m?.type ?? 'UNKNOWN'
-                typeCounts[t] = (typeCounts[t] ?? 0) + 1
-              })
-              return Object.entries(typeCounts)
-                .sort(([, a], [, b]) => b - a)
-                .slice(0, 5)
-                .map(([type, count]) => (
-                  <div key={type} className="flex justify-between">
-                    <span className="text-slate-600 truncate">{type}</span>
-                    <span className="text-slate-400">{count}</span>
-                  </div>
-                ))
-            })()}
-          </div>
-        </Panel>
-      </aside>
+    <div className="flex flex-col flex-1 overflow-hidden">
+      <nav className="shrink-0 flex items-center gap-1 px-3 h-10 border-b border-slate-800 bg-slate-900/70">
+        <span className="hud-title text-[11px] text-indigo-400 mr-3">Comms Center</span>
+        {tabs.map(t => (
+          <button key={t.id} onClick={() => setView(t.id)}
+            className={`relative flex items-center gap-1.5 px-3 h-full text-xs transition-colors ${view === t.id ? 'text-indigo-300' : 'text-slate-500 hover:text-slate-200'}`}>
+            <t.Icon size={13} />{t.label}
+            {t.badge != null && <span className="font-mono text-[9px] px-1 rounded-sm" style={{ color: t.badgeColor ?? '#8aa4b8', background: `${t.badgeColor ?? '#8aa4b8'}1f` }}>{t.badge}</span>}
+            {view === t.id && <span className="absolute bottom-0 left-2 right-2 h-px bg-indigo-400 shadow-[0_0_6px_#38e1ff]" />}
+          </button>
+        ))}
+        <span className="ml-auto text-[10px] font-mono text-slate-600">
+          {roster ? `${roster.agents.length} agents · ${Object.keys(roster.teams).length} teams` : 'connecting…'}
+          {auditErr && <span className="text-red-400 ml-2">API offline</span>}
+        </span>
+      </nav>
+      {view === 'globe' && <Globe roster={roster} flows={flows} onChat={a => { setPresetTo(a); setView('chat') }} />}
+      {view === 'chat' && <ChatView roster={roster} threads={threads} pizzas={journal} presetTo={presetTo} onSent={refreshThreads} />}
+      {view === 'journal' && <JournalView pizzas={journal} />}
+      {view === 'audit' && <AuditView audit={audit} />}
     </div>
   )
 }

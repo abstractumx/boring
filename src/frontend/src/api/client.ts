@@ -15,3 +15,14 @@ export const fetchAgents = () => api.get('/api/agents').then(r => r.data)
 export const fetchGovernance = () => api.get('/api/governance').then(r => r.data)
 export const sendMessage = (receiver: string, body: string) =>
   api.post('/api/messages', { receiver, body }).then(r => r.data)
+
+// Comms Center (ACP v1)
+export const fetchRoster = () => api.get('/api/comms/roster').then(r => r.data)
+export const fetchThreads = () => api.get('/api/comms/threads').then(r => r.data)
+export const fetchFlows = () => api.get('/api/comms/flows').then(r => r.data)
+export const fetchAudit = () => api.get('/api/comms/audit').then(r => r.data)
+export const fetchJournal = () => api.get('/api/journal').then(r => r.data)
+export const sendChat = (msg: {
+  text: string; receivers: string[]; intent: string; priority: string
+  thread_id?: string; in_reply_to?: string; refs?: Record<string, string>
+}) => api.post('/api/comms/send', msg).then(r => r.data)

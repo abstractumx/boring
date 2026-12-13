@@ -132,7 +132,7 @@ export default function App() {
           {offline && !offlineDismissed && tab !== 'bake' && (
             <div className="shrink-0 border-b border-red-500/40 bg-red-500/5">
               <div className="flex items-center justify-between px-4 py-1 font-mono text-[11px]">
-                <span className="text-red-400 animate-pulse">▲ UPLINK LOST · backend :8000 unreachable</span>
+                <span className="text-red-400 animate-pulse">▲ UPLINK LOST · backend :8765 unreachable</span>
                 <span className="text-slate-500">simulating a bake while we wait — tap to jump</span>
                 <button onClick={() => setOfflineDismissed(true)} className="text-slate-500 hover:text-slate-200" aria-label="Dismiss"><X size={13} /></button>
               </div>

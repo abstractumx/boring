@@ -5,6 +5,7 @@ Real-time governance & execution dashboard for Boring DAO + PizzaForge.
 """
 
 import json
+import os
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Dict, List
@@ -15,6 +16,8 @@ try:
 except ImportError:
     print("⚠️  Flask not installed. Install with: pip install flask flask-cors")
     exit(1)
+
+import comms
 
 app = Flask(__name__)
 CORS(app)
@@ -27,6 +30,8 @@ COST_LOGS_DIR  = BASE_DIR / "cost_logs"
 WORKFLOW_DIR   = BASE_DIR / "workflow_state"
 MEMORY_DIR     = BASE_DIR / "memory"
 TASKS_DIR      = BASE_DIR / "tasks"
+WAR_ROOM_DIR   = BASE_DIR / "war_room"
+AGENTS_DIR     = BASE_DIR / "agents"
 PIZZAFORGE_DIR = BASE_DIR.parent / "src" / "backend" / "pizzaforge"
 PIZZASLICE_DIR = PIZZAFORGE_DIR / "pizzaslice"
 
@@ -250,21 +255,86 @@ def api_cost_logs():
     return jsonify(logs)
 
 
+def _bus():
+    return comms.load_messages(INBOX_DIR, WAR_ROOM_DIR)
+
+
+def _write_founder_query(env: dict) -> str:
+    INBOX_DIR.mkdir(parents=True, exist_ok=True)
+    out = INBOX_DIR / comms.founder_query_filename(env)
+    tmp = out.with_suffix(".tmp")
+    tmp.write_text(json.dumps(env, indent=2))
+    tmp.rename(out)  # atomic: the orchestrator never sees a half-written file
+    return out.name
+
+
 @app.route("/api/messages", methods=["POST"])
 def api_post_message():
-    body   = request.get_json(force=True) or {}
-    agent  = body.get("receiver", "orchestrator")
-    text   = body.get("body", "")
+    """Legacy compose box: kept, but now writes a valid ACP envelope."""
+    body = request.get_json(force=True) or {}
+    text = (body.get("body") or "").strip()
     if not text:
         return jsonify({"error": "body required"}), 400
-    ts = datetime.now(timezone.utc).isoformat()
-    payload = {"type": "FOUNDER_QUERY", "sender": "founder",
-               "receiver": agent, "body": text, "timestamp": ts}
-    INBOX_DIR.mkdir(parents=True, exist_ok=True)
-    out = INBOX_DIR / f"{ts.replace(':','-')}_founder_query_{agent}.json"
-    with open(out, "w") as f:
-        json.dump(payload, f, indent=2)
-    return jsonify({"ok": True, "file": out.name})
+    try:
+        env = comms.build_founder_query(text, [body.get("receiver", "orchestrator")])
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify({"ok": True, "file": _write_founder_query(env), "id": env["id"]})
+
+
+# ── Comms Center (ACP v1) ─────────────────────────────────────────────────────
+
+@app.route("/api/comms/roster", methods=["GET"])
+def api_comms_roster():
+    return jsonify({"teams": comms.TEAMS, "agents": comms.roster(AGENTS_DIR),
+                    "groups": comms.GROUPS, "intents": comms.INTENTS,
+                    "priorities": comms.PRIORITIES, "families": comms.FAMILIES})
+
+
+@app.route("/api/comms/messages", methods=["GET"])
+def api_comms_messages():
+    limit = request.args.get("limit", 200, type=int)
+    return jsonify([comms.public(m) for m in _bus()[-limit:]])
+
+
+@app.route("/api/comms/threads", methods=["GET"])
+def api_comms_threads():
+    return jsonify(comms.threads(_bus()))
+
+
+@app.route("/api/comms/flows", methods=["GET"])
+def api_comms_flows():
+    return jsonify(comms.flows(_bus()))
+
+
+@app.route("/api/comms/audit", methods=["GET"])
+def api_comms_audit():
+    return jsonify(comms.audit(_bus(), AGENTS_DIR, INBOX_DIR / "README.md",
+                               BASE_DIR / "hooks" / "validate_inbox_message.sh"))
+
+
+@app.route("/api/comms/send", methods=["POST"])
+def api_comms_send():
+    body = request.get_json(force=True) or {}
+    text = (body.get("text") or "").strip()
+    if not text:
+        return jsonify({"error": "text required"}), 400
+    if len(text) > 8000:
+        return jsonify({"error": "text too long (max 8000 chars)"}), 400
+    try:
+        env = comms.build_founder_query(
+            text, body.get("receivers") or ["council"],
+            intent=body.get("intent", "ask"), priority=body.get("priority", "normal"),
+            thread_id=body.get("thread_id"), in_reply_to=body.get("in_reply_to"),
+            refs=body.get("refs") or {})
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify({"ok": True, "file": _write_founder_query(env), "envelope": env})
+
+
+@app.route("/api/journal", methods=["GET"])
+def api_journal():
+    return jsonify(comms.journal(PIZZAFORGE_DIR, _bus()))
 
 @app.route("/")
 def index():
@@ -584,4 +654,5 @@ DASHBOARD_HTML = """
 """
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=8000, debug=False)
+    # 8765, not 8000: another local project uses 8000. Vite reads the same variable for its proxy.
+    app.run(host="127.0.0.1", port=int(os.getenv("BORING_API_PORT", "8765")), debug=False)

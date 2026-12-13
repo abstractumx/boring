@@ -411,7 +411,7 @@ function ForgeWiring({ slices }: { slices: string[] }) {
       {/* shared substrate */}
       <rect x={16} y={620} width={1168} height={64} fill="#0a1119" stroke="#1e3247" />
       <text x={26} y={636} fill="#5f7d96" fontSize="8.5" fontWeight="700" fontFamily="JetBrains Mono" letterSpacing="1.5">SHARED SUBSTRATE</text>
-      {['cost_logs/', 'alerts/', 'status/', 'memory/decisions.log', 'boringdao.db', 'pizza-archive/', 'checkpoints/', 'Flask :8000 → THIS CONSOLE'].map((s, i) => (
+      {['cost_logs/', 'alerts/', 'status/', 'memory/decisions.log', 'boringdao.db', 'pizza-archive/', 'checkpoints/', 'Flask :8765 → THIS CONSOLE'].map((s, i) => (
         <g key={s} transform={`translate(${26 + i * 144},${646})`}>
           <rect width={136} height={26} fill="#08101a" stroke={i === 7 ? '#38e1ff' : '#1e3247'} />
           <text x={68} y={17} textAnchor="middle" fill={i === 7 ? '#38e1ff' : '#8aa4b8'} fontSize="8.5" fontFamily="JetBrains Mono">{s}</text>
