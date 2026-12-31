@@ -2,43 +2,116 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Aurea tokens: Ink & Brass. RGB triplets so Tailwind can apply alpha (see tailwind.config.ts). */
+:root {
+  color-scheme: dark;
+  --canvas: 12 14 18;
+  --surface: 19 22 27;
+  --surface-2: 25 29 36;
+  --surface-3: 32 37 45;
+  --line: 37 42 51;
+  --line-strong: 53 59 70;
+  --ink: 237 234 228;
+  --ink-2: 168 173 183;
+  --ink-3: 127 133 144;
+  --brass: 201 168 106;
+  --brass-hi: 224 195 137;
+  --brass-lo: 143 115 63;
+  --good: 10 172 35;
+  --good-ink: 83 197 86;
+  --warn: 241 138 89;
+  --bad: 220 60 61;
+  --bad-ink: 235 98 99;
+  /* neutral steps used only by the slate alias */
+  --n-50: 246 244 239;
+  --n-200: 217 216 212;
+  --n-300: 195 198 204;
+  --n-500: 141 147 158;
+
+  --font-sans: 'Ubuntu Sans', Ubuntu, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Ubuntu Sans Mono', 'Ubuntu Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: #0a0a09;
-  color: #f4f3f1;
-  font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  background: rgb(var(--canvas));
+  color: rgb(var(--ink));
+  font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 22px;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
-pre, code { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+pre, code { font-family: var(--font-mono); }
 table, .tabular-nums { font-variant-numeric: tabular-nums; }
-::selection { background: #977a22; color: #000; }
+::selection { background: rgb(var(--brass) / 0.35); color: rgb(var(--ink)); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #0a0a09; }
-::-webkit-scrollbar-thumb { background: #3b3834; }
-::-webkit-scrollbar-thumb:hover { background: #75601c; }
-:focus-visible { outline: 2px solid #d4af37; outline-offset: 1px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(var(--line-strong)); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--ink-3)); }
+:focus-visible { outline: 2px solid rgb(var(--brass)); outline-offset: 2px; border-radius: 3px; }
 
 @layer components {
-  /* Workspace background: plain black, no grid */
-  .hud-grid { background-color: #0a0a09; }
-  /* Panel: flat surface, hairline border */
-  .hud-panel {
-    position: relative;
-    background: #121110;
-    border: 1px solid #2a2724;
+  /* Card: the one box. Hairline, 8px radius, 21px inside. */
+  .card {
+    background: rgb(var(--surface));
+    border: 1px solid rgb(var(--line));
+    border-radius: 8px;
   }
-  /* Section / label type: condensed caps, modest tracking */
-  .hud-title {
-    font-family: 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif;
+  /* Eyebrow: the small label above a block. */
+  .eyebrow {
+    font-size: 12px;
+    line-height: 16px;
     font-weight: 600;
+    font-stretch: 87%;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    color: rgb(var(--ink-3));
   }
-  /* Kept as no-ops so older markup stays valid */
+  /* Display: Ubuntu Sans at its condensed width, in tracked capitals. Titles and names only. */
+  .display {
+    font-weight: 600;
+    font-stretch: 80%;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 34px; padding: 0 13px; border-radius: 5px;
+    font-size: 13px; font-weight: 500; line-height: 1;
+    border: 1px solid rgb(var(--line-strong)); color: rgb(var(--ink));
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+  }
+  .btn:hover { background: rgb(var(--surface-2)); border-color: rgb(var(--ink-3)); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: rgb(var(--brass)); border-color: rgb(var(--brass)); color: rgb(var(--canvas)); font-weight: 600; }
+  .btn-primary:hover { background: rgb(var(--brass-hi)); border-color: rgb(var(--brass-hi)); }
+  .btn-primary:disabled { background: rgb(var(--surface-3)); border-color: rgb(var(--line)); color: rgb(var(--ink-3)); opacity: 1; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 21px; padding: 0 8px; border-radius: 9999px;
+    font-size: 12px; line-height: 1; white-space: nowrap;
+    border: 1px solid rgb(var(--line-strong)); color: rgb(var(--ink-2));
+  }
+  .field {
+    background: rgb(var(--canvas)); border: 1px solid rgb(var(--line-strong)); border-radius: 5px;
+    color: rgb(var(--ink)); font-size: 14px; line-height: 22px; outline: none;
+    transition: border-color 120ms;
+  }
+  .field::placeholder { color: rgb(var(--ink-3)); }
+  .field:focus { border-color: rgb(var(--brass)); }
+
+  /* Names kept from the previous theme so older pages render in Aurea without edits. */
+  .hud-grid { background-color: rgb(var(--canvas)); }
+  .hud-panel { position: relative; background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); border-radius: 8px; }
+  .hud-title { font-family: var(--font-sans); font-weight: 600; font-stretch: 87%; text-transform: uppercase; letter-spacing: 0.08em; }
   .hud-glow { text-shadow: none; }
   .hud-scanlines { display: none; }
-  .hud-hazard { background: #fb923c; }
+  .hud-hazard { background: rgb(var(--warn)); }
+}
+
+@keyframes aurea-orbit { to { stroke-dashoffset: -26; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

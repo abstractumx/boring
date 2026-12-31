@@ -269,7 +269,7 @@ export default function UsagePage() {
         <Panel>
           <SectionTitle>Cache Tokens</SectionTitle>
           <div className="flex flex-col items-center py-2">
-            <p className="text-3xl font-bold text-indigo-400">99.8%</p>
+            <p className="text-2xl font-semibold text-ink tabular-nums">99.8%</p>
             <p className="text-xs text-slate-500 mt-1">Cache Hit Rate</p>
           </div>
         </Panel>
@@ -310,7 +310,7 @@ export default function UsagePage() {
         <Panel>
           <SectionTitle>Code Velocity</SectionTitle>
           <div className="flex flex-col items-center py-2">
-            <p className="text-2xl font-bold text-emerald-400">{codeVelocity}</p>
+            <p className="text-xl font-semibold text-ink tabular-nums">{codeVelocity}</p>
             <p className="text-xs text-slate-500 mt-1">Files changed / elapsed second</p>
           </div>
         </Panel>
