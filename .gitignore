@@ -91,3 +91,7 @@ docs/*.toc
 
 # Project docs that the rules above would hide (2026-12-13)
 !.claude/memory/decisions.log
+
+# Codex CLI files kept on disk only: AGENTS.md is a local copy of CLAUDE.md (2026-12-31)
+.codex/
+AGENTS.md

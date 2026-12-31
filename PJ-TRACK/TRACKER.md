@@ -3,11 +3,11 @@
 > Living file. Update at every **START** and **STOP** (routine in [README.md](README.md)).
 > Plan and rationale: [PROJECT_PLAN_BETA.md](PROJECT_PLAN_BETA.md) · Decisions: [`decisions.log`](../.claude/memory/decisions.log)
 
-**Last updated:** 2026-12-13 · **Current milestone:** M0 Stabilize (code done, 2 Founder actions left) · **Beta 1 target:** ~2026-11-25 (8 weeks, part-time)
+**Last updated:** 2026-12-31 · **Current milestone:** Beta 1 plan, Phase 1 (the table really answers) · **Beta 1:** scope cut on 2026-12-31 (D-028) to **one complete turn on one feature**; the 2026-11-25 target was missed
 
 ```
 Overall  [██░░░░░░░░░░░░░░░░░░]  ~12%
-M0 Stabilize        [██████████████████░░]  90%   week 1
+M0 Stabilize        [████████████████████] 100%   week 1
 M1 One protocol     [░░░░░░░░░░░░░░░░░░░░]   0%   week 2
 M2 Real bake engine [░░░░░░░░░░░░░░░░░░░░]   0%   weeks 3–4  ← critical path
 M3 Rules governance [░░░░░░░░░░░░░░░░░░░░]   0%   weeks 4–5
@@ -20,7 +20,18 @@ M6 Dogfood beta     [░░░░░░░░░░░░░░░░░░░�
 
 ## 1. 🔴 WIP now: exactly where we stopped
 
-**Session 2026-12-13 (run + chat E2E + GitHub) stopped here:**
+**Session 2026-12-31 (console redesign + impact assessment) stopped here:**
+- **Console redesigned** (D-022 "Aurea"): golden-ratio layout, Ink & Brass palette, Ubuntu Sans. Five sections with tabs: Overview · Round Table · Forge · Operations · System. Code: `src/frontend/src/{ui,table,system}/`, `pages/OverviewPage.tsx`, `App.tsx`. Removed `Globe`, `ChatView`, `MessagesPage`, `DashboardPage`, `ArchitecturePage`.
+- **Round Table** (D-021): the Founder writes to the Orchestrator DAO or to the C-level table and reads only table talk. Enforced in `comms.py` (`at_table`, `table_receivers`, `round_table`, `seat`, `ops_feed`) and the API (`/api/table*`; send endpoints answer 400 below the C-level; `GET /api/messages` scoped). Per-seat drill-down under Round Table → Executives.
+- **Two orchestrators** (D-023): "Orchestrator DAO" (`orchestrator`) and "Orchestrator Forge" (`maestro`). Named in roster and console only; **the code still crosses the boundary six other ways (G-63)**.
+- **Command Web** is a 3D sphere (`system/WebSphere.tsx`, model in `system/web.ts`) with seven step-by-step flows; **DAO ⇄ Forge** shows the rule against what is built, message by message.
+- Verified: 61 tests, `tsc`, `vite build`, 17 views at 1440×900 and 1280×800 with no console errors, two sends from the console (test files removed). No real orchestrator cycle was run.
+- **Impact assessment and question plan written**: [IMPACT_ASSESSMENT.md](IMPACT_ASSESSMENT.md). No defect from it has been fixed yet.
+- **The Founder answered the question plan** (16 answers, D-024…D-028) and approved the plan below. Bake Sim removed; `.codex/` and `AGENTS.md` ignored in git.
+- **Next concrete step:** Phase 1, starting with `orchestrator_runner.py` (G-59, scoped cycle) and a new `inbox.py` (lifecycle, G-60).
+- Running: API on :8765, Vite on :5173 (restart Vite after editing `tailwind.config.ts`: it keeps the old theme).
+
+**Earlier (2026-12-13, run + chat E2E + GitHub):**
 - App runs: API `founder_dashboard_server.py` on **:8765** (`BORING_API_PORT`), Vite on **:5173** (proxies `/api`). All tabs load, UPLINK NOMINAL.
 - **Agent Chat verified end to end with a stubbed LLM** (UI → `/api/comms/send` → inbox → real `run_orchestrator_cycle` FOUNDER_QUERY branch → war_room → `/api/comms/threads` → UI on the 4 s poll). Two turns in one thread; turn 2 context carries the thread transcript; an answered query is not re-billed. Test messages removed afterwards.
 - Not yet verified with the **real** API: a full cycle would re-bill 11 `TASK_REQUEST`s (G-60), and the polling step crashes on `log_cost` (G-59).
@@ -36,9 +47,11 @@ M6 Dogfood beta     [░░░░░░░░░░░░░░░░░░░�
 
 ## 2. ⏭ Next up (max 3)
 
-1. **Fix G-59** (`log_cost` call in the polling step) and **G-60** (`TASK_REQUEST`/governance re-run every cycle) before any real orchestrator cycle. G-60 is solved by the M1 inbox lifecycle `new/ → processing/ → done/` with atomic rename.
-2. **Live chat check**: one real cycle restricted to a single test FOUNDER_QUERY (1 Opus call), then confirm the reply in Agent Chat.
-3. **M1**: merge the two bridges into one module, and define the 9 message types as Pydantic models.
+Beta 1 plan (D-028), six phases: **0** order · **1** the table really answers · **2** the table discusses and decides · **3** one channel DAO ⇄ Forge · **4** a real, measured bake · **5** delivery (accept / reject) · **6** close-out (CLAUDE.md, runbook).
+
+1. **Phase 1**: fix G-59; inbox lifecycle `inbox/ → processing/ → done/` and archive of the legacy messages (G-60, G-19); cycle scoped to the message just sent, started by the API on send (D-024); Sonnet for every seat, model IDs from `config.yaml`; spend guard on the ledger; live status instead of the May state files; `make up`. Then the live test, capped at 1 USD (D-026).
+2. **Phase 2**: "Discuss" second round, Orchestrator DAO synthesis and proposal, verdict lines for veto holders, Founder decision (D-025).
+3. **Phase 3**: single bridge module where only `orchestrator` and `maestro` cross the boundary (D-027, G-63…G-67).
 
 ---
 
@@ -47,15 +60,19 @@ M6 Dogfood beta     [░░░░░░░░░░░░░░░░░░░�
 | # | Action | Why | Status |
 |---|--------|-----|--------|
 | F-1 | Approve committing (Claude never commits without an explicit OK) | Freeze M0 as a checkpoint | ✅ 12-13 (Founder asked to publish to GitHub) |
-| F-2 | Unload and delete the stale launch agents: `launchctl unload ~/Library/LaunchAgents/com.{boringdao.orchestrator,pizzaforge.chef}.plist && rm ~/Library/LaunchAgents/com.{boringdao.orchestrator,pizzaforge.chef}.plist` | They point to `~/Desktop/template-setup`. **They are loaded** (checked 12-13): the orchestrator one fails every 300 s because its script is gone. M5 replaces them with `make up`. | ⏳ open |
+| F-2 | Unload and delete the stale launch agents: `launchctl unload ~/Library/LaunchAgents/com.{boringdao.orchestrator,pizzaforge.chef}.plist && rm ~/Library/LaunchAgents/com.{boringdao.orchestrator,pizzaforge.chef}.plist` | They point to `~/Desktop/template-setup`. **They are loaded** (checked 12-13): the orchestrator one fails every 300 s because its script is gone. M5 replaces them with `make up`. | ✅ 12-31 (unloaded and deleted by Claude on the Founder's OK) |
 | F-3 | Optional: `rmdir ~/.claude/inbox ~/.claude/alerts` | Empty folders the old PizzaForge created in your **global** Claude config dir (G-08) | ⏳ open |
 | F-4 | Optional: delete the old py3.9 venv backup in the session scratchpad | Kept only as a safety net | ⏳ open |
+| F-5 | Answer the questions in [IMPACT_ASSESSMENT.md §3.2](IMPACT_ASSESSMENT.md) | They decide who starts a cycle, how the table decides, and how strict the two-orchestrator rule is | ✅ 12-31 (D-024…D-028) |
+| F-6 | Approve committing the 12-31 work (console, D-021…D-023, assessment) | Nothing since 12-13 was committed | ✅ 12-31 (commit and push approved for this work; later phases ask again) |
+| F-7 | Start the stack yourself with `make up` for the live test | Only your shell exports `.env`; Claude never reads it (D-026) | ⏳ waits for Phase 1 |
+| F-8 | Approve a budget for the first real bake | Not authorized yet; an estimate comes after the dry runs (Phase 4) | ⏳ waits for Phase 4 |
 
 ---
 
 ## 4. Milestones checklist
 
-### M0: Stabilize (week 1): 90%
+### M0: Stabilize (week 1): 100%
 - [x] Python 3.11 venv (`/opt/homebrew/bin/python3.11`); stopped tracking `.venv/` and `src/data/boringdao.db`; `.gitignore` updated
 - [x] One root `pyproject.toml` (`pip install -e '.[dev]'`); imports `src.backend.pizzaforge.kitchen.*` → `kitchen.*`, `bridge.*`; `chef` entry point works from any cwd
 - [x] `kitchen/paths.py`: repo root via `$BORING_ROOT` or auto-detect. Fixed `bridge.py`, `maestro_budget_negotiation.py`, `DAOBridge`, `chef health/decide/standup/cancel/dashboard`, the archive/report paths, and the SQLite path
@@ -69,8 +86,8 @@ M6 Dogfood beta     [░░░░░░░░░░░░░░░░░░░�
 - [x] Phase 4 optimizers frozen (the `recipe.phase4_optimization` flag defaults to off)
 - [x] Claude Code hooks re-pointed to `$CLAUDE_PROJECT_DIR`; cost-log hook approves the current models
 - [x] `tests/` with `FakeRouter` and an autouse fixture that isolates inbox/alerts; 27 tests (pricing, paths, router, maestro, CLI, orchestrator cost log, budget negotiation)
-- [ ] Commit (F-1)
-- [ ] Stale launch agents removed (F-2)
+- [x] Commit (F-1, 12-13)
+- [x] Stale launch agents removed (F-2, 12-31)
 
 ### M1: One protocol, one bridge (week 2): 0%
 - [ ] Merge `src/backend/bridge/bridge.py` and `kitchen/dao_bridge/bridge.py` into one module
@@ -105,6 +122,7 @@ M6 Dogfood beta     [░░░░░░░░░░░░░░░░░░░�
 - [ ] Live data only; cost panel; code-split the bundle
 - [x] (2026-10-15, out of plan, Founder request) Military HUD redesign of the React console + new **Architecture** page (agent web around the orchestrator, DAO ⇄ Forge wiring) and **Bake Sim** page (dino-style run through `bake_graph.py`; also shown when the uplink is lost). Uncommitted.
 - [x] (2026-10-15, Founder request) **Comms Center**: Globe / Agent Chat (ACP v1) / Journal / Audit on live `/api/comms/*` + `/api/journal` data. Uncommitted.
+- [x] (2026-12-31, Founder request) **Aurea redesign** (D-022), **Round Table** scoped to the Orchestrator DAO + C-level with a per-seat drill-down (D-021), **Command Web** as a 3D sphere with flows, **DAO ⇄ Forge** rule-vs-built view (D-023). Replaces the HUD theme, Globe, Agent Chat and Architecture page. Uncommitted.
 
 ### M5: Hardening (week 7): 0%
 - [ ] E2E pytest (golden path + reject/cancel/budget/escalation); crash-and-resume test
@@ -160,7 +178,7 @@ Full descriptions of G-01…G-52 are in [PROJECT_PLAN_BETA.md §2](PROJECT_PLAN_
 | G-35 | Unrealistic daily cap | P1 | ✅ D-018 | M0 |
 | G-40 | Three dashboards | P1 | 🔲 open | M4 |
 | G-41 | No approve/deliver actions in the UI | P0 | 🔲 open | M4 |
-| G-42 | Mock/stale endpoints | P1 | 🔲 open | M4 |
+| G-42 | Mock/stale endpoints. 12-31: `/api/governance` and `/api/pizzaforge` return constants; header and Overview read state files last written in May; `UsagePage.tsx` hard-codes "Cache hit rate 99.8%" | P1 | 🔲 open | M4 |
 | G-50 | 18 daemons | P1 | ✅ D-019 (not started; code kept) | M0 |
 | G-53 | Founder chat text never reached agents (`body`/`message` vs `task`/`query`): every War Room reply answered "No description" | P0 | ✅ fixed 10-15 (`comms.task_text`) | M1 |
 | G-54 | `FOUNDER_QUERY` re-invoked every orchestrator cycle (no processed state) → repeated council spend | P0 | ✅ fixed 10-15 (idempotent per agent via war_room) | M1 |
@@ -170,9 +188,17 @@ Full descriptions of G-01…G-52 are in [PROJECT_PLAN_BETA.md §2](PROJECT_PLAN_
 | G-58 | No `COMMUNICATION.md` for developers, marketing, orchestrator, pm, qa, qa_verifier, workflow_economist; `founder_interface/` folder missing | P2 | 🟡 cto filled 10-15; rest open | M1 |
 | G-59 | `orchestrator_runner.py:354`: polling step calls `log_cost(tokens=…)` without `usage` → `TypeError` after the paid Haiku call; every cycle returns False and the poll cost is never logged | P0 | 🔲 open (found 12-13) | M1 |
 | G-60 | `TASK_REQUEST` and governance messages have no processed state: each cycle re-runs all 11 inbox `TASK_REQUEST`s (1 Opus + 3 Sonnet council each ≈ 44 calls) | P0 | 🔲 open (found 12-13; same class as G-54) | M1 |
-| G-61 | Repo moved `~/Desktop/coding/boring` → `~/Developer/coding/boring`; venv editable install and script shebangs still pointed at the old path → `import kitchen` failed | P1 | ✅ fixed 12-13 (`python -m pip install --no-deps --no-build-isolation -e .`); `.venv/bin/pip` shebang still old, use `python -m pip` | M0 |
+| G-61 | Repo moved `~/Desktop/coding/boring` → `~/Developer/coding/boring`; venv editable install and script shebangs still pointed at the old path → `import kitchen` failed | P1 | ✅ fixed 12-13 (`python -m pip install --no-deps --no-build-isolation -e .`); `.venv/bin/pip` shebang still old, use `python -m pip`. Happened again 12-31 after the move to `~/Developer/boring`; same fix | M0 |
 | G-62 | PizzaForge dev loops run **sequentially** in one worktree (`bake_graph._dev_loop`); "max 4 parallel turtles" in `spawn_devs_node` is only name assignment. Real parallelism needs one worktree per slice, bounded by `machine.limits()["dev_loops_now"]` | P1 | 🔲 open (found 12-13) | M2 |
-| G-07, G-51, G-52 | Docs sprawl, empty task board, essay-only council output | P2 | 🔲 open | M5 |
+| G-63 | D-023 is not in the code: 6 of 7 message types cross the DAO/Forge boundary without going orchestrator to orchestrator (`PIZZA_REQUEST` ceo/cto → maestro; `PIZZA_CANCELLED` cfo/ciso/cro → maestro; `PIZZA_ALERT` maestro → cfo; `PIZZA_COMPLETED` maestro → qa_verifier; `COST_ESTIMATE_REQUEST` pizzaforge → cfo; verify/reject consumed by file name). Only `PIZZA_STATUS` complies | P0 | 🔲 open (found 12-31) | M1 |
+| G-64 | Nothing starts a cycle (D-019), and `dispatch_to_maestro.py` plus the three `*_enforcement.py` are called only from `scheduler.sh:58-63`, never from `orchestrator_runner.py`: a manual cycle neither hands work to PizzaForge nor applies a veto | P0 | 🔲 open (found 12-31) | M1 |
+| G-65 | `PIZZA_COMPLETED` has two writers with different names: `bridge/bridge.py:112-113` (maestro → `qa_verifier`) and `kitchen/main.py:71-72` (pizzaforge → `qa-verifier`) | P1 | 🔲 open (found 12-31) | M1 |
+| G-66 | PizzaForge takes orders outside the channel: `chef cancel` writes `PIZZA_CANCELLED` signed `cancelled_by: founder` with no receiver (`kitchen/main.py:811-820`); `poll_for_message` consumes files by name without checking the receiver | P1 | 🔲 open (found 12-31) | M1 |
+| G-67 | `cfo_gate` in `bake_graph.py` has no incoming edge (router goes score → `spawn_devs` or `aar`): the cost consultation never runs in a bake | P1 | 🔲 open (seen 10-15, registered 12-31) | M2 |
+| G-68 | The iron-triangle score that decides whether to bake is computed from constants (`bake_graph.py:172-174`: 60% of the cost cap, 70% of the time cap, 95% of the quality target), whatever the consultants report | P0 | 🔲 open (found 12-31) | M2 |
+| G-69 | A CFO reply in the war room contains invented `<tool_call>` text (`response_cfo_msg-2026-05-17T20-02-13.json`): the model has no tools but its prompt implies them | P2 | 🔲 open (found 12-31) | M1 |
+| G-70 | C-level never speak to each other and nobody closes a decision: all 23 table messages are Founder → seat or seat → Founder | P1 | 🔲 open (found 12-31; questions F6, F7) | M3 |
+| G-07, G-51, G-52 | Docs sprawl, empty task board, essay-only council output. 12-31: `CLAUDE.md` still says 16 agents, a 17:00 UTC daily report, a Brainstorming agent and a blocking 5K rule, none of which exist in code | P2 | 🔲 open | M5 |
 
 ---
 
@@ -202,6 +228,14 @@ Ideas and questions, **not commitments**. Promote an item to a milestone only wi
 | D-018 | 2026-09-30 | Per-bake cap 120K tokens; daily cap in USD ($10) |
 | D-019 | 2026-09-30 | No polling daemons; executives as on-demand subagents |
 | D-020 | 2026-10-15 | Add Legal agent (Legal Counsel): matrix to CRO, narrow legal hold, Founder-only override |
+| D-021 | 2026-12-31 | Founder messaging scope = Orchestrator DAO + C-level round table; nothing below the C-level is shown or addressable |
+| D-022 | 2026-12-31 | Console design system "Aurea": golden ratio, Ink & Brass, Ubuntu Sans; five sections with tabs |
+| D-023 | 2026-12-31 | Two orchestrators, one channel: Orchestrator DAO ⇄ Orchestrator Forge; the Founder never addresses PizzaForge |
+| D-024 | 2026-12-31 | The cycle starts on send, scoped to that message; "Run cycle" for the rest; no daemon |
+| D-025 | 2026-12-31 | Table protocol: second round on request, Orchestrator DAO synthesis, Founder approval before any handoff; replies in the Founder's language |
+| D-026 | 2026-12-31 | Anthropic API pay per use; key only via a Founder-started stack; Sonnet for every seat; first live test ≤ 1 USD; ledger is the cost source of truth |
+| D-027 | 2026-12-31 | D-023 without exceptions (vetoes, alerts, verification); `chef` is a development tool |
+| D-028 | 2026-12-31 | Beta 1 scope cut to one complete turn on one feature; `pizza-sandbox` in Python; Bake Sim removed |
 
 ---
 
@@ -209,6 +243,9 @@ Ideas and questions, **not commitments**. Promote an item to a milestone only wi
 
 | Date | Event | Summary | Commits |
 |------|-------|---------|---------|
+| 2026-12-31 | STOP | Question plan answered by the Founder (16 answers → D-024…D-028) and Beta 1 plan approved (six phases, §2). Phase 0: Bake Sim removed, Codex files ignored in git, commits pushed, stale launch agents removed (F-2). | see `git log` |
+| 2026-12-31 | STOP | Console redesign (Founder request): Aurea design system (D-022), Round Table scoped to Orchestrator DAO + C-level with per-seat drill-down (D-021, enforced in `comms.py` and the API, including the Ops Log feed), Command Web as a 3D sphere with seven flows, DAO ⇄ Forge rule-vs-built page, two orchestrators named (D-023). Fixed `comms.normalize` (replies with `receivers` were attributed to the Founder) and the stale editable install (G-61 again). Impact assessment + 15-question plan in `IMPACT_ASSESSMENT.md`; new gaps G-63…G-70. 61 tests, `tsc`, build and a 17-view Playwright pass at two sizes green. No real cycle run. | none (uncommitted, F-6) |
+| 2026-12-31 | START | Founder: launch the dashboard; restructure the whole console with a new brand identity on the golden ratio, tabs, a C-level round table and drill-down; then an impact assessment and a question plan. | — |
 | 2026-12-13 | STOP | Public release prep (Founder request): `npm update` + axios ^1.22.0, vite ^6.4.6, postcss ^8.5.35 → npm audit 0, all 43 Dependabot alerts at or above their fixed versions; tsc, build and a 12-view Playwright pass green. MIT `LICENSE` (© 2026 Sebastiano Sidari), declared in pyproject (setuptools ≥77) and package.json. `.env.example` files untracked (kept on disk), `.gitignore` ignores every `.env*`, new placeholder-only `env.example`; README quick start exports `.env` to the shell (API and `chef` do not load it). Founder email → `founder@example.com` in 8 files; old `/Users/...` paths → `/path/to/boring`. History rewritten with `git filter-repo` (old env templates purged, email replaced, author email → GitHub noreply); backup bundle taken first. Old Dependabot PR refs kept the old history reachable, so the old private repo was renamed and the rewritten history pushed to a fresh public `abstractumx/boring`. 49 tests green. | `fix(deps)`, `chore`, `docs`, `docs(tracker)` |
 | 2026-12-13 | STOP | Machine profile (Founder request): sidebar "Daily cap / CFO gate" box replaced by a live Machine panel (M2 Max 8P+4E, 32 GB; CPU/RAM load; parallel agents; dev loops now/max). New `.claude/orchestrator/machine.py` (stdlib), `GET /api/machine`, `config.yaml → machine:` tunables; orchestrator council fan-out capped by `agents_now`; status-bar token cap read from `cost_policy.daily_token_cap`. Token budget unchanged (spending, not hardware). 49 tests green. | none (uncommitted) |
 | 2026-12-13 | STOP | UI restyle (Founder request): black + gold command theme, IBM Plex type (min 12px, body 14px), no grid/scanlines/glow/blink; `slate`→warm neutrals, `indigo`→gold, `yellow`→orange (warnings ≠ accent); validated categorical palettes for teams/families/pies; status colors for status charts; Architecture SVG labels enlarged, radar sweep removed; offline banner without the mini-game. `tsc` + `vite build` green. | none (uncommitted) |
