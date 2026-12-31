@@ -5,6 +5,7 @@ Comms Center: one read model over the message bus, for the Founder dashboard and
 - MESSAGE_TYPES         the protocol registry (family + who owns it)
 - load_messages()       inbox/*.json + war_room/*.json → normalized ACP envelopes
 - threads() / flows()   conversation view and globe-animation view of the same envelopes
+- round_table() / seat() the Founder's scope: Orchestrator line + C-level table, nothing below it
 - audit()               live protocol review: what's undocumented, unvalidated, unanswered, mis-wired
 - journal()             per-pizza timeline: ordered → baked (per slice) → delivered / recycled / burnt
 - build_founder_query() the one place a Founder chat message is written (ACP v1 envelope)
@@ -45,7 +46,7 @@ _ROSTER_ROWS = [
     ("coo", "COO", "council", "Operations strategy", ""),
     ("cio", "CIO", "council", "IT infrastructure", ""),
     ("legal", "Legal", "council", "General Counsel", "legal hold"),
-    ("orchestrator", "Orchestrator", "ops", "Routing & enforcement", ""),
+    ("orchestrator", "Orchestrator DAO", "ops", "Founder's point of contact; routing & enforcement", ""),
     ("pm", "PM", "ops", "PRDs & specs", ""),
     ("developers", "Lead Dev", "ops", "Implementation lead", ""),
     ("dev_1", "Dev 1", "ops", "Developer", ""),
@@ -66,7 +67,7 @@ _ROSTER_ROWS = [
     ("quality_guardian", "Quality Grd.", "economist", "Quality metrics", ""),
     ("resource_allocator", "Allocator", "economist", "Capacity", ""),
     ("workflow_forecaster", "Forecaster", "economist", "Outcome forecasts", ""),
-    ("maestro", "Maestro", "kitchen", "Head chef", ""),
+    ("maestro", "Orchestrator Forge", "kitchen", "Maestro: PizzaForge's point of contact", ""),
     ("prep", "Prep", "kitchen", "Token budget", ""),
     ("crust", "Crust", "kitchen", "Quality guardian", ""),
     ("probe", "Probe", "kitchen", "Bottleneck scout", ""),
@@ -218,7 +219,7 @@ def normalize(raw: dict, source: str) -> dict:
     mtype = raw.get("type") or "UNKNOWN"
     ts, ts_ok = parse_ts(raw.get("timestamp"))
     sender = canonical(raw.get("sender") or raw.get("agent") or raw.get("from"))
-    if mtype == "AGENT_RESPONSE" and not raw.get("receiver"):
+    if mtype == "AGENT_RESPONSE" and not (raw.get("receiver") or raw.get("receivers")):
         receivers = ["founder"]
     else:
         rec = (raw.get("receivers") or raw.get("receiver") or raw.get("to") or raw.get("recipient")
@@ -286,37 +287,184 @@ def answered_by(war_room_dir: Path, query_id: str) -> set:
     return done
 
 
+def _thread(tid: str, items: List[dict]) -> dict:
+    items.sort(key=lambda m: m["timestamp"] or "")
+    root = items[0]
+    expected, replied = set(), set()
+    for m in items:
+        if m["sender"] == "founder":
+            for r in m["receivers"]:
+                expected.update(expand(r))
+        else:
+            replied.add(m["sender"])
+    participants = sorted(({m["sender"] for m in items} | expected) - {"founder", "?"})
+    return {
+        "thread_id": tid,
+        "subject": (root["body"] or root["type"]).strip().splitlines()[0][:120] if (root["body"] or root["type"]) else tid,
+        "started": root["timestamp"],
+        "updated": items[-1]["timestamp"],
+        "participants": participants,
+        "awaiting": sorted(expected - replied),
+        "answered": sorted(replied & expected) if expected else sorted(replied),
+        "priority": next((m["priority"] for m in items if m["priority"]), None),
+        "intent": root["intent"],
+        "messages": [public(m) for m in items],
+    }
+
+
 def threads(msgs: List[dict]) -> List[dict]:
     groups: Dict[str, List[dict]] = {}
     for m in msgs:
         if m["family"] in ("chat", "escalation") or m["sender"] == "founder" or "founder" in m["receivers"]:
             groups.setdefault(m["thread_id"], []).append(m)
-    out = []
-    for tid, items in groups.items():
-        items.sort(key=lambda m: m["timestamp"] or "")
-        root = items[0]
-        expected, replied = set(), set()
-        for m in items:
-            if m["sender"] == "founder":
-                for r in m["receivers"]:
-                    expected.update(expand(r))
-            else:
-                replied.add(m["sender"])
-        participants = sorted(({m["sender"] for m in items} | expected) - {"founder", "?"})
-        out.append({
-            "thread_id": tid,
-            "subject": (root["body"] or root["type"]).strip().splitlines()[0][:120] if (root["body"] or root["type"]) else tid,
-            "started": root["timestamp"],
-            "updated": items[-1]["timestamp"],
-            "participants": participants,
-            "awaiting": sorted(expected - replied),
-            "answered": sorted(replied & expected) if expected else sorted(replied),
-            "priority": next((m["priority"] for m in items if m["priority"]), None),
-            "intent": root["intent"],
-            "messages": [public(m) for m in items],
-        })
+    out = [_thread(tid, items) for tid, items in groups.items()]
     out.sort(key=lambda t: t["updated"] or "", reverse=True)
     return out
+
+
+# ── Round table (the Founder's scope) ─────────────────────────────────────────
+# The Founder speaks to the Orchestrator DAO and reads what the C-level say to each other.
+# Anything said by, or only to, an agent below the C-level stays off this view (D-021).
+# PizzaForge is reached only by the Orchestrator DAO, through the Orchestrator Forge (Maestro) (D-023).
+
+TABLE_SEATS = ["ceo", "coo", "cto", "cio", "ciso", "cro", "cfo", "legal"]
+TABLE = {"founder", "orchestrator", *TABLE_SEATS}
+TABLE_ADDRESSES = {"orchestrator", "council", *TABLE_SEATS}  # what the Founder may address
+
+
+def at_table(m: dict) -> bool:
+    """A table member speaking to at least one other table member."""
+    if m["sender"] not in TABLE:
+        return False
+    targets = {a for r in m["receivers"] for a in expand(r)}
+    return bool((targets & TABLE) - {m["sender"]})
+
+
+def table_receivers(receivers: Iterable[str]) -> List[str]:
+    """Receivers of a Founder message, checked against the table. Raises ValueError outside it."""
+    recs = [canonical(r) for r in receivers if r] or ["orchestrator"]
+    outside = [r for r in recs if r not in TABLE_ADDRESSES]
+    if outside:
+        raise ValueError(f"off the table: {', '.join(outside)}. The Founder speaks to the Orchestrator DAO "
+                         "and the C-level only.")
+    return recs
+
+
+def _channel(thread: dict) -> str:
+    """'orchestrator' for the Founder's direct line, 'table' when a C-level seat is involved."""
+    people = {m["sender"] for m in thread["messages"]}
+    for m in thread["messages"]:
+        for r in m["receivers"]:
+            people.update(expand(r))
+    return "table" if people & set(TABLE_SEATS) else "orchestrator"
+
+
+def table_threads(msgs: List[dict]) -> List[dict]:
+    groups: Dict[str, List[dict]] = {}
+    for m in msgs:
+        if at_table(m):
+            groups.setdefault(m["thread_id"], []).append(m)
+    out = []
+    for tid, items in groups.items():
+        t = _thread(tid, items)
+        t["awaiting"] = [a for a in t["awaiting"] if a in TABLE]
+        t["participants"] = [p for p in t["participants"] if p in TABLE]
+        t["channel"] = _channel(t)
+        out.append(t)
+    out.sort(key=lambda t: t["updated"] or "", reverse=True)
+    return out
+
+
+_BRIEF_RE = re.compile(r"^\*\*(Title|Reports to|Authority|Mandate)\*\*:\s*(.+?)\s*$", re.M)
+
+
+def seat_brief(agents_dir: Optional[Path], seat_id: str) -> Dict[str, str]:
+    """Title / Reports to / Authority / Mandate from the agent's role.md header."""
+    path = agents_dir / seat_id / "role.md" if agents_dir else None
+    if not path or not path.exists():
+        return {}
+    head = path.read_text()[:2000]
+    return {k.lower().replace(" ", "_"): v.replace("**", "") for k, v in _BRIEF_RE.findall(head)}
+
+
+def _roster_row(agent_id: str) -> dict:
+    for aid, name, _team, title, veto in _ROSTER_ROWS:
+        if aid == agent_id:
+            return {"id": aid, "name": name, "title": title, "veto": veto or None}
+    raise KeyError(agent_id)
+
+
+def ops_feed(msgs: List[dict], limit: int = 50) -> List[dict]:
+    """Operations feed in the Founder's scope (D-021): table talk, plus pizza bridge events reduced
+    to their facts (type, pizza, status). Nothing else said below the C-level is returned."""
+    out = []
+    for m in msgs:
+        if not m["source"].startswith("inbox/"):
+            continue
+        table = at_table(m)
+        if not (table or m["family"] == "pizza"):
+            continue
+        raw = m["raw"]
+        out.append({
+            "type": m["type"], "sender": m["sender"], "receiver": ", ".join(m["receivers"]),
+            "timestamp": m["timestamp"] or "", "pizza_name": raw.get("pizza_name"),
+            "body": m["body"] if table else str(raw.get("status") or raw.get("pizza_name") or ""),
+        })
+    out.sort(key=lambda x: x["timestamp"], reverse=True)
+    return out[:limit]
+
+
+def round_table(msgs: List[dict], agents_dir: Optional[Path] = None) -> dict:
+    """Everything the Founder's messaging view shows: seats, threads by channel, and what was left out."""
+    ths = table_threads(msgs)
+    shown = [m for m in msgs if at_table(m)]
+    prompts = {p.parent.name for p in agents_dir.glob("*/prompt.md")} if agents_dir and agents_dir.exists() else set()
+
+    def member(agent_id: str) -> dict:
+        said = [m for m in shown if m["sender"] == agent_id]
+        return {
+            **_roster_row(agent_id),
+            "chat": agent_id in prompts,
+            "said": len(said),
+            "last_spoke": said[-1]["timestamp"] if said else None,
+            "awaiting": sum(agent_id in t["awaiting"] for t in ths),
+        }
+
+    return {
+        "seats": [member(s) for s in TABLE_SEATS],
+        "orchestrator": member("orchestrator"),
+        "threads": ths,
+        "shown_messages": len(shown),
+        "off_table_messages": len(msgs) - len(shown),
+    }
+
+
+def seat(msgs: List[dict], seat_id: str, agents_dir: Optional[Path] = None, limit: int = 60) -> dict:
+    """One C-level seat, drilled down: mandate, what it said and heard at the table, who it talks to."""
+    sid = canonical(seat_id)
+    if sid not in TABLE_SEATS and sid != "orchestrator":
+        raise KeyError(seat_id)
+    shown = [m for m in msgs if at_table(m)]
+    said = [m for m in shown if m["sender"] == sid]
+    heard = [m for m in shown if m["sender"] != sid and sid in {a for r in m["receivers"] for a in expand(r)}]
+    peers: Dict[str, int] = {}
+    for m in said:
+        for a in {a for r in m["receivers"] for a in expand(r)} & TABLE - {sid}:
+            peers[a] = peers.get(a, 0) + 1
+    for m in heard:
+        peers[m["sender"]] = peers.get(m["sender"], 0) + 1
+    waiting = [{"thread_id": t["thread_id"], "subject": t["subject"], "since": t["updated"]}
+               for t in table_threads(msgs) if sid in t["awaiting"]]
+    return {
+        **_roster_row(sid),
+        "brief": seat_brief(agents_dir, sid),
+        "said": [public(m) for m in said[-limit:]][::-1],
+        "heard": [public(m) for m in heard[-limit:]][::-1],
+        "said_count": len(said),
+        "heard_count": len(heard),
+        "awaiting": waiting,
+        "peers": [{"id": a, "count": n} for a, n in sorted(peers.items(), key=lambda kv: -kv[1])],
+    }
 
 
 def thread_transcript(msgs: List[dict], thread_id: str, limit_chars: int = 6000) -> str:

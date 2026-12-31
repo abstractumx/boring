@@ -111,24 +111,8 @@ def api_governance():
 
 @app.route("/api/messages", methods=["GET"])
 def api_messages():
-    """Get protocol messages."""
-    messages = []
-    if INBOX_DIR.exists():
-        for msg_file in INBOX_DIR.glob("*.json"):
-            try:
-                with open(msg_file) as f:
-                    msg = json.load(f)
-                    messages.append({
-                        "type": msg.get("type", ""),
-                        "sender": msg.get("sender", ""),
-                        "receiver": msg.get("receiver", ""),
-                        "timestamp": msg.get("timestamp", ""),
-                        "body": msg.get("reason") or msg.get("task") or msg.get("status", "")
-                    })
-            except:
-                pass
-    messages.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
-    return jsonify(messages[:50])
+    """Operations feed, kept inside the Founder's scope (D-021): table talk and pizza bridge events."""
+    return jsonify(comms.ops_feed(comms.load_messages(INBOX_DIR, WAR_ROOM_DIR)))
 
 @app.route("/api/pizzaforge", methods=["GET"])
 def api_pizzaforge():
@@ -294,7 +278,7 @@ def api_post_message():
     if not text:
         return jsonify({"error": "body required"}), 400
     try:
-        env = comms.build_founder_query(text, [body.get("receiver", "orchestrator")])
+        env = comms.build_founder_query(text, comms.table_receivers([body.get("receiver", "orchestrator")]))
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     return jsonify({"ok": True, "file": _write_founder_query(env), "id": env["id"]})
@@ -340,14 +324,63 @@ def api_comms_send():
     if len(text) > 8000:
         return jsonify({"error": "text too long (max 8000 chars)"}), 400
     try:
+        # The Founder addresses the Orchestrator or the C-level table, never an agent below it (D-021).
         env = comms.build_founder_query(
-            text, body.get("receivers") or ["council"],
+            text, comms.table_receivers(body.get("receivers") or ["orchestrator"]),
             intent=body.get("intent", "ask"), priority=body.get("priority", "normal"),
             thread_id=body.get("thread_id"), in_reply_to=body.get("in_reply_to"),
             refs=body.get("refs") or {})
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     return jsonify({"ok": True, "file": _write_founder_query(env), "envelope": env})
+
+
+# ── Round table: the Founder's messaging scope (Orchestrator + C-level) ────────
+
+def _agent_status(agent_id: str) -> dict:
+    data = read_json(STATUS_DIR / f"{agent_id}_status.json")
+    ts, _ = comms.parse_ts(data.get("timestamp"))
+    return {"status": (data.get("status") or "unknown").lower(), "activity": data.get("activity") or "",
+            "timestamp": ts.isoformat(timespec="seconds").replace("+00:00", "Z") if ts else None}
+
+
+def _decisions() -> List[dict]:
+    """decisions.log rows as dicts: date | id | category | title | rationale | participants | status."""
+    log = MEMORY_DIR / "decisions.log"
+    if not log.exists():
+        return []
+    rows = []
+    for line in log.read_text().splitlines():
+        parts = [p.strip() for p in line.split(" | ")]
+        if len(parts) >= 7 and parts[0][:4].isdigit():
+            rows.append({"date": parts[0], "id": parts[1], "category": parts[2], "title": parts[3],
+                         "rationale": " | ".join(parts[4:-2]), "status": parts[-1],
+                         "participants": [comms.canonical(a) for a in parts[-2].split(",") if a.strip()]})
+    return rows[::-1]
+
+
+@app.route("/api/table", methods=["GET"])
+def api_table():
+    table = comms.round_table(_bus(), AGENTS_DIR)
+    for member in [*table["seats"], table["orchestrator"]]:
+        member["live"] = _agent_status(member["id"])
+    return jsonify(table)
+
+
+@app.route("/api/table/seats/<seat_id>", methods=["GET"])
+def api_table_seat(seat_id):
+    try:
+        detail = comms.seat(_bus(), seat_id, AGENTS_DIR)
+    except KeyError:
+        return jsonify({"error": "not a seat at the table"}), 404
+    detail["live"] = _agent_status(detail["id"])
+    detail["decisions"] = [d for d in _decisions() if detail["id"] in d["participants"]]
+    return jsonify(detail)
+
+
+@app.route("/api/table/decisions", methods=["GET"])
+def api_table_decisions():
+    return jsonify(_decisions())
 
 
 @app.route("/api/journal", methods=["GET"])

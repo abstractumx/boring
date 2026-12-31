@@ -112,3 +112,81 @@ def test_send_endpoint_writes_atomic_envelope(monkeypatch, tmp_path):
     assert not list(tmp_path.glob("*.tmp"))
     assert client.post("/api/comms/send", json={"text": "x", "receivers": ["nobody"]}).status_code == 400
     assert client.post("/api/comms/send", json={"text": ""}).status_code == 400
+
+
+# ── Round table: the Founder's scope ──────────────────────────────────────────
+
+def _env(sender, receivers, type_="AGENT_RESPONSE", **kw):
+    return comms.normalize({"id": kw.pop("id", f"{sender}-{'-'.join(receivers)}"), "type": type_,
+                            "sender": sender, "receivers": receivers,
+                            "timestamp": kw.pop("ts", "2026-12-31T10:00:00Z"), "body": "x", **kw}, "inbox/t.json")
+
+
+@pytest.mark.parametrize("sender,receivers,shown", [
+    ("founder", ["orchestrator"], True),
+    ("founder", ["council"], True),
+    ("cfo", ["ciso"], True),
+    ("ceo", ["founder"], True),
+    ("cfo", ["developers"], False),          # C-level to a sub-level agent
+    ("workflow_economist", ["coo"], False),  # sub-level agent speaking
+    ("quality_guardian", ["workflow_economist"], False),
+    ("?", [], False),
+])
+def test_at_table_keeps_only_c_level_talk(sender, receivers, shown):
+    assert comms.at_table(_env(sender, receivers)) is shown
+
+
+def test_round_table_splits_channels_and_counts_what_is_off_table():
+    msgs = [
+        _env("founder", ["orchestrator"], "FOUNDER_QUERY", id="q1", ts="2026-12-31T09:00:00Z"),
+        _env("founder", ["council"], "FOUNDER_QUERY", id="q2", ts="2026-12-31T09:05:00Z"),
+        _env("cfo", ["founder"], id="r1", thread_id="q2", in_reply_to="q2", ts="2026-12-31T09:06:00Z"),
+        _env("workflow_economist", ["coo"], "ECONOMIST_CONSULT_RESPONSE", id="e1"),
+    ]
+    table = comms.round_table(msgs)
+    assert [s["id"] for s in table["seats"]] == comms.TABLE_SEATS
+    assert {t["thread_id"]: t["channel"] for t in table["threads"]} == {"q1": "orchestrator", "q2": "table"}
+    assert table["shown_messages"] == 3 and table["off_table_messages"] == 1
+    cfo = next(s for s in table["seats"] if s["id"] == "cfo")
+    ceo = next(s for s in table["seats"] if s["id"] == "ceo")
+    assert (cfo["said"], cfo["awaiting"], ceo["awaiting"]) == (1, 0, 1)
+    assert table["orchestrator"]["awaiting"] == 1
+
+
+def test_seat_drilldown_and_unknown_seat(tmp_path):
+    (tmp_path / "cfo").mkdir()
+    (tmp_path / "cfo" / "role.md").write_text("# CFO\n\n**Reports to**: Founder  \n**Mandate**: Minimize spend  \n")
+    msgs = [_env("founder", ["cfo"], "FOUNDER_QUERY", id="q1"), _env("cfo", ["ciso"], "RISK_ALERT", id="m1"),
+            _env("cfo", ["developers"], "COST_DENIAL", id="m2")]
+    s = comms.seat(msgs, "cfo", tmp_path)
+    assert s["brief"] == {"reports_to": "Founder", "mandate": "Minimize spend"}
+    assert [m["id"] for m in s["said"]] == ["m1"] and s["heard_count"] == 1
+    assert {p["id"] for p in s["peers"]} == {"ciso", "founder"}
+    assert [w["thread_id"] for w in s["awaiting"]] == ["q1"]
+    with pytest.raises(KeyError):
+        comms.seat(msgs, "workflow_economist")
+
+
+def test_send_endpoint_refuses_agents_below_the_c_level(monkeypatch, tmp_path):
+    import founder_dashboard_server as server
+    monkeypatch.setattr(server, "INBOX_DIR", tmp_path)
+    client = server.app.test_client()
+    assert client.post("/api/comms/send", json={"text": "hi"}).get_json()["envelope"]["receivers"] == ["orchestrator"]
+    assert client.post("/api/comms/send", json={"text": "hi", "receivers": ["council"]}).status_code == 200
+    r = client.post("/api/comms/send", json={"text": "hi", "receivers": ["workflow_economist"]})
+    assert r.status_code == 400 and "off the table" in r.get_json()["error"]
+    assert len(list(tmp_path.glob("*.json"))) == 2
+
+
+def test_ops_feed_stays_in_the_founders_scope():
+    msgs = [
+        _env("founder", ["council"], "FOUNDER_QUERY", id="q1", ts="2026-12-31T09:00:00Z"),
+        _env("workflow_economist", ["coo"], "ECONOMIST_CONSULT_RESPONSE", id="e1"),
+        _env("lead_dev", ["qa"], "TASK_REQUEST", id="t1", task="private chatter"),
+        _env("maestro", ["qa_verifier"], "PIZZA_COMPLETED", id="p1", pizza_name="auth", status="done",
+             ts="2026-12-31T09:30:00Z"),
+    ]
+    feed = comms.ops_feed(msgs)
+    assert [m["type"] for m in feed] == ["PIZZA_COMPLETED", "FOUNDER_QUERY"]
+    assert feed[0]["pizza_name"] == "auth" and feed[0]["body"] == "done"   # facts only, no free text
+
