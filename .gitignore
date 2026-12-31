@@ -83,6 +83,7 @@ src/backend/pizzaforge/oven_checkpoints.db
 src/backend/pizzaforge/pizza-archive/
 .claude/orchestrator_reports/
 .claude/status/session_end_*.json
+.claude/status/cycle_state.json
 
 # LaTeX build artifacts
 docs/*.aux
