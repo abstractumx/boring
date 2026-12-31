@@ -3,8 +3,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 > **Project status & WIP live in [`PJ-TRACK/TRACKER.md`](PJ-TRACK/TRACKER.md).** At the start of every
 > work session read its §1–§3; at the end, update it following [`PJ-TRACK/README.md`](PJ-TRACK/README.md).
-> Current focus: Beta 1 = PizzaForge factory + rules-first governance (D-012…D-019). The Solana/Anchor
-> sections below describe Beta 2 and are not started yet.
+> Current focus (2026-12-31): Beta 1 cut to **one complete turn on one feature** (D-028), in six phases.
+> Phase 1 (the C-level table answers the Founder) is built; the first run against the real API is pending.
+> The Solana/Anchor sections below describe Beta 2 and are not started yet.
+>
+> **This file is due for a rewrite in Phase 6.** Until then, where it disagrees with the tracker or the
+> [`README.md`](README.md), they are right. Known differences: nothing polls and no daemon runs (a cycle starts
+> when the Founder sends a message); there is no daily 17:00 UTC report and no Brainstorming agent; the 5K-token
+> cost consultation is an organization rule that the code does not enforce (what the code enforces is a USD cap
+> per cycle and per day); models are set in `.claude/config.yaml` (`model_tiers`, `table`).
+>
+> **Running it.** `make up` (the Founder's command: it exports `.env` and starts the API and the console),
+> `make console` (same without a key: nothing can be spent), `make down`, `make test`. The API key must reach
+> the API only through `make up` (D-026): do not read `.env`, and do not start the API in any way that loads it.
+> The Founder writes only to the Orchestrator DAO and to the C-level table (D-021), and never to PizzaForge:
+> Orchestrator DAO (`orchestrator`) ⇄ Orchestrator Forge (`maestro`) is the only channel (D-023).
 
 ---
 ## Project Overview
@@ -248,6 +261,6 @@ See [`.claude/memory/finance/budget_policy.md`](.claude/memory/finance/budget_po
 - **About your daily task?** → Check [`.claude/inbox/`](.claude/inbox/) for incoming messages.
 
 ---
-**Last updated**: 2025-05-15  
+**Last updated**: 2026-12-31 (status banner only; body from 2025-05-15)  
 **Maintained by**: Brainstorming Agent (memory keeper)  
 **Authority**: Founder (Sebastiano)

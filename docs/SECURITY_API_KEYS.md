@@ -58,9 +58,13 @@
 
 ### 1. Use .env for Local Development
 ```bash
-# Load from .env automatically
-python3.11 -m pizzaforge.kitchen.main watch
+make up            # exports .env into its own shell, then starts the API and the Founder console
+make up CAP=1      # same, and no model call may take today's spend over 1 USD
+make console       # starts both WITHOUT reading .env: no key, nothing can be spent
 ```
+
+`make up` is the only way the key reaches the API (decision D-026). It prints whether a key was found, never the
+key. For the `chef` CLI, export the file in your own shell first: `set -a; source .env; set +a`.
 
 ### 2. Environment Variables for Production/CI
 ```bash
@@ -111,21 +115,34 @@ git log -p -S "sk-proj-" -- .
 
 ---
 
-## 📋 Python Loading Order
+## 📋 How the key is loaded (updated 2026-12-31)
 
-PizzaForge loads credentials in this order (first match wins):
+The code reads the key from **environment variables only** (`ANTHROPIC_API_KEY`). Nothing in this repository
+loads `.env` by itself:
 
-1. **Environment variables** (highest priority)
-   ```python
-   os.getenv("ANTHROPIC_API_KEY")
-   ```
+| Program | Where the key comes from |
+|---|---|
+| Dashboard API and Orchestrator DAO cycle | The environment exported by `make up` (or `make cycle`) |
+| `chef` CLI | The shell you run it from |
+| Tests | No key: the client is replaced by a fake |
 
-2. **.env file** (if python-dotenv installed)
-   ```python
-   load_dotenv(".env")
-   ```
+Without a key the API still starts: messages are queued, "Run cycle" answers 409 and nothing is spent.
 
-3. **Default** (if neither set) - ERROR
+**Why the API switches Flask's `.env` loading off.** With `python-dotenv` installed, Flask reads the nearest
+`.env` on its own when `app.run()` starts. Until 2026-12-31 this meant that any API started from the repository
+held the key, whoever started it. `founder_dashboard_server.serve()` now passes `load_dotenv=False`, and a test
+checks it.
+
+## 🌐 The API answers only this machine (2026-12-31)
+
+The API has no login and a message can now spend money, so:
+
+- it listens on `127.0.0.1` only;
+- it refuses any request whose `Host` is not `localhost` / `127.0.0.1` (a foreign name pointed at this machine);
+- it refuses any request whose `Origin` is another site (a web page open in your browser calling it);
+- only pages served from this machine may read its answers (CORS).
+
+Every model call is also bounded by the per-cycle and daily USD caps in `.claude/config.yaml`.
 
 ---
 
@@ -258,7 +275,7 @@ echo "✓ Anthropic key length: ${#ANTHROPIC_API_KEY}"
 **If you suspect a key is exposed:**
 1. Revoke immediately in API console
 2. Update `.env` with new key
-3. Restart watch daemon
+3. Restart the stack: `make up`
 4. No other action needed (keys are not stored in code or Git)
 
 **Questions?**
@@ -268,5 +285,5 @@ echo "✓ Anthropic key length: ${#ANTHROPIC_API_KEY}"
 
 ---
 
-**Last Updated**: 2026-05-17  
+**Last Updated**: 2026-12-31  
 **Status**: ✅ Secure by default

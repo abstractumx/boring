@@ -610,10 +610,20 @@ For broadcasts (no single receiver), use `broadcast`:
 
 ## Processing Rules
 
-1. **Delivery**: Messages are write-once. Once written, they are immutable.
-2. **Polling**: Agents poll `inbox/` every 5 minutes (or on event, if event-driven).
-3. **Cleanup**: After an agent processes a message, it may move it to
-   `outputs/processed_messages/<date>/` to avoid re-processing.
+1. **Delivery**: Messages are write-once. Once written, their content does not change.
+2. **Lifecycle** (code: `orchestrator/inbox.py`): a message file moves through three folders, by atomic rename.
+
+   | Folder | State | Meaning |
+   |---|---|---|
+   | `inbox/` | queued | Waiting for an Orchestrator DAO cycle |
+   | `inbox/processing/` | processing | Claimed by the cycle that is running |
+   | `inbox/done/` | done | Handled. Still shown in its thread; never handled twice (idempotent by `id`) |
+   | `inbox/archive/` | archived | Kept on disk, never loaded on the bus |
+
+   A message whose seat failed goes back to `inbox/` and only the seats that still owe a reply are asked
+   again. A cycle that was interrupted leaves files in `processing/`; the next cycle queues them again.
+3. **Cycles**: nothing polls. A cycle starts when the Founder sends a message (scoped to that message), from
+   "Run cycle" in the console, or from `make cycle`. One cycle runs at a time (`inbox/.cycle.lock`).
 4. **Broadcasting**: For org-wide announcements, sender sends one file with
    receiver = `broadcast`. All agents should process it.
 

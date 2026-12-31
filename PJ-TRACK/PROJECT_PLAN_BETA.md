@@ -2,6 +2,12 @@
 
 **Date**: 2026-09-29 (rev. 2026-09-30) · **Owner**: Founder (Sebastiano) · **Status**: Approved, in execution
 **Live progress**: [TRACKER.md](TRACKER.md)
+
+> **Note, 2026-12-31.** Beta 1 was cut to **one complete turn on one feature** (decision D-028) and is now run in
+> six phases, listed in [TRACKER.md §2](TRACKER.md) and in the [README roadmap](../README.md#roadmap). The
+> eight-week schedule below was not met. This document stays as the original assessment and plan: the gap
+> descriptions (G-01…G-52) and the milestone definitions M0–M6 are still the reference; the milestones will be
+> re-cut on the new scope in Phase 6. See also [IMPACT_ASSESSMENT.md](IMPACT_ASSESSMENT.md).
 **Baseline**: `master` @ `7ff5199` ("sprint 3", 2026-05-24) + uncommitted WIP
 
 ---

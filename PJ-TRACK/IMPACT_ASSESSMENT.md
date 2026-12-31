@@ -6,6 +6,15 @@ In questa fase non ho corretto i difetti elencati: prima l'elenco, poi decidi tu
 
 Gravità: **P0** blocca il giro · **P1** dà un risultato sbagliato o fuorviante · **P2** ordine e manutenzione.
 
+> **Aggiornamento, sera del 31-12 (Fase 1).** Il documento sotto fotografa lo stato prima delle correzioni. Da allora:
+> - **Founder → Orchestrator DAO → tavolo** (§2.2, §2.3): ora il ciclo parte all'invio, limitato a quel messaggio; ogni posto risponde una volta; chi fallisce viene richiamato da solo. Corretti G-19, G-59, G-60.
+> - **Costi**: tetto per ciclo (1 USD) e giornaliero controllati prima di ogni chiamata; il costo reale va nel registro, unica fonte della console.
+> - **Avvio**: `make up` (con la chiave), `make console` (senza), `make down`.
+> - **Due difetti nuovi, trovati e corretti**: l'API leggeva `.env` da sola tramite Flask (G-74); l'API accettava richieste da qualunque sito aperto nel browser (G-75).
+> - **Non ancora fatto**: la prima prova con l'API reale; discussione e decisione del tavolo (§2.3); canale unico DAO ⇄ Forge (§2.4); bake misurato (§2.5); consegna (§2.6).
+>
+> Stato vivo e registro dei difetti: [TRACKER.md](TRACKER.md).
+
 ---
 
 ## 1. Verdetto
