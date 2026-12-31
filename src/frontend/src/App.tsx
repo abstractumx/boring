@@ -50,7 +50,7 @@ export default function App() {
 
   const [now, setNow] = useState(new Date())
   const [offlineDismissed, setOfflineDismissed] = useState(false)
-  const { data: sb, error: sbErr, loading: sbLoading } = usePolling(fetchStatusBar, 5000, {} as any)
+  const { data: sb, error: sbErr, loading: sbLoading } = usePolling(fetchStatusBar, 2500, {} as any)
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
@@ -61,13 +61,16 @@ export default function App() {
   const offline = !!sbErr
   useEffect(() => { if (online) setOfflineDismissed(false) }, [online])
 
+  // Live, from /api/status-bar: the cycle, the bus and today's ledger (not a status file).
   const state = String(sb?.status ?? '').toLowerCase()
-  const tokenPct = sb?.tokens_pct ?? 0
-  const readiness: { tone: Tone; label: string } =
+  const spentPct = sb?.spent_pct ?? 0
+  const money = (v: unknown, digits: number) => (typeof v === 'number' ? `$${v.toFixed(digits)}` : '—')
+  const readiness: { tone: Tone; label: string; pulse?: boolean } =
     offline ? { tone: 'bad', label: 'No signal' }
       : !state ? { tone: 'idle', label: 'Reading' }
-        : state !== 'healthy' ? { tone: 'warn', label: state }
-          : tokenPct >= 90 ? { tone: 'warn', label: 'Budget tight' } : { tone: 'good', label: 'Ready' }
+        : state === 'running' ? { tone: 'brass', label: 'Cycle running', pulse: true }
+          : state === 'no api key' ? { tone: 'warn', label: 'No API key' }
+            : spentPct >= 90 ? { tone: 'warn', label: 'Budget tight' } : { tone: 'good', label: 'Ready' }
 
   return (
     <div className="flex h-screen bg-canvas text-ink overflow-hidden">
@@ -101,7 +104,7 @@ export default function App() {
               <p className="text-xs text-ink-3 truncate">{section.blurb}</p>
             </div>
             <div className="flex items-center gap-phi-5 shrink-0">
-              <Status tone={readiness.tone}><span className="capitalize">{readiness.label}</span></Status>
+              <Status tone={readiness.tone} pulse={readiness.pulse}>{readiness.label}</Status>
               <Status tone={online ? 'good' : offline ? 'bad' : 'idle'}>{online ? 'Uplink' : offline ? 'Uplink lost' : 'Connecting'}</Status>
               <span className="font-mono text-xs text-ink-2 tabular-nums" title={`Local ${now.toLocaleTimeString([], { hour12: false })}`}>
                 {now.toISOString().slice(11, 19)} <span className="text-ink-3">UTC</span>
@@ -124,14 +127,16 @@ export default function App() {
 
         {/* status bar: 34px */}
         <footer className="shrink-0 h-phi-6 px-phi-6 flex items-center gap-phi-6 border-t border-line text-xs text-ink-3 tabular-nums">
-          <span className="flex items-center gap-phi-4">
-            Tokens today
-            <span className="w-phi-8"><Meter label="Daily token budget used" value={tokenPct} tone={tokenPct >= 90 ? 'bad' : tokenPct >= 75 ? 'warn' : 'brass'} /></span>
-            <span><span className="text-ink">{sb?.tokens_used?.toLocaleString() ?? '—'}</span> / {sb?.tokens_cap ? `${Math.round(sb.tokens_cap / 1000)}K` : '—'}</span>
+          <span className="flex items-center gap-phi-4" title="Today's real spend, from the cost ledger, against the daily cap. Resets at 00:00 UTC.">
+            Spent today
+            <span className="w-phi-8"><Meter label="Daily spend cap used" value={spentPct} tone={spentPct >= 90 ? 'bad' : spentPct >= 75 ? 'warn' : 'brass'} /></span>
+            <span><span className="text-ink">{money(sb?.spent_usd, 4)}</span> / {money(sb?.cap_usd, 2)}</span>
           </span>
-          <span><span className="text-ink">{sb?.pending ?? '—'}</span> in the inbox</span>
+          <span><span className="text-ink">{sb?.calls_today ?? '—'}</span> model call{sb?.calls_today === 1 ? '' : 's'}</span>
+          <a href="#/table/orchestrator" className="hover:text-ink" title="Open the Orchestrator DAO tab, where a cycle is run">
+            <span className="text-ink">{sb?.pending ?? '—'}</span> waiting for a cycle
+          </a>
           <span><span className="text-ink">{sb?.alerts ?? '—'}</span> alerts</span>
-          <span><span className="text-ink">{sb?.active_agents ?? '—'}</span> agents active</span>
           <span className="ml-auto hidden lg:inline">Founder → Orchestrator DAO → C-level → Orchestrator Forge</span>
         </footer>
       </div>

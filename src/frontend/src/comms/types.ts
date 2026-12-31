@@ -9,6 +9,7 @@ export interface Envelope {
   type: string; family: Family
   intent: string | null; priority: string | null
   body: string; refs: Record<string, string>; source: string; protocol: string | null
+  state?: 'queued' | 'processing' | 'done' | null   // inbox lifecycle; null for replies
 }
 
 interface Finding { severity: 'high' | 'medium' | 'low'; area: string; title: string; detail: string; fix: string; items: string[] }

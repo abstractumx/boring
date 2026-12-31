@@ -13,7 +13,34 @@ export interface TableThread {
   participants: string[]; awaiting: string[]; answered: string[]
   priority: string | null; intent: string | null; messages: Envelope[]
   channel: 'orchestrator' | 'table'
+  // running: a cycle is asking the seats now · queued: waiting for a cycle · closed: nothing owed
+  state: 'running' | 'queued' | 'closed'
+  open_ids: string[]
+  failures: Record<string, string>   // seat -> why the last cycle could not get its reply
 }
+
+export interface CycleOutcome {
+  type: string; at: string; answered: string[]; failed: Record<string, string>; state: string; note?: string
+}
+
+// Mirrors GET /api/cycle/state.
+export interface CycleState {
+  running: boolean; scope: string[] | null
+  can_run: boolean; reason: 'no_api_key' | null
+  model: string | null; effort: string | null
+  queue: { open: number; owed_by: string[]; failed: Record<string, Record<string, string>>; other: number }
+  last: {
+    started: string | null; finished: string | null; ok: boolean | null; error: string | null
+    scope: string[] | null; calls: number | null; spent_usd: number | null; left: number | null
+    messages: Record<string, CycleOutcome> | null
+  } | null
+  spend: {
+    today_usd: number; daily_cap_usd: number; cycle_cap_usd: number; calls_today: number; tokens_today: number; pct: number
+    by_agent: Record<string, { calls: number; tokens: number; usd: number }>
+  }
+}
+
+export const usd = (v: number | null | undefined, digits = 4) => (typeof v === 'number' ? `$${v.toFixed(digits)}` : '—')
 
 export interface RoundTableData {
   seats: Member[]; orchestrator: Member; threads: TableThread[]

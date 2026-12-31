@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUp, Plus } from 'lucide-react'
+import { ArrowUp, Play, Plus } from 'lucide-react'
 import type { Envelope } from '../comms/types'
 import { ago, fmtTime } from '../comms/types'
 import { sendChat } from '../api/client'
 import { Empty, Medallion, RichText, Segmented, Status, cx } from '../ui/kit'
-import type { Member, TableThread } from './types'
+import type { CycleState, Member, TableThread } from './types'
 import { nameOf } from './types'
+import { runBlocker } from './useCycle'
 
 const INTENTS = [
   { id: 'ask', label: 'Ask' }, { id: 'directive', label: 'Directive' }, { id: 'decision', label: 'Decision' },
@@ -19,8 +20,19 @@ const INTENT_HINT: Record<string, string> = {
   fyi: 'For information. No reply required.',
 }
 const PRIORITIES = ['low', 'normal', 'high', 'critical']
-// Sonnet 5.5 per-MTok rates from config.yaml; a typical answer is ~2.5K in / ~0.8K out.
+// Rough figure for one reply on the table model ($2 / $10 per million tokens): ~2.5K tokens in, ~0.8K out.
+// The real cost is logged from the API's usage after every call and shown in the footer.
 const EST_PER_AGENT_USD = 2500 * 2e-6 + 800 * 10e-6
+
+// What happened to a message after "Send", from the `cycle` field of POST /api/comms/send.
+function sentNote(cycle: { mode: string; reason?: string } | undefined, n: number, direct: boolean): string {
+  const who = n === 1 ? 'one seat' : `${n} seats`
+  if (cycle?.mode === 'started') return direct ? 'Sent. The Orchestrator DAO is answering now.' : `Sent. The Orchestrator DAO is asking ${who} now.`
+  if (cycle?.mode === 'behind') return 'Sent. It is answered as soon as the cycle that is running ends.'
+  if (cycle?.mode === 'none') return 'Sent for information. No reply is asked and nothing is spent.'
+  if (cycle?.reason === 'no_api_key') return 'Sent and queued. The console is running without an API key, so no seat can answer yet. Run "make up" in a terminal, then "Run cycle".'
+  return 'Sent and queued for the next cycle.'
+}
 
 const list = (names: string[]) => names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 
@@ -36,8 +48,11 @@ function routeLine(m: Envelope) {
 
 export function ThreadState({ t }: { t: TableThread }) {
   const expected = t.answered.length + t.awaiting.length
-  if (t.awaiting.length) return <Status tone="brass">{t.answered.length} of {expected} replied</Status>
-  if (expected) return <Status tone="good">{expected === 1 ? 'Replied' : `All ${expected} replied`}</Status>
+  const progress = t.answered.length ? ` · ${t.answered.length} of ${expected} replied` : ''
+  if (t.state === 'running') return <Status tone="brass" pulse>Being answered{progress}</Status>
+  if (t.state === 'queued' && Object.keys(t.failures ?? {}).length) return <Status tone="bad">Not answered{progress}</Status>
+  if (t.state === 'queued') return <Status tone="warn">Waiting for a cycle{progress}</Status>
+  if (t.answered.length) return <Status tone="good">{t.answered.length === 1 ? 'Replied' : `${t.answered.length} replied`}</Status>
   return <span className="text-xs text-ink-3">{t.messages.length} message{t.messages.length === 1 ? '' : 's'}</span>
 }
 
@@ -103,6 +118,7 @@ function Composer({ channel, thread, seats, onSent }: {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const [note, setNote] = useState<{ id: string; text: string } | null>(null)
 
   // A reply goes to the seats the thread was opened with.
   const threadId = thread?.thread_id
@@ -119,12 +135,13 @@ function Composer({ channel, thread, seats, onSent }: {
   async function send() {
     const body = text.trim()
     if (!body || busy) return
-    setBusy(true); setErr(null)
+    setBusy(true); setErr(null); setNote(null)
     try {
       const receivers = channel === 'orchestrator' ? ['orchestrator'] : picked.length ? picked : ['council']
       const last = thread?.messages[thread.messages.length - 1]
       const res = await sendChat({ text: body, receivers, intent, priority, thread_id: thread?.thread_id, in_reply_to: last?.id })
       setText('')
+      setNote({ id: res.envelope.thread_id, text: sentNote(res.cycle, n, channel === 'orchestrator') })
       onSent(res.envelope.thread_id)
     } catch (e: any) {
       setErr(e?.response?.data?.error ?? e?.message ?? 'The message could not be sent.')
@@ -161,19 +178,59 @@ function Composer({ channel, thread, seats, onSent }: {
             {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
           </select>
         </label>
-        <span className="ml-auto text-xs text-ink-3" title="Rough estimate: Sonnet 5.5, about 2.5K tokens in and 0.8K out per reply. Nothing is spent until the Orchestrator DAO runs a cycle.">
-          {channel === 'table' ? `${n} seat${n === 1 ? '' : 's'}` : 'Orchestrator DAO only'} · about ${(n * EST_PER_AGENT_USD).toFixed(2)} when it runs
+        <span className="ml-auto text-xs text-ink-3" title="Rough estimate: about 2.5K tokens in and 0.8K out per reply on the table model. The cycle starts when you send; the real cost is logged after every call.">
+          {channel === 'table' ? `${n} seat${n === 1 ? '' : 's'}` : 'Orchestrator DAO only'} · {intent === 'fyi' ? 'no reply asked, nothing spent' : `about $${(n * EST_PER_AGENT_USD).toFixed(2)}`}
         </span>
       </div>
       {err && <p role="alert" className="text-xs text-bad-ink">{err}</p>}
+      {note && note.id === threadId && !err && <p role="status" className="text-xs text-ink-2">{note.text}</p>}
     </div>
   )
 }
 
 /* ── Minutes: one thread, read top to bottom, with the composer under it ───── */
 
-export default function Minutes({ channel, thread, filing, seats, onSent, onNew }: {
+/* ── What a thread is still owed, and how to get it ────────────────────────── */
+
+function Owed({ thread, cycle, onRun, running }: {
+  thread: TableThread; cycle: CycleState | null; onRun: () => void; running: boolean
+}) {
+  const failures = Object.entries(thread.failures ?? {})
+  const blocker = runBlocker(cycle)
+  return (
+    <div className="py-phi-5">
+      <div className="flex flex-wrap items-center gap-phi-3">
+        <span className="eyebrow mr-phi-2">Reply owed by</span>
+        {thread.awaiting.map(id => <span key={id} className="chip">{nameOf(id)}</span>)}
+      </div>
+      {thread.state === 'running' ? (
+        <p className="mt-phi-3"><Status tone="brass" pulse>{thread.awaiting.length === 1 && thread.awaiting[0] === 'orchestrator'
+          ? 'The Orchestrator DAO is answering now. The reply appears here as soon as it is filed.'
+          : 'The Orchestrator DAO is asking them now. Replies appear here as they are filed.'}</Status></p>
+      ) : (
+        <>
+          {failures.length > 0 && (
+            <ul className="mt-phi-3 space-y-phi-1">
+              {failures.map(([seat, why]) => (
+                <li key={seat}><Status tone="bad"><span className="whitespace-normal"><span className="text-ink">{nameOf(seat)}</span>: {why}</span></Status></li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-phi-4 flex flex-wrap items-center gap-phi-4">
+            <button className="btn" onClick={onRun} disabled={!!blocker || running}><Play size={13} />{failures.length ? 'Try again' : 'Run cycle'}</button>
+            <p className="text-2xs text-ink-3 flex-1 min-w-[233px]">
+              {blocker && !cycle?.running ? blocker : 'Runs one cycle over every message still waiting. Seats that already answered are not asked again.'}
+            </p>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+export default function Minutes({ channel, thread, filing, seats, cycle, onRun, running, onSent, onNew }: {
   channel: 'table' | 'orchestrator'; thread: TableThread | null; filing: boolean; seats: Member[]
+  cycle: CycleState | null; onRun: () => void; running: boolean
   onSent: (threadId: string) => void; onNew: () => void
 }) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -204,15 +261,7 @@ export default function Minutes({ channel, thread, filing, seats, onSent, onNew 
             ? <Empty title="The table is listening">Write below to put a question to the C-level, or open a thread on the left to read what was said.</Empty>
             : <Empty title="Direct line">Write below to speak to the Orchestrator DAO alone, or open an earlier exchange on the left.</Empty>)}
         {thread?.messages.map(m => <Minute key={m.id} m={m} role={m.sender === 'founder' ? undefined : roles[m.sender]} />)}
-        {thread && thread.awaiting.length > 0 && (
-          <div className="py-phi-5">
-            <div className="flex flex-wrap items-center gap-phi-3">
-              <span className="eyebrow mr-phi-2">Reply owed by</span>
-              {thread.awaiting.map(id => <span key={id} className="chip">{nameOf(id)}</span>)}
-            </div>
-            <p className="text-2xs text-ink-3 mt-phi-3">Replies arrive when the Orchestrator DAO runs its next inbox cycle.</p>
-          </div>
-        )}
+        {thread && thread.awaiting.length > 0 && <Owed thread={thread} cycle={cycle} onRun={onRun} running={running} />}
       </div>
 
       <Composer channel={channel} thread={thread} seats={seats} onSent={onSent} />

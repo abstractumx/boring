@@ -1,8 +1,5 @@
 import axios from 'axios'
 const api = axios.create({ baseURL: '', timeout: 8000 })
-export const fetchCycle = () => api.get('/api/cycle').then(r => r.data)
-export const fetchUtil = () => api.get('/api/utilization').then(r => r.data)
-export const fetchOrch = () => api.get('/api/orchestrator-status').then(r => r.data)
 export const fetchPizzas = () => api.get('/api/pizzas').then(r => r.data)
 export const fetchArchive = () => api.get('/api/archive').then(r => r.data)
 export const fetchMessages = () => api.get('/api/messages').then(r => r.data)
@@ -24,3 +21,7 @@ export const sendChat = (msg: {
   text: string; receivers: string[]; intent: string; priority: string
   thread_id?: string; in_reply_to?: string
 }) => api.post('/api/comms/send', msg).then(r => r.data)
+
+// The Orchestrator DAO cycle: what is waiting, what was spent, and "Run cycle" (D-024, D-026)
+export const fetchCycleState = () => api.get('/api/cycle/state').then(r => r.data)
+export const runCycle = () => api.post('/api/cycle/run').then(r => r.data)
