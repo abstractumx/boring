@@ -11,6 +11,10 @@ cost_policy:
   # D-018 (2026-09-30): the primary daily cap is in USD, and every bake has a hard token cap.
   daily_usd_cap: 10.00
   per_bake_token_cap: 120000
+  # D-026 (2026-12-31): one Orchestrator DAO cycle may not spend more than this.
+  # Both caps are checked before every model call, against the ledger in cost_logs/.
+  # BORING_DAILY_USD_CAP in the environment lowers the daily cap for one run (make up CAP=1).
+  per_cycle_usd_cap: 1.00
   # Legacy token cap (DECISION-002), still read by older governance code until M3.
   daily_token_cap: 100000
   # Soft warning threshold (% of cap) — CFO sends an advisory.
@@ -26,19 +30,31 @@ cost_policy:
 # Model tiers the CFO can recommend agents downshift to for non-critical work.
 model_tiers:
   premium:
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     use_for: [architecture, financial_modeling, security_review, valuation]
   standard:
-    model: claude-sonnet-5-5
-    use_for: [feature_code, prds, campaigns, test_authoring]
+    model: claude-sonnet-5-6
+    use_for: [round_table, feature_code, prds, campaigns, test_authoring]
   economy:
-    model: claude-haiku-4-5-20251001
+    model: claude-haiku-5-5
     use_for: [status_pings, summaries, log_formatting, routine_qa]
 
-# Anthropic first-party list prices, USD per million tokens (verified 2026-09-30).
+# Round table (D-025, D-026): how a seat, or the Orchestrator DAO, answers the Founder.
+# The model ID is never written in code: orchestrator_runner.py reads it from the tier named here.
+table:
+  model_tier: standard       # Sonnet for every seat and for the Orchestrator DAO
+  effort: low                # output_config.effort; this model always thinks, effort sets how much
+  max_output_tokens: 4000    # hard ceiling per reply, thinking included; the spend guard reserves this much
+
+# Anthropic first-party list prices, USD per million tokens (5.5 rows verified 2026-09-30,
+# 5.6 and Haiku 5.5 rows added 2026-12-31 from the Anthropic model table dated 2026-12-10).
 # Read by kitchen/pricing.py — the ONLY place cost math happens.
-# Cache reads are billed at cache_read_per_mtok; cache writes at 1.25x input.
+# Cache reads are billed at cache_read_per_mtok (input rate if absent); cache writes at 1.25x input.
 unit_costs_usd:
+  claude-opus-5-6:           { input_per_mtok: 4.00, output_per_mtok: 20.00, cache_read_per_mtok: 0.20 }
+  claude-sonnet-5-6:         { input_per_mtok: 2.00, output_per_mtok: 10.00, cache_read_per_mtok: 0.10 }
+  # Haiku 5.5: rates for prompts up to 100K tokens (0.50 / 2.50 beyond; no prompt here is that long).
+  claude-haiku-5-5:          { input_per_mtok: 0.10, output_per_mtok: 0.50 }
   claude-opus-5-5:           { input_per_mtok: 4.00, output_per_mtok: 20.00, cache_read_per_mtok: 0.20 }
   claude-sonnet-5-5:         { input_per_mtok: 2.00, output_per_mtok: 10.00, cache_read_per_mtok: 0.20 }
   claude-haiku-4-5-20251001: { input_per_mtok: 1.00, output_per_mtok: 5.00,  cache_read_per_mtok: 0.10 }

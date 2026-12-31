@@ -6,6 +6,7 @@ Real-time governance & execution dashboard for Boring DAO + PizzaForge.
 
 import json
 import os
+import threading
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Dict, List
@@ -17,11 +18,38 @@ except ImportError:
     print("⚠️  Flask not installed. Install with: pip install flask flask-cors")
     exit(1)
 
+from urllib.parse import urlsplit
+
 import comms
 import machine
+import orchestrator_runner as runner
 
 app = Flask(__name__)
-CORS(app)
+# Only pages served from this machine may read the answers (the console talks to the API through Vite's proxy).
+CORS(app, origins=[r"^http://localhost(:\d+)?$", r"^http://127\.0\.0\.1(:\d+)?$", r"^http://\[::1\](:\d+)?$"])
+
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "[::1]"}
+
+
+def _is_local(netloc: str) -> bool:
+    """True when a Host or Origin names this machine (any port)."""
+    host = (netloc or "").rsplit("@", 1)[-1].lower()
+    host = host[:host.index("]") + 1] if host.startswith("[") and "]" in host else host.split(":")[0]
+    return host in _LOCAL_HOSTS
+
+
+@app.before_request
+def _local_only():
+    """This API has no login and a message can spend money, so it answers only this machine talking to itself.
+    Refused: a page on another site calling it from the browser (its Origin is not local), and a foreign host
+    name pointed at 127.0.0.1 (DNS rebinding: its Host is not local). Tools without an Origin (curl, the
+    command line, the tests) pass."""
+    if not _is_local(request.host):
+        return jsonify({"error": "this API answers only on localhost"}), 403
+    origin = request.headers.get("Origin")
+    if origin is not None and not _is_local(urlsplit(origin).netloc):
+        return jsonify({"error": "cross-site requests are refused"}), 403
+    return None
 
 BASE_DIR = Path(__file__).parent.parent
 INBOX_DIR = BASE_DIR / "inbox"
@@ -127,22 +155,20 @@ def api_pizzaforge():
 
 @app.route("/api/status-bar", methods=["GET"])
 def api_status_bar():
-    cycle = read_json(WORKFLOW_DIR / "current_cycle.json")
-    orch  = read_json(WORKFLOW_DIR / "orchestrator_status.json")
-    tokens_used = (cycle.get("iron_triangle", {})
-                       .get("cost", {}).get("current", {}).get("tokens_used", 0))
+    """Footer and header of the console: live, from the bus, the cycle and the ledger (G-42)."""
+    state = _cycle_state()
+    spend = state["spend"]
     alerts = sum(1 for _ in ALERTS_DIR.glob("*")) if ALERTS_DIR.exists() else 0
-    active = orch.get("agent_monitoring", {}).get("active_agents", 0)
-    pending = orch.get("inbox_status", {}).get("pending_messages", 0)
-    cap = (_load_config().get("cost_policy") or {}).get("daily_token_cap") or 100000
     return jsonify({
-        "status": orch.get("health", {}).get("status", "UNKNOWN"),
-        "tokens_used": tokens_used,
-        "tokens_cap": cap,
-        "tokens_pct": round(tokens_used / cap * 100, 1),
-        "pending": pending,
+        "status": "running" if state["running"] else "ready" if state["can_run"] else "no api key",
+        "spent_usd": spend["today_usd"],
+        "cap_usd": spend["daily_cap_usd"],
+        "spent_pct": spend["pct"],
+        "calls_today": spend["calls_today"],
+        "tokens_used": spend["tokens_today"],
+        "pending": state["queue"]["open"],
         "alerts": alerts,
-        "active_agents": active,
+        "model": state["model"],
     })
 
 
@@ -332,7 +358,154 @@ def api_comms_send():
             refs=body.get("refs") or {})
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
-    return jsonify({"ok": True, "file": _write_founder_query(env), "envelope": env})
+    name = _write_founder_query(env)
+    # D-024: the cycle starts on send, limited to this message. Without a key the message waits.
+    cycle = cycles.request([env["id"]]) if env["requires_reply"] else {"mode": "none", "reason": "no_reply_asked"}
+    return jsonify({"ok": True, "file": name, "envelope": env, "cycle": cycle})
+
+
+# ── The Orchestrator DAO cycle (D-024, D-026) ─────────────────────────────────
+
+AUTORUN = True  # tests switch this off: nothing may start a cycle behind their back
+
+
+class Cycles:
+    """Runs orchestrator cycles in one background thread, one at a time.
+    A request that arrives while a cycle runs is queued behind it and served as soon as it ends."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._thread = None
+        self.running = False
+        self.scope = None
+        self._next_ids: set = set()
+        self._next_all = False
+
+    def request(self, ids=None) -> dict:
+        """Ask for a cycle over `ids`, or over everything queued when `ids` is None."""
+        if not AUTORUN:
+            return {"mode": "queued", "reason": "autorun_off"}
+        if not runner.has_credentials():
+            return {"mode": "queued", "reason": "no_api_key"}
+        with self._lock:
+            if self.running:
+                if ids is None:
+                    self._next_all = True
+                else:
+                    self._next_ids.update(ids)
+                return {"mode": "behind"}
+            self.running, self.scope = True, ids
+            self._thread = threading.Thread(target=self._work, args=(ids,), daemon=True)
+            self._thread.start()
+        return {"mode": "started"}
+
+    def _work(self, ids):
+        while True:
+            try:
+                report = runner.run_orchestrator_cycle(only_ids=ids)
+            except Exception as e:  # a cycle must never take the API down
+                report = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+                runner.log(f"❌ Cycle thread: {report['error']}")
+            with self._lock:
+                busy = not report.get("ok") and "another cycle" in str(report.get("error"))
+                if self._next_all and not busy:
+                    ids = None
+                elif self._next_ids and not busy:
+                    ids = sorted(self._next_ids)
+                else:
+                    self.running, self.scope = False, None
+                    self._next_ids, self._next_all = set(), False
+                    return
+                self._next_ids, self._next_all = set(), False
+                self.scope = ids
+
+    def wait(self, timeout: float = 30.0) -> None:
+        thread = self._thread
+        if thread:
+            thread.join(timeout)
+
+
+cycles = Cycles()
+
+
+def _pid_alive(pid) -> bool:
+    try:
+        os.kill(int(pid), 0)
+    except (OSError, TypeError, ValueError):
+        return False
+    return True
+
+
+def _by_agent(entries: List[dict]) -> Dict[str, dict]:
+    """Today's ledger per agent: calls, tokens, USD."""
+    out: Dict[str, dict] = {}
+    for e in entries:
+        row = out.setdefault(comms.canonical(e.get("agent")), {"calls": 0, "tokens": 0, "usd": 0.0})
+        row["calls"] += 1
+        row["tokens"] += int(e.get("actual_tokens") or 0)
+        row["usd"] = round(row["usd"] + float(e.get("cost_usd") or 0), 6)
+    return out
+
+
+def _cycle_state(bus=None) -> dict:
+    """What the console needs to know about cycles: can one run, is one running, what the last one did,
+    what is waiting, and what was spent today."""
+    bus = _bus() if bus is None else bus
+    last = runner.read_state()
+    outcomes = last.pop("outcomes", {}) or {}
+    # A cycle started from the command line shows up through the state file it writes.
+    external = bool(last.get("running")) and last.get("pid") != os.getpid() and _pid_alive(last.get("pid"))
+    threads = comms.table_threads(bus)
+    open_ids = [i for t in threads for i in t["open_ids"]]
+    waiting = [m for m in bus if m["state"] == "queued"]
+    entries = runner.ledger_today()
+    caps = runner.caps()
+    spent = sum(float(e.get("cost_usd") or 0) for e in entries)
+    try:
+        table = runner.table_settings()
+    except RuntimeError as e:
+        table = {"model": None, "effort": None, "error": str(e)}
+    has_key = runner.has_credentials()
+    return {
+        "running": cycles.running or external,
+        "scope": cycles.scope if cycles.running else last.get("scope") if external else None,
+        "can_run": has_key,
+        "reason": None if has_key else "no_api_key",
+        "model": table.get("model"),
+        "effort": table.get("effort"),
+        "queue": {
+            "open": len(open_ids),
+            "owed_by": sorted({a for t in threads for a in t["awaiting"]}),
+            "failed": {i: outcomes[i]["failed"] for i in open_ids if (outcomes.get(i) or {}).get("failed")},
+            "other": sum(1 for m in waiting if m["type"] != "FOUNDER_QUERY"),
+        },
+        "last": {k: last.get(k) for k in ("started", "finished", "ok", "error", "scope", "calls", "spent_usd",
+                                          "left", "messages")} if last else None,
+        "spend": {
+            "today_usd": round(spent, 6),
+            "daily_cap_usd": caps["daily_usd"],
+            "cycle_cap_usd": caps["cycle_usd"],
+            "calls_today": len(entries),
+            "tokens_today": sum(int(e.get("actual_tokens") or 0) for e in entries),
+            "pct": round(spent / caps["daily_usd"] * 100, 1) if caps["daily_usd"] else 100.0,
+            "by_agent": _by_agent(entries),
+        },
+    }
+
+
+@app.route("/api/cycle/state", methods=["GET"])
+def api_cycle_state():
+    return jsonify(_cycle_state())
+
+
+@app.route("/api/cycle/run", methods=["POST"])
+def api_cycle_run():
+    """"Run cycle": answer every Founder message still waiting. Nothing else in the inbox is touched."""
+    result = cycles.request(None)
+    if result["mode"] == "queued":
+        return jsonify({"ok": False, **result,
+                        "error": "The API has no key in its environment. Start the stack with `make up`."}), 409
+    return jsonify({"ok": True, **result})
 
 
 # ── Round table: the Founder's messaging scope (Orchestrator + C-level) ────────
@@ -364,6 +537,11 @@ def api_table():
     table = comms.round_table(_bus(), AGENTS_DIR)
     for member in [*table["seats"], table["orchestrator"]]:
         member["live"] = _agent_status(member["id"])
+    outcomes = runner.read_state().get("outcomes") or {}
+    for t in table["threads"]:
+        # Why a seat has not answered yet, from the last cycle that tried (spend cap, API error, ...).
+        t["failures"] = {seat: why for i in t["open_ids"]
+                         for seat, why in ((outcomes.get(i) or {}).get("failed") or {}).items()}
     return jsonify(table)
 
 
@@ -704,6 +882,14 @@ DASHBOARD_HTML = """
 </html>
 """
 
+def serve() -> None:
+    """Start the API. 8765, not 8000: another local project uses 8000. Vite reads the same variable for its proxy.
+
+    load_dotenv=False is deliberate (D-026): with python-dotenv installed, Flask would otherwise read the nearest
+    .env by itself and hand the API key to any process started from the repository. The key reaches this process
+    only through the environment that `make up` exports."""
+    app.run(host="127.0.0.1", port=int(os.getenv("BORING_API_PORT", "8765")), debug=False, load_dotenv=False)
+
+
 if __name__ == "__main__":
-    # 8765, not 8000: another local project uses 8000. Vite reads the same variable for its proxy.
-    app.run(host="127.0.0.1", port=int(os.getenv("BORING_API_PORT", "8765")), debug=False)
+    serve()

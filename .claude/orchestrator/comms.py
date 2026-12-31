@@ -22,6 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional
 
+import inbox
+
 PROTOCOL = "acp/1"
 
 # ── Roster ────────────────────────────────────────────────────────────────────
@@ -214,8 +216,8 @@ def _body(msg: dict) -> str:
     return ""
 
 
-def normalize(raw: dict, source: str) -> dict:
-    """Any bus message → ACP envelope (raw kept under `raw`)."""
+def normalize(raw: dict, source: str, state: Optional[str] = None) -> dict:
+    """Any bus message → ACP envelope (raw kept under `raw`). `state` is the inbox lifecycle state."""
     mtype = raw.get("type") or "UNKNOWN"
     ts, ts_ok = parse_ts(raw.get("timestamp"))
     sender = canonical(raw.get("sender") or raw.get("agent") or raw.get("from"))
@@ -247,19 +249,25 @@ def normalize(raw: dict, source: str) -> dict:
         "refs": refs,
         "protocol": raw.get("protocol"),
         "source": source,
+        "state": state,
         "raw": raw,
     }
 
 
 def load_messages(inbox_dir: Path, war_room_dir: Optional[Path] = None) -> List[dict]:
+    """The bus: the inbox in its three live states (queued, processing, done) plus the war-room replies.
+    inbox/archive/ is history set aside and is never loaded."""
+    folders = [(inbox_dir / sub if sub else inbox_dir, f"inbox/{sub}/" if sub else "inbox/", state)
+               for sub, state in inbox.STATES.items()] if inbox_dir else []
+    folders.append((war_room_dir, "war_room/", None))
     msgs = []
-    for d, tag in ((inbox_dir, "inbox"), (war_room_dir, "war_room")):
+    for d, tag, state in folders:
         if not d or not d.exists():
             continue
         for f in d.glob("*.json"):
             raw = _read(f)
             if isinstance(raw, dict):
-                msgs.append(normalize(raw, f"{tag}/{f.name}"))
+                msgs.append(normalize(raw, f"{tag}{f.name}", state))
     # War-room replies point at the query id; give them the query's thread.
     by_id = {m["id"]: m for m in msgs}
     for m in msgs:
@@ -287,14 +295,40 @@ def answered_by(war_room_dir: Path, query_id: str) -> set:
     return done
 
 
+def _order(m: dict) -> tuple:
+    return (m["timestamp"] or "", m["id"])
+
+
+def owes(items: List[dict], m: dict) -> List[str]:
+    """Who still owes a reply to Founder message `m`, given every message of its thread.
+
+    Its addressees, minus those who answered it, minus those the Founder addresses again later in the
+    same thread: their reply to the later message covers this one, so nobody answers twice in a row.
+    A message sent for information (requires_reply false) is owed nothing."""
+    if (m.get("raw") or {}).get("requires_reply") is False:
+        return []
+    targets = [a for r in m["receivers"] for a in expand(r) if a != "founder"]
+    answered = {x["sender"] for x in items if x["in_reply_to"] == m["id"] and x["sender"] != "founder"}
+    later = {a for x in items if x["sender"] == "founder" and _order(x) > _order(m)
+             for r in x["receivers"] for a in expand(r)}
+    return [a for a in dict.fromkeys(targets) if a not in answered and a not in later]
+
+
 def _thread(tid: str, items: List[dict]) -> dict:
-    items.sort(key=lambda m: m["timestamp"] or "")
+    items.sort(key=_order)
     root = items[0]
-    expected, replied = set(), set()
+    expected, replied, awaiting = set(), set(), set()
+    open_ids, running = [], False
     for m in items:
         if m["sender"] == "founder":
             for r in m["receivers"]:
                 expected.update(expand(r))
+            # A message in done/ is closed: whoever did not answer it no longer owes a reply.
+            owed = owes(items, m) if m.get("state") != "done" else []
+            if owed:
+                awaiting.update(owed)
+                open_ids.append(m["id"])
+                running = running or m.get("state") == "processing"
         else:
             replied.add(m["sender"])
     participants = sorted(({m["sender"] for m in items} | expected) - {"founder", "?"})
@@ -304,8 +338,11 @@ def _thread(tid: str, items: List[dict]) -> dict:
         "started": root["timestamp"],
         "updated": items[-1]["timestamp"],
         "participants": participants,
-        "awaiting": sorted(expected - replied),
+        "awaiting": sorted(awaiting),
         "answered": sorted(replied & expected) if expected else sorted(replied),
+        # running: a cycle holds an open message · queued: waiting for a cycle · closed: nothing owed
+        "state": "running" if running else "queued" if open_ids else "closed",
+        "open_ids": open_ids,
         "priority": next((m["priority"] for m in items if m["priority"]), None),
         "intent": root["intent"],
         "messages": [public(m) for m in items],
@@ -496,6 +533,22 @@ _INTENT_GUIDE = {
     "escalate": "This is an escalation. State severity, impact, and the immediate action you recommend.",
     "fyi": "For your information. Acknowledge briefly and flag only what changes your plans.",
 }
+
+
+# Appended to the seat's system prompt for every Founder message (D-025, G-69).
+CHAT_RULES = """
+
+## How this conversation works
+
+- You are answering the Founder through the Orchestrator DAO's message bus. Your reply is filed exactly as written.
+- Write in the language of the Founder's latest message.
+- You have no tools in this conversation: you cannot read or write files, send messages, run commands or look
+  anything up. Do not write tool calls, and do not describe an action as done. If something has to be done or
+  checked, say what it is and who should do it.
+- Speak from your role and from what is in this conversation. If you do not know something, say so. Do not invent
+  figures, statuses or file contents.
+- Plain markdown. Lead with the answer. At most about 250 words unless the Founder asks for more.
+"""
 
 
 def chat_context(task: dict) -> str:

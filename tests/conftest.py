@@ -44,3 +44,73 @@ def _isolate_dao_dirs(monkeypatch, tmp_path):
     for var, value in (("DAO_INBOX_DIR", inbox), ("DAO_ALERTS_DIR", alerts)):
         monkeypatch.setenv(var, str(value))
     return inbox, alerts
+
+
+class FakeAnthropic:
+    """Drop-in for the Anthropic client used by the orchestrator: canned replies, recorded calls."""
+
+    def __init__(self, replies: dict | None = None, default: str = "Noted.", fail: dict | None = None,
+                 usage: tuple = (1200, 300)):
+        self.replies, self.default, self.fail, self.usage = replies or {}, default, fail or {}, usage
+        self.calls: list[dict] = []
+        self.messages = self
+
+    def _seat(self, system: str) -> str:
+        # Each seat's system prompt opens with its own title ("# CFO Agent — System Prompt").
+        return system.lstrip("# ").split()[0].lower()
+
+    def create(self, **kw):
+        from types import SimpleNamespace as NS
+        seat = self._seat(kw["system"])
+        self.calls.append({"seat": seat, **kw})
+        if seat in self.fail:
+            raise self.fail[seat]
+        reply = self.replies.get(seat, self.default)
+        stop = "end_turn"
+        if isinstance(reply, tuple):
+            reply, stop = reply
+        return NS(content=[NS(type="thinking", thinking=""), NS(type="text", text=reply)], stop_reason=stop,
+                  stop_details=NS(category="test") if stop == "refusal" else None, model=kw["model"],
+                  usage=NS(input_tokens=self.usage[0], output_tokens=self.usage[1],
+                           cache_read_input_tokens=0, cache_creation_input_tokens=0))
+
+
+class _NoClient:
+    """What the orchestrator gets unless a test injects a fake: any model call fails the test."""
+
+    @property
+    def messages(self):
+        raise AssertionError("a test reached for the real Anthropic client; inject FakeAnthropic")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_orchestrator(monkeypatch, tmp_path):
+    """Point the orchestrator and the API at a temp bus and ledger; no cycle starts on its own."""
+    import founder_dashboard_server as server
+    import orchestrator_runner as runner
+    dirs = {"INBOX_DIR": tmp_path / "inbox", "WAR_ROOM_DIR": tmp_path / "war_room",
+            "COST_LOGS_DIR": tmp_path / "cost_logs"}
+    for name, path in dirs.items():
+        monkeypatch.setattr(runner, name, path)
+        monkeypatch.setattr(server, name, path)
+    monkeypatch.setattr(server, "ALERTS_DIR", tmp_path / "alerts")
+    monkeypatch.setattr(runner, "STATE_FILE", tmp_path / "status" / "cycle_state.json")
+    monkeypatch.setattr(runner, "REPORTS_DIR", tmp_path / "reports")
+    monkeypatch.setattr(runner, "LOG_FILE", tmp_path / "orchestrator.log")
+    monkeypatch.setattr(runner, "create_task", None)   # never write the real task database
+    monkeypatch.setattr(runner, "_client", _NoClient())
+    monkeypatch.setattr(server, "AUTORUN", False)
+    monkeypatch.setattr(server, "cycles", server.Cycles())
+    monkeypatch.delenv("BORING_DAILY_USD_CAP", raising=False)
+    return runner
+
+
+@pytest.fixture
+def fake_anthropic(monkeypatch):
+    """Install a FakeAnthropic as the orchestrator's client and return it."""
+    def install(**kw):
+        import orchestrator_runner as runner
+        client = FakeAnthropic(**kw)
+        monkeypatch.setattr(runner, "_client", client)
+        return client
+    return install
